@@ -2,7 +2,7 @@
 
 - `/` links to every game
 - `/arcade/` Guitar arcade: four microphone mini-games and a tuner
-- `/hollowstring/` Hollowstring: a JRPG you play with chords, rhythm and scales
+- `/hollowstring/` Hollowstring: a JRPG on the circle of fifths, with chord families as spells and progressions as combos
 
 Plain HTML files with no build step. To host on GitHub Pages, go to Settings > Pages and deploy from `main`, root folder. The microphone needs the https address.
 
