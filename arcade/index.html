@@ -77,7 +77,7 @@ const PF={mpent:pentBox,Mpent:(i,r)=>pentBox(i,mod(r-3,12)),blues:bluesBox,Mblue
 const MINK=/^(min|m7|dim7|dim|m7b5|m9|minor|mpent|blues|dorian|phrygian|locrian|harm|mel)$/;
 /* chord shapes: frets low E to high E, x = not played */
 const sh=t=>[...t].map(c=>c=='x'?null:+c);
-const OPENC=[['E','maj','022100',1],['A','maj','x02220',1],['D','maj','xx0232',1],['G','maj','320003',1],['C','maj','x32010',1],['E','min','022000',1],['A','min','x02210',1],['D','min','xx0231',1],
+const OPENC=[['E','maj','022100',1],['A','maj','x02220',1],['D','maj','xx0232',1],['G','maj','320033',1],['C','maj','x32010',1],['E','min','022000',1],['A','min','x02210',1],['D','min','xx0231',1],
  ['E','d7','020100',3],['A','d7','x02020',3],['D','d7','xx0212',3],['G','d7','320001',3],['C','d7','x32310',3],['B','d7','x21202',3],['C','maj7','x32000',3],['A','m7','x02010',3],['E','m7','020000',3],['D','m7','xx0211',3],['D','maj7','xx0222',3]];
 /* movable shapes, rooted at fret 0 on the string named */
 const MOVE=[['E','maj','022100',2],['E','min','022000',2],['A','maj','x02220',2],['A','min','x02210',2],['E','d7','020100',4],['E','m7','020000',4],['E','maj7','0x110x',4],['A','d7','x02020',4],['A','m7','x02010',4],['A','maj7','x02120',4],['A','sus2','x02200',4],['A','sus4','x02230',4],['A','m7b5','x0101x',5],['A','aug','x03221',5],['A','d9','x10111',5],['D','dim7','xx0101',5]];
