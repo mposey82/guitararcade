@@ -63,8 +63,8 @@ const MF={id:'moon',name:'Moonfall Castle',c:'#5a7ad8',skill:'Scales, chords and
  make:()=>({N:[],K:[],lane:0,d:0,kind:'moon',mst:MFST}),bot:mfBot,step:mfStep,draw:mfDraw};
 GAMES.push(MF);
 /* tap a knight when playing without a guitar */
-document.addEventListener('pointerdown',e=>{if(!G||G.id!='moon'||!S||!S.tap||!S.dr||paused||e.target.id!='cv'||!S.mfK)return;const r=e.target.getBoundingClientRect(),px=e.clientX-r.left;
- const k=S.mfK.map(x=>({...x,d:Math.abs(x.x-px)})).sort((a,b)=>a.d-b.d)[0];if(k&&k.d<44&&k.k.t<60/S.bpm*1.1){e.preventDefault();mfKill(S,k.k,performance.now())}},{passive:false});
+document.addEventListener('pointerdown',e=>{if(!G||G.id!='moon'||!S||!S.tap||!S.dr||paused||e.target.id!='cv'||!S.mfK)return;const r=e.target.getBoundingClientRect(),px=(e.clientX-r.left)/(S.mfQ||1);
+ const k=S.mfK.map(x=>({...x,d:Math.abs(x.x-px)})).sort((a,b)=>a.d-b.d)[0];if(k&&k.d<44/(S.mfQ||1)&&k.k.t<60/S.bpm*1.1){e.preventDefault();mfKill(S,k.k,performance.now())}},{passive:false});
 /* ---------- the menu ---------- */
 function mfPick(){window.PICKER=mfPick;const st=$('#pick'),un=Math.min(MFJ.un,MFS.length-1);if(!MFSC.includes(O.dsc))O.dsc='mpent';if(MFST>un)MFST=un;
  const sg=(k,l,opts)=>`<div class="seg" role="group" aria-label="${l}"><span class="sl">${l}</span>${opts.map(([v,t])=>`<button data-mo="${k}" data-v="${v}" aria-pressed="${O[k]==v}">${t}</button>`).join('')}</div>`;
