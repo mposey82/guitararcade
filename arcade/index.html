@@ -467,8 +467,17 @@ const DEG=['R','♭2','2','♭3','3','4','♭5','5','♭6','6','♭7','7'],SD={0
 function dDeg(m){const i=mod(m-dRootPc(),12);return O.dsc=='lyd'&&i==6?'♯4':DEG[i]}
 function dName(m){const i=mod(m-dRootPc(),12),d=O.dsc=='lyd'&&i==6?4:SD[i];return spell(dRootName(),[d,i])}
 const dLab=a=>{const m=OPEN[a.s]+a.f;return O.dlab=='deg'?dDeg(m):O.dlab=='note'?dName(m):O.dlab=='dots'?'':String(a.f)};
-const dPos=i=>byPitch(PF[O.dsc](i,dRootPc()).map(x=>({...x})));
-const posName=i=>PN(O.dsc,i);
+/* a 'segment' is what one view shows: a box (0-4), a diagonal run (dg0, dg1) or one string (s0-s5) */
+const SEGC={};
+function dPos(k){const id=O.dkey+O.dsc+k;if(SEGC[id])return SEGC[id];let a;const ks=String(k);
+ if(/^\d$/.test(ks))a=byPitch(PF[O.dsc](+ks,dRootPc()).map(x=>({...x})));
+ else{const pcs=new Set(dPos(0).map(x=>mod(OPEN[x.s]+x.f,12))),rp=dRootPc(),five=pcs.size<7;a=[];
+  if(ks[0]=='s'){const st=+ks[1];for(let f=0;f<=15;f++)if(pcs.has(mod(OPEN[st]+f,12)))a.push({s:st,f})}
+  else{const s0=ks=='dg0'?0:1;let m=OPEN[s0]+mod(rp-OPEN[s0],12);for(let st=s0;st<6;st++){const n=five?(st%2?2:3):3;for(let i=0;i<n;i++){while(!pcs.has(mod(m,12)))m++;if(m-OPEN[st]<0||m-OPEN[st]>20)break;a.push({s:st,f:m-OPEN[st]});m++}}}
+  a=byPitch(a)}
+ return SEGC[id]=a}
+const SEGN={dg0:'Diagonal from the low E root',dg1:'Diagonal from the A string root'};
+const posName=k=>/^\d$/.test(String(k))?PN(O.dsc,+k):SEGN[k]||('Along the '+STR[+String(k)[1]]+' string');
 /* ---------- patterns: the same notes, walked in different orders ---------- */
 const PATS={up:'Up and down',p3:'In 3s',p4:'In 4s',th:'In thirds'};
 function walk(n,pat){const up=[],dn=[];if(pat=='up'){for(let i=0;i<n;i++)up.push(i);for(let i=n-2;i>0;i--)dn.push(i)}
@@ -480,7 +489,7 @@ function octSeq(a){const P=[];for(const x of a.filter(x=>x.s<4).sort((x,y)=>OPEN
 const ARS=[[0,2,1,3],[1,3,2,4],[2,4,3,5],[3,5,2,4],[1,3,0,2]];
 function arpNote(s){const bar=Math.floor((s.nb-4)/4),R=ROUTE(s.route),box=R[Math.floor(bar/4)%R.length],e=s.TL.find(x=>s.nb>=x.b&&s.nb<x.b+x.len),a=dPos(box),cp=e?Q[e.q].d.map(x=>mod(pc(e.R)+x[1],12)):[dRootPc()],k=Math.round((s.nb-4)*s.sub)%(4*s.sub),pat=ARS[bar%ARS.length],want=pat[k%4];
  for(const d of[0,1,-1,2,-2]){const st=want+d;if(st<0||st>5)continue;const c=a.filter(x=>x.s==st&&cp.includes(mod(OPEN[x.s]+x.f,12)));if(c.length)return{...c[(bar+k)%c.length],box}}return{...a[0],box}}
-const ROUTE=r=>r=='walk'?[0,1,2,3,4,3,2,1]:[+r];
+const ROUTE=r=>r=='walk'?[0,1,2,3,4,3,2,1]:r=='diag'?['dg0','dg1']:r=='str'?['s0','s1','s2','s3','s4','s5']:[+r];
 /* ---------- progressions under the scale, centred on the scale's own home chord ---------- */
 const DPHR={1:PHR.M,6:PHR.m,2:[[2,5,2,5],[2,5,4,2],[2,1,2,5],[2,4,5,2],[2,6,5,2],[2,2,5,5],[2,5,1,2]],3:[[3,4,3,4],[3,4,2,3],[3,2,4,3],[3,3,4,4],[3,6,4,3]],
  4:[[4,5,4,5],[4,5,1,4],[4,5,3,4],[4,4,5,5],[4,2,5,4]],5:[[5,4,5,4],[5,4,1,5],[5,5,4,1],[5,2,4,5],[5,1,4,5]],7:[[7,1,7,1],[7,4,3,7],[7,7,1,1]]};
@@ -490,15 +499,15 @@ function dWrite(s){let D;const c=DSC[O.dsc].c;if(O.dsc=='blues')D=BLUES12.slice(
  s.dph=(s.dph||0)+1;for(const d of D){const ch=dChordOf(d);s.TL.push({...ch,b:s.cb,len:4});s.cb+=4}}
 /* ---------- the run ---------- */
 const ldJ=k=>{try{return{jn:null,runs:[],ns:{},...JSON.parse(localStorage.getItem(k)||'{}')}}catch(e){return{jn:null,runs:[],ns:{}}}};let JDN=ldJ('ga-drive'),JDS=ldJ('ga-skip'),JD=JDN,JK='ga-drive';const useJ=g=>{if(g=='gal'){JD=JDS;JK='ga-skip'}else{JD=JDN;JK='ga-drive'}},saveD=()=>{put(JK,JD);if(JK=='ga-skip')JDS=JD;else JDN=JD};let DSTART=false;
-function dSeq(s){const out=[];for(const b of ROUTE(s.route)){const a=dPos(b);if(s.pat=='skip'||s.pat=='arp')skipSeq(a).forEach(x=>out.push({...x,box:b}));else if(s.pat=='oct')octSeq(a).forEach(x=>out.push({...x,box:b}));else for(const i of walk(a.length,s.pat))out.push({...a[i],box:b})}return out}
+function dSeq(s){const out=[];for(const b of ROUTE(s.route)){const a=dPos(b),sk=skipSeq(a);if((s.pat=='skip'||s.pat=='arp')&&sk.length)sk.forEach(x=>out.push({...x,box:b}));else if(s.pat=='oct')octSeq(a).forEach(x=>out.push({...x,box:b}));else for(const i of walk(a.length,PATS[s.pat]?s.pat:'up'))out.push({...a[i],box:b})}return out}
 function dInit(s){s.dr=1;if(DSTART&&s===S){DSTART=false;s.jn=JD.jn}const j=s.jn;if(j)Object.assign(O,{dkey:j.key,dsc:j.sc});O.root=String(dRootPc());
- s.route=j?(j.walk?'walk':String(j.box)):O.droute;s.pat=j?j.pat:s.kind=='gal'?(PSK[O.gpat]?O.gpat:'skip'):O.dpat;s.sub=j?1:+O.dsub;s.bpm=j?j.bpm:+O.dbpm;s.tb=0;s.firstB=4;s.L=0;s.sch=0;s.bt=1;s.TL=[];s.cb=4;s.dph=0;s.N=[];s.nb=4;s.st={n:0,h:0,ob:0};s.pst={n:0,h:0,ob:0};s.pulse=0;
- s.seq=dSeq(s);s.si=0;s.box=s.seq[0].box;if(j){s.lives=99;const one=s.seq.length,n=Math.max(48,s.route=='walk'?one:one*Math.ceil(48/one));s.endN=n}
+ s.route=j?(j.rt||(j.walk?'walk':String(j.box))):O.droute;s.pat=j?j.pat:s.kind=='gal'?(PSK[O.gpat]?O.gpat:'skip'):O.dpat;s.sub=j?1:+O.dsub;s.bpm=j?j.bpm:+O.dbpm;s.tb=0;s.firstB=4;s.L=0;s.sch=0;s.bt=1;s.TL=[];s.cb=4;s.dph=0;s.N=[];s.nb=4;s.st={n:0,h:0,ob:0};s.pst={n:0,h:0,ob:0};s.pulse=0;
+ s.seq=dSeq(s);s.si=0;s.box=s.seq[0].box;if(j){s.lives=99;const one=s.seq.length,n=Math.max(48,/walk|diag|str/.test(s.route)?one:one*Math.ceil(48/one));s.endN=n}
  $('#play').style.setProperty('--key',DK());dpads();hudB()}
 function dFill(s){const ni=1/s.sub;while(s.nb<s.tb+12&&!(s.endN&&s.si>=s.endN)){while(s.cb<=s.nb+4)dWrite(s);const a=s.pat=='arp'?arpNote(s):s.seq[s.si%s.seq.length],m=OPEN[a.s]+a.f;s.si++;const e=s.TL.find(x=>s.nb>=x.b&&s.nb<x.b+x.len),ct=e&&Q[e.q].d.some(x=>mod(pc(e.R)+x[1],12)==mod(m,12));
   s.N.push({s:a.s,f:a.f,m,box:a.box,b:s.nb,ct:!!ct,pe:s.si%s.seq.length==0});s.nb+=ni}}
 function dStep(s,dt){if(!s.dr)dInit(s);const spb=60/s.bpm,tb0=s.tb;s.tb+=dt/spb;if(Math.floor(s.tb)>Math.floor(tb0))s.pulse=1;s.pulse=Math.max(0,s.pulse-dt*4);dFill(s);
- const ni=spb/s.sub;s.spk=Math.max(1,.42/ni);for(const a of s.N)a.t=(a.b-s.tb)*spb;
+ const ni=spb/s.sub;s.spk=Math.max(1,.75/ni);for(const a of s.N)a.t=(a.b-s.tb)*spb;
  const acc=Math.max(.12,Math.min(.35,ni*.5));
  /* which position is coming up: the board below follows it */
  const nx=s.N.find(a=>!a.ok&&a.t>-acc);if(nx&&nx.box!=s.box){s.box=nx.box;dpads()}if(nx!==s.nx){s.nx=nx;dMark(s)}
@@ -526,14 +535,16 @@ function dMark(s){if(s!==S)return;const el=$('#pads');el.querySelectorAll('.nx')
 function dFlash(a){const c=$('#pads').querySelector(`[data-n="${a.s},${a.f}"]`);if(!c)return;c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit')}
 /* ---------- journey: one step at a time ---------- */
 function dNew(g){return{key:O.dkey,sc:'mpent',box:0,walk:false,pat:g=='gal'?'skip':'up',bpm:60,tgt:+O.dbpm||90}}
-const dDesc=j=>`${DSC[j.sc].n}, ${j.walk?'all five positions':PN(j.sc,j.box)}, ${ALLP[j.pat].toLowerCase()}, ${j.bpm} BPM toward ${j.tgt}`;
+const dDesc=j=>`${DSC[j.sc].n}, ${j.rt=='diag'?'diagonal runs':j.rt=='str'?'along each string':j.walk?'all five positions':PN(j.sc,j.box)}, ${ALLP[j.pat].toLowerCase()}, ${j.bpm} BPM toward ${j.tgt}`;
 function startD(id='road'){useJ(id);JD.jn=JD.jn||dNew(id);saveD();DSTART=true;start(GAMES.findIndex(g=>g.id==id))}
 function dEnd(s){s.over=true;const gid=G?G.id:'road';bandOff();const j=JD.jn,st=s.st,acc=st.n?st.h/st.n:0,ob=st.h?st.ob/st.h:0;let msg,cls='';const was=dDesc(j),PL=Object.keys(gid=='gal'?PSK:PATS),PN2=gid=='gal'?PSK:PATS;
  if(acc>=.9&&ob>=.5){cls='up';if(j.bpm<j.tgt){j.bpm=Math.min(j.tgt,j.bpm+6);msg=`Level up. The tempo rises to ${j.bpm} BPM.`}
   else if(PL.indexOf(j.pat)<PL.length-1){j.pat=PL[PL.indexOf(j.pat)+1];j.bpm=Math.max(55,Math.round(j.tgt*.75));msg=`You hit ${j.tgt} BPM. Same notes, new order: ${PN2[j.pat].toLowerCase()}, from ${j.bpm} BPM.`}
   else if(!j.walk&&j.box<4){j.box++;j.pat=PL[0];j.bpm=60;msg=`This position is yours. Next: ${PN(j.sc,j.box)}, one step up the neck.`}
   else if(!j.walk){j.walk=true;j.pat=PL[0];j.bpm=60;msg='All five positions done. Now join them: the route walks up the neck and back.'}
-  else{const i=DORD.indexOf(j.sc);j.sc=DORD[(i+1)%DORD.length];j.box=0;j.walk=false;j.pat=PL[0];j.bpm=60;msg=`The whole neck is yours in this scale. Next voice: ${DSC[j.sc].n}, still in ${dPair()}.`}}
+  else if(j.rt!='diag'&&j.rt!='str'){j.rt='diag';j.pat=PL[0];j.bpm=60;msg='The five positions are joined. Now climb the neck diagonally, three notes a string, from the low E root and then the A string root.'}
+  else if(j.rt=='diag'){j.rt='str';j.pat=PL[0];j.bpm=60;msg='Diagonals done. Now travel the whole neck along one string at a time.'}
+  else{j.rt=null;const i=DORD.indexOf(j.sc);j.sc=DORD[(i+1)%DORD.length];j.box=0;j.walk=false;j.pat=PL[0];j.bpm=60;msg=`The whole neck is yours in this scale. Next voice: ${DSC[j.sc].n}, still in ${dPair()}.`}}
  else if(acc<.7){cls='dn';if(j.bpm>50){j.bpm=Math.max(50,j.bpm-6);msg=`A tough one. Next run is a little slower, ${j.bpm} BPM.`}else if(PL.indexOf(j.pat)>0){j.pat=PL[PL.indexOf(j.pat)-1];msg='A tough one. Back to the simpler order for now.'}else msg='A tough one. Same again, you will get there.'}
  else msg='Close. Land 90% of the notes, with half of them on the beat, to move on.';
  const run={t:Date.now(),d:was,bpm:s.bpm,acc:Math.round(acc*100),ob:Math.round(ob*100),sc:s.score,up:cls};JD.runs=[run,...JD.runs].slice(0,40);saveD();
@@ -542,14 +553,14 @@ function dEnd(s){s.over=true;const gid=G?G.id:'road';bandOff();const j=JD.jn,st=
 /* ---------- the menu ---------- */
 function dJourneyUI(){const j=JD.jn,R=JD.runs.slice(0,8);return`<div class="jc" style="--k:${j?KCOL[j.key]:DK()}"><div><b>Journey</b>${j?`<span><span class="pp">${j.key} / ${relMin(j.key)}m</span> ${dDesc(j)}.</span>`:`<span>Starts with the minor pentatonic, first position, at 60 BPM, in the key you pick below. As notes land it raises the tempo, then changes the pattern, then moves you up the neck, joins the positions, and opens new scales and modes.</span>`}${R.length?`<span class="jr">${R.map(r=>`<i class="${r.up}" title="${r.acc}% landed, ${r.ob}% on the beat">${r.acc}</i>`).join('')}</span>`:''}</div><div class="jb"><button class="go" id="dj">${j?'Continue':'Start'}</button>${j?'<button id="djr">Restart in the key below</button>':''}</div></div><h2 class="or">Or choose your own</h2>`}
 function dpick(gid='road'){window.PICKER=()=>dpick(gid);useJ(gid);const KEEP=gid=='keep',GAL=gid=='gal',TTL=GAL?'Neon Gallery':KEEP?'Fret Keep':'Night Drive';if(GAL&&!PSK[O.gpat])O.gpat='skip';if(!GAL&&!PATS[O.dpat])O.dpat='up';const st=$('#pick'),sc=st.hidden?0:st.scrollTop,sg=(k,l,opts)=>`<div class="seg" role="group" aria-label="${l}"><span class="sl">${l}</span>${opts.map(([v,t])=>`<button data-o="${k}" data-v="${v}" aria-pressed="${O[k]==v}">${t}</button>`).join('')}</div>`;
- O.root=String(dRootPc());const box=O.droute=='walk'?0:+O.droute,rel=relMin(O.dkey),grp=g=>Object.entries(DSC).filter(([k,v])=>v.g==g).map(([k,v])=>[k,v.n+(v.g=='x'?`, home ${spell(O.dkey,[v.c,MAJ7[v.c-1]])}`:'')]);
+ O.root=String(dRootPc());const rel=relMin(O.dkey),grp=g=>Object.entries(DSC).filter(([k,v])=>v.g==g).map(([k,v])=>[k,v.n+(v.g=='x'?`, home ${spell(O.dkey,[v.c,MAJ7[v.c-1]])}`:'')]);
  st.hidden=false;$('#home').inert=true;st.style.setProperty('--key',DK());st.innerHTML=`<div class="w"><h1>${TTL}</h1><p class="soft">${GAL?'String skipping. The booth is your fretboard: six rails are six strings, high E on top. A target pops up on its string, ringed to show when to hit it. Jump over the strings between and mute the one you just played, or it keeps ringing and costs you. Patterns skip a string, play octaves, or arpeggiate the chord the band is on.':KEEP?'The castle is your fretboard. Each floor is a string, high E on top, and the candles are the scale, so a position is a room you can see whole. Bats fly in on the beat; play the note and the whip finds its candle. Chord tones burn in the key colour as the band changes chords.':'Scales live in a key pair, like chords do. A band plays the key\'s progressions under you, chord tones glow, and the whole position stays in view below the road.'}${GAL?' This game keeps its own journey.':' The journey is shared between Night Drive and Fret Keep.'}</p>${dJourneyUI()}
 ${sg('dtap','Play with',[['0','My guitar'],['1',KEEP?'Tap the candles':GAL?'Tap the targets':'Tap the fretboard']])}
 <h2>Key pair</h2><div class="keys" role="group" aria-label="Key pair">${CIRC.map(k=>`<button data-dk="${k}" style="--kc:${KCOL[k]}" aria-pressed="${k==O.dkey}">${k} / ${relMin(k)}m</button>`).join('')}</div>
 <h2><span class="pp">${dPair()}</span> voices</h2>${sg('dsc',`Major home, ${O.dkey}`,grp('M'))}${sg('dsc',`Minor home, ${rel}m`,grp('m'))}${sg('dsc','Modes: same notes, another home',grp('x'))}
 <p class="soft">${DSC[O.dsc].n} from ${dRootName()}. ${DSC[O.dsc].g=='x'?`Same notes as ${O.dkey} major. The band centres on ${dRootName()}, so you hear the mode's colour.`:''}</p>
-${sg('droute','Position',[0,1,2,3,4].map(i=>[String(i),PN(O.dsc,i)]).concat([['walk','Move through all five']]))}
-<div class="prev">${O.droute=='walk'?[0,1,2,3,4].map(i=>`<div><span class="soft">${PN(O.dsc,i)}</span>${boardHTML(dPos(i))}</div>`).join(''):boardHTML(dPos(box))}</div>
+${sg('droute','Where on the neck',[0,1,2,3,4].map(i=>[String(i),PN(O.dsc,i)]).concat([['walk','Move through all five'],['diag','Diagonal, climbing the neck'],['str','Along one string']]))}
+<div class="prev">${(/^\d$/.test(O.droute)?[+O.droute]:ROUTE(O.droute).filter((x,i,a)=>a.indexOf(x)==i)).map(i=>`<div><span class="soft">${posName(i)}</span>${boardHTML(dPos(i))}</div>`).join('')}</div>
 ${GAL?sg('gpat','Pattern',Object.entries(PSK)):sg('dpat','Pattern',Object.entries(PATS))}${sg('dlab','Notes show',[['fret','Fret number'],['deg','Degree (R, ♭3, 5)'],['note','Note name'],['dots','Dots only']])}
 <h2>Rhythm and sound</h2><div class="seg" role="group" aria-label="Target tempo"><span class="sl">Target tempo</span><button data-dbpm="-5" aria-label="Slower">−</button><b class="bpv">${O.dbpm} BPM</b><button data-dbpm="5" aria-label="Faster">+</button></div>
 ${sg('dsub','Notes per beat',[['1','One'],['2','Two (eighth notes)']])}${sg('tempo','Tempo',[['climb','Climbs as you land them'],['fix','Fixed at target']])}${sg('band','Backing band',[['on','On'],['off','Off']])}${O.dtap=='1'?'':sg('hp','Listening on',[['0','Speaker'],['1','Headphones']])}
@@ -571,13 +582,13 @@ RD.draw=function(c,s,W,H){if(!s.dr){rdDraw(c,s,W,H);return}rdDraw(c,s,W,H);const
  for(const a of s.N){if(a.ok||!a.ct)continue;const x=W*X+a.t*sp*W;if(x>W+20)continue;c.strokeStyle=kc;c.lineWidth=3;c.globalAlpha=.85;c.beginPath();c.arc(x,laneY(a.s,H),19,0,7);c.stroke()}c.globalAlpha=1;
  const b=Math.floor(s.tb)%4,y=H*.135;for(let i=0;i<4;i++){c.beginPath();c.arc(16+i*16,y,i==b?6:4,0,7);c.fillStyle=i==b?kc:'#ffffff55';c.fill()}
  if(s.tb<s.firstB&&s.tb>=0)tx(c,String(Math.floor(s.tb)+1),W/2,H*.5,110,kc);
- const e=s.chordAt&&s.chordAt(s.tb);tx(c,dPair()+(e&&s.tb>=s.firstB?`   ${cname(e.R,e.q)}`:''),W-12,y,14,kc,'right');tx(c,`${DSC[O.dsc].n}, ${posName(s.box)}`,W-12,y+18,12,'#cdbff0','right');
+ const e=s.chordAt&&s.chordAt(s.tb);tx(c,dPair()+(e&&s.tb>=s.firstB?`   ${cname(e.R,e.q)}`:''),W-12,H*.035,14,kc,'right');tx(c,`${DSC[O.dsc].n}, ${posName(s.box)}`,W-12,H*.035+17,12,'#fff6e0','right');
  if(s.endN){const p=Math.max(0,Math.min(1,s.si/s.endN));c.fillStyle='#ffffff22';c.fillRect(0,0,W,4);c.fillStyle=kc;c.fillRect(0,0,W*p,4)}c.restore()};
 
 /* ---------- Fret Keep: the castle is the fretboard. Six floors are six strings, candles are the scale, bats arrive on the beat ---------- */
 const kY=(s,h)=>h*(.2+(5-s)*.13);/* high e on the top floor, like tab and like Night Drive */
 const kGa=[4,4,3,3,2,2];
-function kView(s){const a=dPos(s.box),fs=a.map(x=>x.f),lo=Math.min(...fs),hi=Math.max(...fs);return{lo,hi,vw:Math.max(4.6,hi-lo+1.9),cam:lo-.95}}
+function kView(s){const a=dPos(s.box),fs=a.map(x=>x.f),lo=Math.min(...fs),hi=Math.max(...fs);if(hi-lo>5.5){/* a long run: the view travels with you */const n=s.nx||a[0],c=n.f-1.6;return{lo,hi,vw:6.2,cam:Math.max(lo-.9,Math.min(hi-4.6,c))}}return{lo,hi,vw:Math.max(4.6,hi-lo+1.9),cam:lo-.95}}
 function kStep(s,dt){if(!s.dr)return;const v=kView(s);s.cam=s.cam==null?v.cam:s.cam+(v.cam-s.cam)*Math.min(1,dt*2.6);s.vw=s.vw==null?v.vw:s.vw+(v.vw-s.vw)*Math.min(1,dt*2.6);
  const n=s.nx;if(n){const tx=n.f-.48;if(s.hx==null){s.hx=tx;s.hs=n.s;s.hy=n.s}s.walk=Math.abs(tx-s.hx)>.05;s.hx+=(tx-s.hx)*Math.min(1,dt*7);if(n.s!=s.hs){s.hs=n.s;s.jt=0;s.jf=s.hy}}
  if(s.jt!=null){s.jt+=dt/.16;s.hy=s.jf+(s.hs-s.jf)*Math.min(1,s.jt);if(s.jt>=1)s.jt=null}
