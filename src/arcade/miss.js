@@ -18,9 +18,9 @@ function mNew(kind){const lv=1+Math.floor(MS.n/3);
  const bpm=Math.round((g=='blast'?+O.bpm:+O.dbpm)/5)*5+5;return{t:'tempo',g,goal:bpm,p:0,txt:`Finish a ${GNAME[g]} run at ${bpm} BPM or faster, with 80% landed`}}
 function mFill(){let g=0;const no=new Set();while(MS.act.length<3&&g++<12){const have=MS.act.map(m=>m.t=='weak'?'weak':m.t=='try'?'try':'skill'),k=['weak','try','skill'].find(x=>!have.includes(x)&&!no.has(x))||'skill';if(k=='weak'&&!mWeak()){no.add('weak');continue}const m=mNew(k);if(!m)continue;if(MS.act.some(x=>x.txt==m.txt))continue;MS.act.push(m)}saveM()}
 /* live: a hit on a weak spot counts at once */
-function mItem(k,ok){if(!ok)return;for(const m of MS.act)if(m.t=='weak'&&m.k==k&&m.p<m.goal)m.p++}
+function mItem(k,ok){if(S&&S.demo)return;if(!ok)return;for(const m of MS.act)if(m.t=='weak'&&m.k==k&&m.p<m.goal)m.p++}
 /* at the end of a run, check the rest */
-function mRun(s,gid){if(!s||s.mDone)return[];s.mDone=1;const st=s.st||{n:s.hits,h:s.hits,ob:0},acc=st.n?st.h/st.n:0,run=st.n||s.hits||0;if(run<6)return[];const got=[];
+function mRun(s,gid){if(!s||s.mDone||s.demo)return[];s.mDone=1;const st=s.st||{n:s.hits,h:s.hits,ob:0},acc=st.n?st.h/st.n:0,run=st.n||s.hits||0;if(run<6)return[];const got=[];
  for(const m of MS.act){if(m.p>=m.goal||m.g!=gid)continue;
   if(m.t=='beat')m.p=Math.max(m.p,st.ob||0);else if(m.t=='combo')m.p=Math.max(m.p,s.mc||0);
   else if(m.t=='tempo'){if(acc>=.8&&run>=16&&(s.bpm||0)>=m.goal)m.p=m.goal}

@@ -72,7 +72,7 @@ function dPlay(s,m,onT){const spb=60/s.bpm,ni=spb/s.sub,lat=s.tap?+O.latT/1000:(
  s.say=(ob?'On the beat':off<0?'A little early':'A little late')+(c.ct?', and a chord tone':'');if(s.on)s.on([m]);dFlash(c);if(c.pe)dPass(s)}
 /* climbing tempo after each full pass of the pattern */
 function dPass(s){const P=s.pst;s.pst={n:0,h:0,ob:0};if(s.jn||O.tempo!='climb'||!P.n)return;let d=0;if(P.h==P.n&&P.ob/P.n>=.5)d=3;else if(P.h/P.n<.75)d=-4;if(!d)return;s.bpm=Math.max(40,Math.min(240,s.bpm+d));s.pop.push({x:.5,y:.12,s:`${d>0?'↑':'↓'} ${s.bpm} BPM`,t:1.6,d:1.6,z:22,c:DK()});hudB()}
-const dStat=(a,ok,ob)=>{const k=O.dsc+':'+a.s+':'+dDeg(a.m);mItem(k,ok);const c=JD.ns[k]=JD.ns[k]||{n:0,h:0,ob:0};c.n++;if(ok){c.h++;if(ob)c.ob++}};
+const dStat=(a,ok,ob)=>{if(S&&S.demo)return;const k=O.dsc+':'+a.s+':'+dDeg(a.m);mItem(k,ok);const c=JD.ns[k]=JD.ns[k]||{n:0,h:0,ob:0};c.n++;if(ok){c.h++;if(ob)c.ob++}};
 /* ---------- the board: the whole position, under the road. Tap it when playing without a guitar ---------- */
 function boardHTML(notes,opt={}){const fs=notes.map(x=>x.f),lo=Math.min(...fs),hi=Math.max(...fs),cols=[];for(let f=lo;f<=hi;f++)cols.push(f);const rp=dRootPc();
  return`<div class="fb${opt.tap?' tap':''}" style="--n:${cols.length}">${[5,4,3,2,1,0].map(s=>cols.map(f=>{const x=notes.find(a=>a.s==s&&a.f==f);if(!x)return`<span class="c"></span>`;const m=OPEN[s]+f,r=mod(m-rp,12)==0,l=O.dlab=='dots'?'':O.dlab=='fret'?f:O.dlab=='note'?dName(m):dDeg(m),dot=`<b class="${r?'r':''}">${l}</b>`;return opt.tap?`<button class="c" data-n="${s},${f}" aria-label="${STR[s]} string, fret ${f}, ${dName(m)}">${dot}</button>`:`<span class="c" data-n="${s},${f}">${dot}</span>`}).join('')).join('')}${cols.map(f=>`<em>${f}</em>`).join('')}</div>`}
