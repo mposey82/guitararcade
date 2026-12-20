@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Guitar theory cards</title>
+<meta name="claude:search" content="Interactive spaced repetition trainer for guitar theory, in the style of Anki flashcards. You tap scale patterns onto a fretboard, name notes and chord shapes, place keys on the circle of fifths, build chords from intervals, and identify intervals, chords, scales and progressions by ear. Blue page with a white card and a rosewood fretboard, plus a pattern drill for the five positions of each scale, flip cards you grade yourself, and two games (build a scale or chord from a root you pick, and a timed number to note dash), a scale and chord explorer and a progress view.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#17649a,#0a2a42);--on:#fff;--card:light-dark(#fff,#13212c);--ink:light-dark(#12202b,#eef3f6);--soft:light-dark(#51606b,#a9bac6);--line:light-dark(#c9d3da,#39505f);--fill:light-dark(#edf2f5,#1f3341);--red:light-dark(#c2331f,#ff7a63);--ok:light-dark(#0a7148,#5fd6a0);--okf:light-dark(#d5f2e4,#123f2d);--badf:light-dark(#fbdcd6,#54231b);--act:light-dark(#12202b,#eef3f6);--actink:light-dark(#fff,#12202b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Jost,"Century Gothic",Futura,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1080px;margin:auto;padding:14px 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;color:var(--on);margin-bottom:12px}
+h1{font-size:26px;font-weight:600;line-height:1.05;margin:0 auto 0 0}
+h2{font-size:clamp(25px,4.4vw,36px);font-weight:600;line-height:1.12;margin:0;text-wrap:balance}
+h3{font-size:21px;font-weight:600;margin:28px 0 8px}
+p{margin:6px 0;max-width:68ch}
+button,select{font:inherit;font-size:16px;color:var(--ink);background:var(--fill);border:2px solid transparent;border-radius:9px;min-height:44px;padding:6px 14px;cursor:pointer}
+button:disabled{cursor:default}
+select{border-color:var(--line)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header :focus-visible,.tracks :focus-visible{outline-color:#fff}
+nav{display:flex;gap:4px}
+nav a{color:#fff;text-decoration:none;padding:9px 12px;border-radius:9px;min-height:44px}
+nav a[aria-current]{background:#fff;color:#12202b}
+.tracks{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tracks button{background:transparent;color:#fff;border-color:#ffffff80;padding:4px 12px}
+.tracks button[aria-pressed=true]{background:#fff;color:#12202b;border-color:#fff}
+.card{background:var(--card);border-radius:18px;padding:clamp(16px,3vw,30px)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--soft);font-size:15px;margin-bottom:10px}
+.meta span:first-child{margin-right:auto}
+.soft{color:var(--soft);font-size:16px}
+.pic{margin:18px 0;overflow-x:auto}
+.pic svg{display:block;margin:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;margin-top:16px}
+.opts button{min-height:56px;font-size:18px;font-weight:500}
+.keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:16px}
+.keys button{min-height:58px;padding:2px;font-weight:500;line-height:1.15}
+.sel{border-color:var(--ink)!important;background:var(--card)}
+.good{background:var(--okf)!important;border-color:var(--ok)!important}
+.bad{background:var(--badf)!important;border-color:var(--red)!important}
+.miss{border:2px dashed var(--ok)!important}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.go{background:var(--act);color:var(--actink);font-weight:600}
+.res{font-size:19px;font-weight:600;margin-top:16px}.res.y{color:var(--ok)}.res.n{color:var(--red)}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.grades button{padding:8px 2px;line-height:1.2;font-weight:600}.grades small{display:block;font-weight:400;font-size:14px}
+.tones{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tones span{background:var(--fill);border-radius:9px;padding:5px 12px;font-weight:600;text-align:center}
+.tones small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.ear{min-height:120px;width:100%;font-size:22px;font-weight:600;margin-top:18px}
+.exp{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:26px;align-items:center}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 8.5em;gap:12px;align-items:center;margin:9px 0}
+.bar i{display:flex;height:22px;background:var(--fill);border-radius:5px;overflow:hidden}
+.bar b{background:var(--ok)}.bar u{background:light-dark(#8cc8ae,#2c7355)}
+.bar em{font-style:normal;font-size:15px;color:var(--soft)}
+.big{display:flex;flex-wrap:wrap;gap:8px 40px}.big div{font-size:16px;color:var(--soft)}.big b{display:block;font-size:40px;line-height:1.1;color:var(--ink);font-weight:600}
+.seg{display:inline-flex;background:var(--fill);border-radius:11px;padding:3px;margin:4px 0 10px}.seg button{min-height:40px;border-radius:8px;background:transparent;padding:4px 16px}.seg button[aria-pressed=true]{background:var(--act);color:var(--actink);font-weight:600}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:18px;overflow:hidden;color:#fff}.games>div{padding:clamp(18px,3vw,32px);display:flex;flex-direction:column;gap:10px;background:#a82c1b}.games>div+div{background:#0c3e62}.games>div:nth-child(3){grid-column:1/-1;background:#0d5c47}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.games label{font-size:15px}.games select{display:block;width:100%;margin-top:3px}.games .go{background:#fff;color:#12202b;min-height:54px;font-size:19px;margin-top:auto}.games p{margin:0 0 4px}
+.hud{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;font-size:17px;margin-bottom:8px}.hud b{font-size:26px;font-weight:600}.hud button{margin-left:auto}
+.life{display:inline-flex;gap:5px}.life i{width:15px;height:19px;border-radius:50% 50% 50% 50%/34% 34% 66% 66%;background:#d9432c}.life i.x{background:var(--line)}
+.slots{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}.slots span{min-width:46px;min-height:50px;padding:3px 9px;text-align:center;border-radius:10px;background:var(--fill);font-weight:600;line-height:1.2;border:2px solid transparent}.slots small{display:block;font-weight:400;font-size:14px;min-height:17px}.slots .now{border-color:var(--red)}.slots .got{background:var(--okf)}
+.time{height:12px;background:var(--fill);border-radius:6px;overflow:hidden}.time i{display:block;height:100%;background:#d9432c}
+.fc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:130px;align-items:end;text-align:center;font-size:14px}
+.fc i{display:block;background:light-dark(#17649a,#58a9dc);border-radius:4px 4px 0 0;min-height:2px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.set label{font-size:15px;color:var(--soft)}.set select{display:block;width:100%}
+#sync{color:#fff;font-size:14px;margin-top:12px}
+svg [data-k]{cursor:pointer}svg text{font-family:inherit;pointer-events:none}
+svg [data-k]:focus-visible{outline:none;stroke:#ff7a63;stroke-width:3}
+[hidden]{display:none!important}
+@media(max-width:700px){.games{grid-template-columns:minmax(0,1fr)}nav a{padding-inline:10px}nav{gap:1px}.exp{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:5em minmax(0,1fr) 5.6em;gap:8px}.wrap{padding-inline:max(8px,env(safe-area-inset-left))}header,.tracks,#sync{padding-inline:8px}}
+</style><script>window.CLOUD={file:"cards.json",match:/^gtc/}</script><script>/* ---------- Cloud save: keeps this app's saves in a private GitHub repo, so progress follows you between devices and survives browser clean-ups.
+   Set window.CLOUD={file:'arcade.json',match:/^ga-/} before this runs. The token and repo are shared by every app on this site. ---------- */
+(function(){
+const C=window.CLOUD||{file:'save.json',match:/^save/},CK='cloud-save',MK='cloud-meta-'+C.file,API='https://api.github.com';
+const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const raw=Storage.prototype.setItem,rawDel=Storage.prototype.removeItem;
+const wr=(k,v)=>{try{raw.call(localStorage,k,JSON.stringify(v))}catch(e){}};
+let cfg=rd(CK)||{},meta=rd(MK)||{mt:{},sha:null,at:0},timer=null,busy=false,status='',listeners=[];
+const say=s=>{status=s;listeners.forEach(f=>f())};
+/* note when this app's own keys change, and schedule an upload */
+Storage.prototype.setItem=function(k,v){raw.call(this,k,v);if(this===localStorage&&C.match.test(k)){meta.mt[k]=Date.now();wr(MK,meta);soon()}};
+Storage.prototype.removeItem=function(k){rawDel.call(this,k);if(this===localStorage&&C.match.test(k)){meta.mt[k]=Date.now();wr(MK,meta);soon()}};
+const on=()=>!!(cfg.repo&&cfg.token);
+function soon(ms=60000){if(!on())return;clearTimeout(timer);timer=setTimeout(()=>sync(),ms)}
+const hdr=()=>({Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
+const b64e=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=8192)o+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(o)};
+const b64d=s=>{const t=atob(s.replace(/\s/g,'')),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);return new TextDecoder().decode(b)};
+function local(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(C.match.test(k))data[k]=localStorage.getItem(k)}return{v:1,file:C.file,at:Date.now(),mt:{...meta.mt},data}}
+/* newer edit wins, key by key. Best scores keep the higher of the two */
+function merge(L,R){if(!R)return{out:L,changedLocal:false};const out={v:1,file:C.file,at:Date.now(),mt:{},data:{}},keys=new Set([...Object.keys(L.data),...Object.keys(R.data),...Object.keys(L.mt),...Object.keys(R.mt)]);let ch=false;
+ for(const k of keys){const lt=L.mt[k]||0,rt=(R.mt||{})[k]||0,lv=L.data[k],rv=R.data[k];let v,t;
+  if(/best$/.test(k)&&lv!=null&&rv!=null){try{const a=JSON.parse(lv),b=JSON.parse(rv),m={...a};for(const g in b)m[g]=Math.max(+a[g]||0,+b[g]||0);v=JSON.stringify(m);t=Math.max(lt,rt)}catch(e){v=rt>lt?rv:lv;t=Math.max(lt,rt)}}
+  else if(rt>lt){v=rv;t=rt}else{v=lv;t=lt}
+  if(v!==undefined&&v!==null)out.data[k]=v;out.mt[k]=t;if((v??null)!==(lv??null))ch=true}
+ return{out,changedLocal:ch}}
+async function getRemote(){const r=await fetch(`${API}/repos/${cfg.repo}/contents/${C.file}`,{headers:hdr(),cache:'no-store'});if(r.status==404)return{sha:null,json:null};if(!r.ok)throw new Error(r.status==401?'The token was refused. It may have expired.':`GitHub said ${r.status}`);const j=await r.json();return{sha:j.sha,json:JSON.parse(b64d(j.content))}}
+async function putRemote(obj,sha,keepalive){const body=JSON.stringify({message:`${C.file}: save from ${(navigator.userAgentData&&navigator.userAgentData.platform)||(/iPhone|iPad/.test(navigator.userAgent)?'iOS':/Android/.test(navigator.userAgent)?'Android':'a computer')}`,content:b64e(JSON.stringify(obj)),...(sha?{sha}:{})});
+ const r=await fetch(`${API}/repos/${cfg.repo}/contents/${C.file}`,{method:'PUT',headers:{...hdr(),'Content-Type':'application/json'},body,keepalive:!!keepalive&&body.length<60000});if(r.status==409||r.status==422)return{conflict:true};if(!r.ok)throw new Error(`GitHub said ${r.status}`);return{sha:(await r.json()).content.sha}}
+/* pull, merge, apply, push. Returns true when local data changed (the app should reload to show it) */
+async function sync(opts={}){if(!on()||busy)return false;busy=true;clearTimeout(timer);say('Syncing…');let changed=false;
+ try{for(let tries=0;tries<2;tries++){const R=await getRemote(),{out,changedLocal}=merge(local(),R.json);
+   if(changedLocal){for(const k of Object.keys(out.data))if(localStorage.getItem(k)!==out.data[k])raw.call(localStorage,k,out.data[k]);changed=true}
+   meta.mt=out.mt;const same=R.json&&JSON.stringify(R.json.data)===JSON.stringify(out.data);let res={sha:R.sha};if(!same)res=await putRemote(out,R.sha,opts.keepalive);if(res.conflict)continue;
+   meta.sha=res.sha;meta.at=Date.now();wr(MK,meta);say('Saved to GitHub');break}}
+ catch(e){say('Not saved: '+(e.message||'no connection')+' Your progress is still on this device.')}
+ busy=false;return changed}
+async function connect(repo,token){cfg={repo:repo.trim().replace(/^https:\/\/github.com\//,'').replace(/\/$/,''),token:token.trim()};say('Checking…');
+ try{const r=await fetch(`${API}/repos/${cfg.repo}`,{headers:hdr()});if(r.status==404||r.status==401){const m=r.status==401?'GitHub refused that token.':'GitHub cannot find that repo with this token. Check the name, and that the token was given access to it.';cfg={};say(m);return false}
+  const j=await r.json();if(!j.private){cfg={};say('That repo is public. Use a private repo, so your saves stay yours.');return false}
+  if(j.permissions&&!j.permissions.push){cfg={};say('That token can read but not write. Give it Contents: Read and write.');return false}
+  wr(CK,cfg);const ch=await sync();if(ch)setTimeout(()=>location.reload(),700);return true}catch(e){cfg={};say('Could not reach GitHub. Check your connection.');return false}}
+function disconnect(){cfg={};try{rawDel.call(localStorage,CK)}catch(e){}say('Disconnected on this device. Your saves stay in the repo.')}
+/* the panel. Mount it anywhere with CloudSave.panel(element) */
+function panel(el){const draw=()=>{const ago=meta.at?Math.round((Date.now()-meta.at)/60000):null;el.innerHTML=on()?
+ `<div class="cs"><p><b>Cloud save is on.</b> Progress syncs with <b>${cfg.repo}</b> (${C.file}).</p><p class="soft">${status||(ago==null?'Not synced yet.':ago<1?'Synced just now.':`Synced ${ago} min ago.`)}</p><div class="row"><button class="go" data-cs="now">Sync now</button><button data-cs="off">Disconnect this device</button></div></div>`:
+ `<div class="cs"><p><b>Cloud save</b> keeps your progress in a private GitHub repo, so it follows you between phone and computer and survives browser clean-ups. Set up once per device. Every game on this site shares it.</p>
+ <details><summary>How to set it up (about 3 minutes)</summary><ol><li>On GitHub, create a new <b>private</b> repository, for example <b>guitar-saves</b>. It can be empty.</li><li>Go to Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token.</li><li>Repository access: <b>Only select repositories</b>, and pick guitar-saves. Permissions: Repository permissions → <b>Contents: Read and write</b>. Nothing else.</li><li>Copy the token and paste it below. It is kept only in this browser and is sent only to GitHub.</li></ol></details>
+ <label>Repository<input id="csr" autocomplete="off" spellcheck="false" placeholder="you/guitar-saves" value="${cfg.repo||'mposey82/guitar-saves'}"></label><label>Token<input id="cst" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label><div class="row"><button class="go" data-cs="go">Connect</button></div><p class="soft" role="status">${status}</p></div>`};
+ draw();listeners.push(draw);el.onclick=async e=>{const b=e.target.closest('[data-cs]');if(!b)return;const a=b.dataset.cs;if(a=='go')await connect(el.querySelector('#csr').value,el.querySelector('#cst').value);else if(a=='now'){if(await sync())setTimeout(()=>location.reload(),700)}else if(a=='off')disconnect();draw()}}
+/* a modal version, for apps without a settings page */
+function open(){let d=document.getElementById('csdlg');if(!d){d=document.createElement('div');d.id='csdlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Cloud save');d.innerHTML='<div class="csb"><div id="csp"></div><div class="row"><button data-x>Close</button></div></div>';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-x]'))d.hidden=true});panel(d.querySelector('#csp'))}d.hidden=false;const f=d.querySelector('input,button');if(f)f.focus()}
+const css=document.createElement('style');css.textContent=`.cs p{margin:6px 0}.cs details{margin:8px 0}.cs ol{padding-left:20px;line-height:1.45}.cs label{display:block;margin:8px 0}.cs input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;font:inherit;border-radius:8px;border:2px solid #5a4e8c;background:#1a1236;color:#fff6e0}.cs .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#csdlg{position:fixed;inset:0;z-index:100;background:#0009;display:grid;place-items:center;padding:16px}#csdlg[hidden]{display:none}#csdlg .csb{background:#231a46;color:#fff6e0;border-radius:14px;padding:16px 18px;max-width:520px;width:100%;max-height:90vh;overflow:auto;font-family:inherit}`;document.head.appendChild(css);
+/* sync on load (reload once if another device had newer progress), and when the page is hidden */
+if(on())sync().then(ch=>{if(ch&&!sessionStorage.getItem('cs-rl')){sessionStorage.setItem('cs-rl','1');location.reload()}else sessionStorage.removeItem('cs-rl')});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden'&&on()&&Object.keys(meta.mt).some(k=>meta.mt[k]>meta.at))sync({keepalive:true})});
+window.CloudSave={panel,open,sync,connect,disconnect,on};
+})();
+</script></head><body>
+<div class="wrap">
+<header><h1>Guitar theory cards</h1><nav aria-label="Views"><a href="#practice">Practice</a><a href="#play">Play</a><a href="#explore">Explore</a><a href="#progress">Progress</a></nav></header>
+<main>
+<section id="v-practice"><div class="tracks" id="tracks" role="group" aria-label="Tracks to practice"></div><div class="card" id="card"></div></section>
+<section id="v-play" hidden><div class="games" id="play"></div></section>
+<section id="v-explore" hidden><div class="card" id="explore"></div></section>
+<section id="v-progress" hidden><div class="card" id="progress"></div></section>
+</main><div id="sync" role="status">Saving on this device. Connecting to your account…</div>
+</div>
+<script>
+/* ---------- music theory ---------- */
+const mod=(a,b)=>((a%b)+b)%b, LET='CDEFGAB', NAT=[0,2,4,5,7,9,11], OPEN=[40,45,50,55,59,64], STR=['low E','A','D','G','B','high E'];
+const PCN=['C','C♯ D♭','D','D♯ E♭','E','F','F♯ G♭','G','G♯ A♭','A','A♯ B♭','B'];
+const MAJN=['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'], MINN=['C','C♯','D','E♭','E','F','F♯','G','G♯','A','B♭','B'];
+const acc=d=>d<0?'♭'.repeat(-d):'♯'.repeat(d);
+const pc=n=>mod(NAT[LET.indexOf(n[0])]+[...n.slice(1)].reduce((a,c)=>a+(c=='♯'?1:-1),0),12);
+const spell=(root,[deg,semi])=>{const i=(LET.indexOf(root[0])+deg-1)%7;return LET[i]+acc(mod(pc(root)+semi-NAT[i]+6,12)-6)};
+const dl=([deg,semi])=>deg==1&&!semi?'R':acc(semi-NAT[(deg-1)%7]-12*Math.floor((deg-1)/7))+deg;
+const D=s=>s.split(' ').map(x=>{const n=+x.replace(/[b#]/g,''),a=[...x].reduce((t,c)=>t+(c=='b'?-1:c=='#'?1:0),0);return[n,NAT[(n-1)%7]+12*Math.floor((n-1)/7)+a]});
+const Q={maj:['major','','1 3 5'],min:['minor','m','1 b3 5'],dim:['diminished','dim','1 b3 b5'],aug:['augmented','aug','1 3 #5'],sus2:['sus2','sus2','1 2 5'],sus4:['sus4','sus4','1 4 5'],
+ d7:['dominant 7','7','1 3 5 b7'],maj7:['major 7','maj7','1 3 5 7'],m7:['minor 7','m7','1 b3 5 b7'],m7b5:['half-diminished (m7♭5)','m7♭5','1 b3 b5 b7'],dim7:['diminished 7','dim7','1 b3 b5 bb7'],
+ six:['major 6','6','1 3 5 6'],add9:['add9','add9','1 3 5 9'],d9:['dominant 9','9','1 3 5 b7 9'],maj9:['major 9','maj9','1 3 5 7 9'],m9:['minor 9','m9','1 b3 5 b7 9']};
+for(const k in Q)Q[k]={n:Q[k][0],s:Q[k][1],d:D(Q[k][2])};
+const SC={major:['major','1 2 3 4 5 6 7'],minor:['natural minor','1 2 b3 4 5 b6 b7'],mpent:['minor pentatonic','1 b3 4 5 b7'],Mpent:['major pentatonic','1 2 3 5 6'],blues:['minor blues','1 b3 4 b5 5 b7'],Mblues:['major blues','1 2 b3 3 5 6'],
+ dorian:['Dorian','1 2 b3 4 5 6 b7'],phrygian:['Phrygian','1 b2 b3 4 5 b6 b7'],lydian:['Lydian','1 2 3 #4 5 6 7'],mixo:['Mixolydian','1 2 3 4 5 6 b7'],locrian:['Locrian','1 b2 b3 4 b5 b6 b7'],harm:['harmonic minor','1 2 b3 4 5 b6 7'],mel:['melodic minor','1 2 b3 4 5 6 7']};
+for(const k in SC)SC[k]={n:SC[k][0],d:D(SC[k][1])};
+const IV=[['b2','minor 2nd'],['2','major 2nd'],['b3','minor 3rd'],['3','major 3rd'],['4','perfect 4th'],['b5','tritone (♭5)'],['5','perfect 5th'],['b6','minor 6th'],['6','major 6th'],['b7','minor 7th'],['7','major 7th'],['8','octave']].map(([d,n],i)=>({d:D(d)[0],n,s:i+1}));
+/* five major-scale positions, frets written in G, low E string first */
+const POS=[['E shape',[[2,3,5],[2,3,5],[2,4,5],[2,4,5],[3,5],[2,3,5]]],['D shape',[[5,7,8],[5,7],[4,5,7],[4,5,7],[5,7,8],[5,7,8]]],['C shape',[[7,8,10],[7,9,10],[7,9,10],[7,9],[7,8,10],[7,8,10]]],['A shape',[[10,12],[9,10,12],[9,10,12],[9,11,12],[10,12,13],[10,12]]],['G shape',[[12,14,15],[12,14,15],[12,14],[11,12,14],[12,13,15],[12,14,15]]]];
+const fit=a=>{const lo=Math.min(...a.map(x=>x.f)),k=lo<1?12:lo>12?-12:0;return a.map(x=>({s:x.s,f:x.f+k}))};
+const majPos=(i,r)=>fit(POS[i][1].flatMap((fs,s)=>fs.map(f=>({s,f:f+mod(r-7,12)-(mod(r-7,12)>5?12:0)}))));
+const PS=[0,3,5,7,10];
+const pentBox=(k,r)=>{const b=40+mod(r-4,12),o=[];for(let j=0;j<12;j++){const n=k+j,s=j>>1;o.push({s,f:b+PS[n%5]+12*Math.floor(n/5)-OPEN[s]})}return fit(o)};
+const byPitch=a=>a.sort((x,y)=>OPEN[x.s]+x.f-OPEN[y.s]-y.f);
+const bluesBox=(k,r)=>{const b=pentBox(k,r),is=(x,n)=>mod(OPEN[x.s]+x.f-r,12)==n,o=[...b];b.forEach((x,i)=>{if(is(x,5)&&b[i+1])o.push({s:x.s,f:x.f+1})});return byPitch(o)};
+/* minor positions are the relative major's frets, ordered by where the minor root falls */
+const MINI=[4,0,1,2,3], SHP=['E shape','D shape','C shape','A shape','G shape'], minPos=(i,r)=>majPos(MINI[i],mod(r+3,12));
+const harmPos=(i,r)=>{const b=minPos(i,r),c=b.reduce((t,x)=>t+x.f,0)/b.length;return byPitch(b.map(x=>{if(mod(OPEN[x.s]+x.f-r,12)!=10)return x;const u={s:x.s,f:x.f+1};if(x.s==5)return u;const v={s:x.s+1,f:x.f+1-(OPEN[x.s+1]-OPEN[x.s])};return v.f>=0&&Math.abs(v.f-c)<Math.abs(u.f-c)?v:u}))};
+const PF={mpent:pentBox,Mpent:(i,r)=>pentBox(i,mod(r-3,12)),blues:bluesBox,Mblues:(i,r)=>bluesBox(i,mod(r-3,12)),major:majPos,minor:minPos,harm:harmPos}, PN=(k,i)=>/pent|blues/.test(k)?'Box '+(i+1):SHP[i];
+const MINK=/^(min|m7|dim7|dim|m7b5|m9|minor|mpent|blues|dorian|phrygian|locrian|harm|mel)$/;
+/* chord shapes: frets low E to high E, x = not played */
+const sh=t=>[...t].map(c=>c=='x'?null:+c);
+const OPENC=[['E','maj','022100',1],['A','maj','x02220',1],['D','maj','xx0232',1],['G','maj','320033',1],['C','maj','x32010',1],['E','min','022000',1],['A','min','x02210',1],['D','min','xx0231',1],
+ ['E','d7','020100',3],['A','d7','x02020',3],['D','d7','xx0212',3],['G','d7','320001',3],['C','d7','x32310',3],['B','d7','x21202',3],['C','maj7','x32000',3],['A','m7','x02010',3],['E','m7','020000',3],['D','m7','xx0211',3],['D','maj7','xx0222',3]];
+/* movable shapes, rooted at fret 0 on the string named */
+const MOVE=[['E','maj','022100',2],['E','min','022000',2],['A','maj','x02220',2],['A','min','x02210',2],['E','d7','020100',4],['E','m7','020000',4],['E','maj7','0x110x',4],['A','d7','x02020',4],['A','m7','x02010',4],['A','maj7','x02120',4],['A','sus2','x02200',4],['A','sus4','x02230',4],['A','m7b5','x0101x',5],['A','aug','x03221',5],['A','d9','x10111',5],['D','dim7','xx0101',5]];
+const CIRC=['C','G','D','A','E','B','F♯','D♭','A♭','E♭','B♭','F'], CIRM=['Am','Em','Bm','F♯m','C♯m','G♯m','D♯m','B♭m','Fm','Cm','Gm','Dm'], SIG=[0,1,2,3,4,5,6,-5,-4,-3,-2,-1];
+const sigT=n=>n==0?'no sharps or flats':Math.abs(n)+(n>0?' sharp':' flat')+(Math.abs(n)>1?'s':'');
+const DIA={major:[['I','maj'],['ii','min'],['iii','min'],['IV','maj'],['V','maj'],['vi','min'],['vii°','dim']],minor:[['i','min'],['ii°','dim'],['III','maj'],['iv','min'],['v','min'],['VI','maj'],['VII','maj']]};
+const cname=(r,q)=>r+Q[q].s, notesOf=(r,d)=>d.map(x=>spell(r,x));
+/* ---------- helpers for questions ---------- */
+const rnd=a=>a[Math.floor(Math.random()*a.length)], shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const four=(right,others,n=4)=>shuf([right,...shuf([...new Set(others)].filter(x=>x!==right)).slice(0,n-1)]);
+const mk=(a,r,names)=>a.map(x=>{const p=mod(OPEN[x.s]+x.f,12);return{...x,l:names?names[p]:'',c:p==r?'root':''}});
+const nameMap=(root,d)=>{const o={};d.forEach(x=>o[mod(pc(root)+x[1],12)]=spell(root,x));return o}, degMap=(root,d)=>{const o={};d.forEach(x=>o[mod(pc(root)+x[1],12)]=dl(x));return o};
+const neck=(root,d,to=12,deg)=>{const m=(deg?degMap:nameMap)(root,d),a=[];for(let s=0;s<6;s++)for(let f=0;f<=to;f++)if(mod(OPEN[s]+f,12) in m)a.push({s,f});return{from:0,to,marks:mk(a,pc(root),m),ctx:[root,d]}};
+const seq=(ms,gap=.28)=>ms.map((m,i)=>({m,t:i*gap})), strum=(ms,t=0)=>ms.map((m,i)=>({m,t:t+i*.035}));
+const ivSnd=(b,s)=>[{m:b,t:0},{m:b+s,t:.65},{m:b,t:1.5},{m:b+s,t:1.5}], chSnd=(b,q)=>strum(Q[q].d.map(x=>b+x[1])), scSnd=(b,k)=>seq([...SC[k].d.map(x=>b+x[1]),b+12]);
+const PROG={'I  IV  V  I':[[0,'maj'],[5,'maj'],[7,'maj'],[0,'maj']],'I  V  vi  IV':[[0,'maj'],[7,'maj'],[9,'min'],[5,'maj']],'I  vi  IV  V':[[0,'maj'],[9,'min'],[5,'maj'],[7,'maj']],'ii  V  I':[[2,'min'],[7,'maj'],[0,'maj']],'i  ♭VII  ♭VI  V':[[0,'min'],[-2,'maj'],[-4,'maj'],[-5,'maj']]};
+const pgSnd=(b,k)=>PROG[k].flatMap(([s,q],i)=>strum([b-12+s,...Q[q].d.map(x=>b+(s>6?s-12:s)+x[1])],i*1.05));
+const shapeMarks=(fr,off,r,m)=>mk(fr.map((f,s)=>f==null?null:{s,f:f+off}).filter(Boolean),r,m);
+const win=a=>({from:Math.max(0,Math.min(...a.map(x=>x.f))-1),to:Math.max(...a.map(x=>x.f))+1});
+const MR=['C','G','D','A','E','F','B♭','E♭'], mR=['A','E','D','B','G','C','F♯','C♯'], rootFor=q=>rnd(/min|m7|dim|m9/.test(q)?mR:MR);
+/* ---------- deck ---------- */
+const TR={neck:'Neck notes',scales:'Scales',circle:'Circle of fifths',chords:'Chords',ear:'Ear'}, CARDS=[], BY={};
+const add=(id,track,lvl,name,sec,gen)=>{const c={id,track,lvl,name,sec,gen};CARDS.push(c);BY[id]=c};
+const noteCard=(s,n,lvl)=>{const p=pc(n),f=mod(p-OPEN[s],12)||12,id='nk-'+s+'-'+p;add(id,'neck',lvl,`${n} on the ${STR[s]} string`,4,reps=>reps%2?
+ {kind:'board',one:s,title:`Find ${n} on the ${STR[s]} string`,hint:'Tap the fret, 1 to 12.',board:{from:1,to:12,marks:[]},ans:[s+'-'+f],say:`${n} is at fret ${f}.`,after:[{s,f,l:n}],snd:[{m:OPEN[s]+f,t:0}]}:
+ {kind:'pcs',single:1,title:'Name this note',hint:`${STR[s][0].toUpperCase()+STR[s].slice(1)} string, fret ${f}.`,board:{from:0,to:12,marks:[{s,f,l:'?',c:'root'}]},ans:[p],say:`Fret ${f} on the ${STR[s]} string is ${n}.`,after:[{s,f,l:n,c:'root'}],snd:[{m:OPEN[s]+f,t:0}]})};
+for(const s of[0,1])for(const n of'GACDBEF')noteCard(s,n,1);
+for(const s of[2,3])for(const n of'GACDBEF')noteCard(s,n,2);
+for(const n of'GACDBEF')noteCard(4,n,3);
+for(const s of[0,1])for(const n of['F♯','B♭','C♯','E♭','A♭'])noteCard(s,n,3);
+for(const s of[2,3,4])for(const n of['F♯','B♭','C♯','E♭','A♭'])noteCard(s,n,4);
+/* scales */
+const patCard=(id,lvl,name,roots,fn,k,say)=>add(id,'scales',lvl,name,16,reps=>{let root,a,t=0;do{root=rnd(roots);a=fn(pc(root))}while((Math.max(...a.map(x=>x.f))>16)&&t++<40);const r=pc(root),d=SC[k].d,rt=a.filter(x=>mod(OPEN[x.s]+x.f,12)==r);
+ return{kind:'board',study:1,title:`Build ${root} ${name}`,hint:reps<4?'Tap every note in the pattern. The roots are already placed.':'Tap every note, roots included.',board:{...win(a),marks:[]},given:reps<4?rt.map(x=>x.s+'-'+x.f):[],ans:a.map(x=>x.s+'-'+x.f),after:mk(a,r,degMap(root,d)),ctx:[root,d],say,snd:seq(a.map(x=>OPEN[x.s]+x.f),.2)}});
+const SMI=['A','E','G','B','C','D','F♯'],SMA=['G','A','C','D','E','F','B♭'];
+const strCard=(id,lvl,k,say)=>add(id,'scales',lvl,SC[k].n+' along one string',12,reps=>{const s=rnd([0,1,2]),r=['E','A','D'][s],d=SC[k].d,a=[...d.map(x=>({s,f:x[1]})),{s,f:12}];return{kind:'board',study:1,one:s,title:`Build ${r} ${SC[k].n} up the ${STR[s]} string`,hint:'Start on the open string and finish at fret 12.',board:{from:0,to:12,marks:[]},given:[s+'-0'],ans:a.map(x=>s+'-'+x.f),after:mk(a,pc(r),degMap(r,d)),ctx:[r,d],say,snd:seq(a.map(x=>OPEN[s]+x.f))}});
+const steps=k=>{const a=[...SC[k].d.map(x=>x[1]),12];return a.slice(1).map((x,i)=>({1:'H',2:'W',3:'W+H'}[x-a[i]])).join(' ')};
+const box=(i,l,say)=>patCard('sc-mp'+(i+1),l,'minor pentatonic, box '+(i+1),SMI,r=>pentBox(i,r),'mpent',say), pos=(i,l,say)=>patCard('sc-mj'+(i+1),l,`major, ${POS[i][0]}`,SMA,r=>majPos(i,r),'major',say);
+strCard('sc-s-major',1,'major',`Steps: ${steps('major')}. The half steps fall between 3 and 4, and between 7 and 8.`);
+box(0,1,'Root under the first finger on both E strings. Every string has exactly two notes.');
+pos(0,1,'The major scale around the E-shape barre chord. The low root sits under the second finger.');
+strCard('sc-s-minor',2,'minor',`Steps: ${steps('minor')}. Compared with major, 3, 6 and 7 are flat.`);
+box(1,2,'Starts on ♭3. Its lower edge is the upper edge of box 1.');box(2,2,'Starts on 4. On the G string it reaches one fret lower than on the other strings.');
+patCard('sc-blues',2,'minor blues, box 1',SMI,r=>bluesBox(0,r),'blues','Box 1 of the minor pentatonic, plus the ♭5 on the A and G strings.');
+box(3,3,'Starts on 5. The A-string root is in this box.');box(4,3,'Starts on ♭7, and leads up into box 1.');
+pos(1,3,'Connects upward from the E shape. The D-string root is under the middle finger.');
+patCard('sc-min1',2,'natural minor, E shape',SMI,r=>minPos(0,r),'minor','Same frets as the relative major in its G shape, with a different home note.');
+pos(2,3,'Surrounds the C-shape chord. The root is on the A string, under the fourth finger.');
+pos(3,4,'Surrounds the A-shape barre chord. The root is on the A string.');pos(4,4,'Surrounds the G shape, then leads into the E shape.');
+const ALT={minor:'♭3 ♭6 ♭7',dorian:'♭3 ♭7',phrygian:'♭2 ♭3 ♭6 ♭7',lydian:'♯4',mixo:'♭7',locrian:'♭2 ♭3 ♭5 ♭6 ♭7',harm:'♭3 ♭6',mel:'♭3'};
+for(const[k,l]of[['minor',2],['mixo',4],['dorian',4],['lydian',4],['phrygian',5],['locrian',5],['harm',3],['mel',5]])add('sc-f-'+k,'scales',l,SC[k].n+' formula',7,()=>{const o=four(ALT[k],Object.values(ALT));const r=rnd(['A','D','G']);return{kind:'choice',title:`How does ${SC[k].n} differ from the major scale?`,hint:'Pick the altered degrees.',opts:o,ans:[o.indexOf(ALT[k])],reveal:{board:neck(r,SC[k].d,12,1)},say:`${SC[k].n[0].toUpperCase()+SC[k].n.slice(1)} is ${SC[k].d.map(dl).join(' ')}. Shown in ${r}.`,snd:scSnd(45,k)}});
+strCard('sc-s-mixo',4,'mixo',`Steps: ${steps('mixo')}. Major with a flat 7.`);strCard('sc-s-dorian',5,'dorian',`Steps: ${steps('dorian')}. Natural minor with the 6 raised.`);strCard('sc-s-harm',3,'harm',`Steps: ${steps('harm')}. Listen for the three-fret gap between ♭6 and 7.`);
+/* more scale positions: both pentatonics, blues, natural and harmonic minor */
+const RS=k=>/M|major/.test(k)?SMA:SMI, many=(pre,k,ls,say)=>ls.forEach(([i,l])=>patCard(pre+(i+1),l,`${SC[k].n}, ${PN(k,i).replace('B','b')}${k[0]=='M'?' shape':''}`,RS(k),r=>PF[k](i,r),k,say(i)));
+many('sc-Mp','Mpent',[[0,2],[1,3],[2,3],[3,4],[4,4]],i=>i?`The same frets as minor pentatonic box ${i+1}, with a different home note. The root is the ♭3 of the minor version.`:'The same frets as minor pentatonic box 1, but the root moves to the second note, under your fourth finger.');
+many('sc-bl','blues',[[1,3],[2,3],[3,4],[4,4]],i=>`Minor pentatonic box ${i+1} with the ♭5 squeezed in between 4 and 5.`);
+many('sc-Mb','Mblues',[[0,4]],()=>'Major pentatonic plus the ♭3. Same frets as the relative minor blues, with a different home note.');
+many('sc-mi','minor',[[1,3],[2,3],[3,4],[4,4]],i=>`Natural minor with the root arranged like a ${'EDCAG'[i]} minor shape. Same frets as a relative major position.`);
+many('sc-h','harm',[[0,3],[1,4],[2,4],[3,5],[4,5]],()=>'Natural minor with every ♭7 raised one fret to 7. That makes the three-fret gap between ♭6 and 7.');
+/* number and note, both ways */
+const degCard=(k,x,l)=>add('sc-d-'+k+x[1],'scales',l,`The ${dl(x)} in ${SC[k].n}`,5,reps=>{const R=rnd(['A','E','G','D','C']),n=spell(R,x),key=R+' '+SC[k].n,m=reps%3,say=`In ${key}, the ${dl(x)} is ${n}, ${x[1]} frets above the root.`,base={kind:'pcs',single:1,say,reveal:{board:neck(R,SC[k].d)},snd:ivSnd(45+mod(pc(R)-9,12),x[1])};
+ if(m==0)return{...base,title:`In ${key}, what note is the ${dl(x)}?`,ans:[pc(n)]};if(m==1)return{...base,deg:1,title:`In ${key}, which number is ${n}?`,ans:[x[1]]};
+ const a=neck(R,[[1,0],x]).marks,rt=rnd(a.filter(q=>q.c=='root'&&q.f<8)),t=a.filter(q=>q.c!='root').sort((p,q)=>Math.hypot(p.s-rt.s,(p.f-rt.f)/1.6)-Math.hypot(q.s-rt.s,(q.f-rt.f)/1.6))[0];
+ return{...base,deg:1,title:`In ${key}, which number is the ? dot`.concat('?'),hint:'R is the root.',board:{from:0,to:12,marks:[{...rt,l:'R'},{...t,l:'?'}]},after:[rt,t],ctx:[R,SC[k].d],ans:[x[1]]}});
+SC.major.d.slice(1).forEach(x=>degCard('major',x,[3,4,5].includes(x[0])?1:2));SC.minor.d.filter(x=>[3,6,7].includes(x[0])).forEach(x=>degCard('minor',x,2));degCard('blues',[5,6],3);degCard('harm',[7,11],3);
+/* circle */
+[0,1,2,11,3,10,4,9,5,8,7,6].forEach((i,j)=>{const K=CIRC[i],n=SIG[i],m=CIRM[i],l=j<6?1:2,extra=i==6?' It can also be written as G♭, with 6 flats.':'';
+ add('ci-k-'+i,'circle',l,K+' major key signature',6,reps=>{const o=four(sigT(n),[n+1,n-1,-n||2,n+2,n-2].filter(x=>Math.abs(x)<7).map(sigT));return reps%2?{kind:'circle',title:`Where does ${K} major sit?`,hint:'C is at the top. Tap the position.',ans:[i],reveal:{circle:i},say:`${K} major has ${sigT(n)}.${extra}`}:{kind:'choice',title:`What is the key signature of ${K} major?`,hint:'',opts:o,ans:[o.indexOf(sigT(n))],reveal:{circle:i},say:`${K} major has ${sigT(n)}.${extra}`}});
+ add('ci-r-'+i,'circle',l+1,'Relative minor of '+K,5,reps=>{const f=reps%2,R=f?K:m,o=four(R,[1,2,3,9,10,11].map(x=>(f?CIRC:CIRM)[(i+x)%12]));return{kind:'choice',title:f?`${m} is the relative minor of which major key?`:`What is the relative minor of ${K} major?`,hint:'',opts:o,ans:[o.indexOf(R)],reveal:{circle:i},say:`${K} and ${m} share the same notes: ${notesOf(K,SC.major.d).join(' ')}. The home note differs.`}})});
+const rel=(id,l,name,ask,off,why)=>add(id,'circle',l,name,5,()=>{const i=Math.floor(Math.random()*12),R=CIRC[mod(i+off,12)],o=four(R,[1,2,-1,-2,3].map(x=>CIRC[mod(i+x,12)]));return{kind:'choice',title:ask(CIRC[i]),hint:'Picture the circle.',opts:o,ans:[o.indexOf(R)],reveal:{circle:mod(i+off,12),also:i},say:why}});
+rel('ci-v',2,'Find the V',k=>`What is the V chord in ${k} major?`,1,'The V is one step clockwise.');rel('ci-iv',2,'Find the IV',k=>`What is the IV chord in ${k} major?`,-1,'The IV is one step counterclockwise.');
+[['F♯','C♯','G♯','D♯','A♯','E♯'],['B♭','E♭','A♭','D♭','G♭','C♭']].forEach((L,a)=>add('ci-o-'+a,'circle',3,a?'Order of flats':'Order of sharps',6,()=>{const i=Math.floor(Math.random()*5)+1,o=four(L[i],L);const w=a?'flat':'sharp';return{kind:'choice',title:`Going round the circle, which ${w} comes right after ${L[i-1]}?`,hint:'',opts:o,ans:[o.indexOf(L[i])],reveal:{circle:a?11-i:i+1},say:`Order of ${w}s: ${L.join(' ')}. Each new ${w} is a ${a?'fourth':'fifth'} above the one before.`}}));
+[1,2,11,3,10,4,9].forEach((i,j)=>add('ci-n-'+i,'circle',j<3?3:4,'Altered notes in '+CIRC[i],10,()=>{const K=CIRC[i],s=notesOf(K,SC.major.d),a=s.filter(x=>x.length>1);return{kind:'pcs',title:`Which notes are ${SIG[i]>0?'sharp':'flat'} in ${K} major?`,hint:'Pick all of them, then check.',ans:a.map(pc),reveal:{circle:i},say:`${K} major: ${s.join(' ')}`}}));
+rel('ci-v7',4,'Dominant that resolves to a key',k=>`Which dominant 7 chord pulls home to ${k}? Pick its root.`,1,'A dominant resolves one step counterclockwise, down a fifth.');
+rel('ci-bvii',4,'Find the ♭VII',k=>`What is the ♭VII chord in ${k}?`,-2,'The ♭VII is two steps counterclockwise. Rock uses it constantly.');
+rel('ci-vv',5,'Secondary dominant V of V',k=>`In ${k} major, which chord is the V of V? Pick its root.`,2,'Go two steps clockwise. It is a major or dominant chord built on the 2nd degree.');
+rel('ci-par',5,'Parallel minor signature',k=>`${k} minor has the same key signature as which major key?`,-3,'The parallel minor sits three steps counterclockwise.');
+rel('ci-tt',5,'Tritone substitute',k=>`Which root is a tritone away from ${k}?`,6,'It is directly opposite on the circle. That makes it the tritone substitute.');
+/* chords */
+const ivCard=i=>{const v=IV[i];add('ch-i-'+v.s,'chords',[2,3,6].includes(i)?1:2,v.n+' above a note',6,reps=>{const r=rnd(['A','E','D','G','C','B','F']),n=spell(r,v.d);if(reps%2)return{kind:'pcs',single:1,deg:1,title:`${r} is the root. Which number is ${n}?`,ans:[v.s],say:`${n} is the ${dl(v.d)} of ${r}, a ${v.n}, ${v.s} fret${v.s>1?'s':''} up.`,reveal:{board:neck(r,[[1,0],v.d])},snd:ivSnd(45+mod(pc(r)-9,12),v.s)};return{kind:'pcs',single:1,title:`What is a ${v.n} above ${r}?`,hint:'',ans:[pc(n)],say:`${n}. A ${v.n} is ${v.s} fret${v.s>1?'s':''} up.`,reveal:{board:neck(r,[[1,0],v.d])},snd:ivSnd(45+mod(pc(r)-9,12),v.s)}})};
+const fCard=(q,l)=>add('ch-f-'+q,'chords',l,Q[q].n+' formula',4+2*Q[q].d.length,()=>{const r=rootFor(q);return{kind:'pcs',deg:1,title:`Which degrees make a ${Q[q].n} chord?`,hint:'Pick all of them, then check.',ans:Q[q].d.map(x=>x[1]%12),say:`${Q[q].n[0].toUpperCase()+Q[q].n.slice(1)}: ${Q[q].d.map(dl).join(' ')}. Shown as ${cname(r,q)}.`,tones:[r,q],reveal:{board:neck(r,Q[q].d,12,1)},snd:chSnd(48,q)}});
+const sCard=(q,l)=>add('ch-s-'+q,'chords',l,'Spell '+Q[q].n+' chords',5+3*Q[q].d.length,()=>{const r=rootFor(q);return{kind:'pcs',title:`Spell ${cname(r,q)}`,hint:`Pick the ${Q[q].d.length} notes, then check.`,ans:Q[q].d.map(x=>(pc(r)+x[1])%12),say:`${cname(r,q)}: ${notesOf(r,Q[q].d).join(' ')}`,tones:[r,q],reveal:{board:neck(r,Q[q].d)},snd:chSnd(45+mod(pc(r)-9,12),q)}});
+const SIM={maj:['min','d7','sus4'],min:['maj','m7','dim'],d7:['maj','maj7','m7'],maj7:['d7','maj','m7'],m7:['min','d7','m7b5'],sus2:['sus4','maj','min'],sus4:['sus2','maj','min'],m7b5:['m7','dim7','dim'],aug:['maj','dim','sus4'],d9:['d7','maj9','m9'],dim7:['m7b5','m7','d7']};
+const t5=(fr,off,r,q)=>Q[q].d.some(x=>x[0]==5&&!fr.some((f,s)=>f!=null&&mod(OPEN[s]+f+off,12)==(r+x[1])%12));
+const shQ=(R,q,fr,off)=>{const r=pc(R),a=fr.map((f,s)=>f==null?null:{s,f:f+off}).filter(Boolean),nm=cname(R,q),w=win(a),o=four(nm,[...SIM[q].map(x=>cname(R,x)),...['C','G','D','A','E'].filter(x=>pc(x)!=r).map(x=>cname(x,q))]);return{kind:'choice',title:'Which chord is this?',hint:'',board:{from:off?w.from:0,to:Math.max(w.to,off?w.from+5:4),marks:a.map(x=>({...x,l:'',c:''})),mute:fr.map(f=>f==null)},opts:o,ans:[o.indexOf(nm)],after:shapeMarks(fr,off,r,degMap(R,Q[q].d)),ctx:[R,Q[q].d],tones:[R,q],say:`${nm}, built from ${Q[q].d.map(dl).join(' ')}.${t5(fr,off,r,q)?' This voicing leaves out the 5, which is common.':''}`,snd:strum(a.map(x=>OPEN[x.s]+x.f))}};
+for(const[R,q,t,l]of OPENC)add('ch-o-'+R+q,'chords',l,'Open '+cname(R,q),5,()=>shQ(R,q,sh(t),0));
+for(const[S,q,t,l]of MOVE)add('ch-m-'+S+q,'chords',l,`Movable ${Q[q].n}, ${S}-string root`,8,()=>{const base={E:4,A:9,D:2}[S],off=rnd([1,3,5,7,8,10]),p=mod(base+(t=='x10111'?1:0)+off,12);return shQ((/min|m7|dim/.test(q)?MINN:MAJN)[p],q,sh(t),off)});
+[2,3,6].forEach(ivCard);fCard('maj',1);fCard('min',1);[0,1,4,5,7,8,9,10].forEach(ivCard);for(const q of['dim','aug','sus2','sus4'])fCard(q,2);sCard('maj',2);sCard('min',2);
+for(const q of['d7','maj7','m7'])fCard(q,3),sCard(q,4);sCard('dim',3);for(const q of['m7b5','dim7'])fCard(q,4),sCard(q,5);for(const q of['six','add9','d9','maj9','m9'])fCard(q,5);sCard('d9',5);
+DIA.major.forEach(([rn,q],i)=>{if(i)add('ch-d-'+i,'chords',3,`The ${rn} chord in a key`,8,()=>{const K=rnd(MR),s=notesOf(K,SC.major.d),R=cname(s[i],q),o=four(R,[...s.map((n,j)=>cname(n,DIA.major[j][1])).slice(1),cname(s[i],q=='min'?'maj':'min')]);return{kind:'choice',title:`What is the ${rn} chord in ${K} major?`,hint:'',opts:o,ans:[o.indexOf(R)],tones:[s[i],q],reveal:{board:neck(s[i],Q[q].d)},say:`${K} major: ${s.map((n,j)=>cname(n,DIA.major[j][1])).join('  ')}`,snd:chSnd(45+mod(pc(s[i])-9,12),q)}})});
+/* ear */
+const earCard=(id,l,name,title,label,pool,lab,snd)=>add(id,'ear',l,name,9,()=>{const b=45+Math.floor(Math.random()*10),ks=shuf([id,...shuf(pool.filter(x=>x!=id)).slice(0,3)]);return{kind:'choice',ear:1,title,hint:'',opts:ks.map(lab),ans:[ks.indexOf(id)],say:`That was ${label}. Tap the other answers to compare them from the same root.`,snd:snd(b,id),optSnd:ks.map(k=>snd(b,k))}});
+const eg=(pre,title,groups,lab,snd,nm)=>{let seen=[];groups.forEach(([l,ks])=>{seen=[...seen,...ks];const pool=[...seen];ks.forEach(k=>add('ea-'+pre+'-'+k.toString().replace(/[^a-z0-9]/gi,'')+(pre=='p'?Object.keys(PROG).indexOf(k):''),'ear',l,nm+lab(k),9,()=>{const b=45+Math.floor(Math.random()*10),near=shuf(pool.filter(x=>x!=k)).slice(0,3),o=shuf([k,...near]);return{kind:'choice',ear:1,title,hint:'',opts:o.map(lab),ans:[o.indexOf(k)],say:`That was: ${lab(k)}. Tap the other answers to compare them from the same root.`,snd:snd(b,k),optSnd:o.map(x=>snd(b,x))}}))})};
+eg('i','Which interval do you hear?',[[1,[7,12,4,3]],[2,[5,2,9]],[3,[1,10,11]],[4,[6,8]]],k=>IV[k-1].n,ivSnd,'Hear: ');
+eg('c','Which chord quality do you hear?',[[1,['maj','min']],[2,['dim','aug']],[3,['d7','maj7','m7']],[4,['sus2','sus4']],[5,['m7b5','dim7','d9']]],k=>Q[k].n,(b,k)=>[...chSnd(b,k),...seq(Q[k].d.map(x=>b+x[1]),.3).map(x=>({m:x.m,t:x.t+1.5}))],'Hear: ');
+eg('s','Which scale do you hear?',[[3,['major','minor']],[4,['mpent','Mpent','blues','harm']],[5,['dorian','mixo','lydian','phrygian']]],k=>SC[k].n,scSnd,'Hear: ');
+eg('p','Which progression do you hear?',[[4,Object.keys(PROG).slice(0,4)],[5,Object.keys(PROG).slice(4)]],k=>k.replace(/  /g,' – '),pgSnd,'Hear: ');
+const NEWORD=(()=>{const n={};return CARDS.map(c=>{const k=c.track+c.lvl;n[k]=(n[k]||0)+1;return{c,i:n[k]}}).sort((a,b)=>a.c.lvl-b.c.lvl||a.i-b.i||Object.keys(TR).indexOf(a.c.track)-Object.keys(TR).indexOf(b.c.track)).map(x=>x.c)})();
+/* ---------- first-time lessons and fading hints ---------- */
+const LES={
+ 'nk-':['Finding notes on the neck','There are 12 notes, one per fret, then they repeat at fret 12. The letters run A to G. Most neighbors are two frets apart. B to C and E to F are only one fret apart. So from the open low E: F is fret 1, G is fret 3, A is fret 5.'],
+ 'sc-s-':['What a scale is','A scale is a path of steps from a note up to the same note again. A half step (H) is one fret and a whole step (W) is two. The major scale is W W H W W W H. Number the notes 1 to 7. Note 1 is the root, shown as R.'],
+ 'sc-d-':['Numbers and notes','Musicians name a scale note two ways. The letter (C♯) says which pitch it is. The number (3) says its job, counted from the root, R. In A major, R is A, 2 is B and 3 is C♯. Change key and the letters change, but the numbers and the shapes stay put.'],
+ 'sc-Mp':['Major pentatonic','Five notes again: R 2 3 5 6. It is the major scale without the 4 and 7, so it sounds sweet and open. It uses the same five box shapes as minor pentatonic, with the root in a different spot.'],
+ 'sc-bl':['The blues scale','Take minor pentatonic and add one note, the ♭5, between 4 and 5. It is tense on purpose, so pass through it.'],
+ 'sc-mi':['Natural minor positions','Seven notes: R 2 ♭3 4 5 ♭6 ♭7. Every position here is also a position of the relative major. What changes is which note feels like home.'],
+ 'sc-h':['Harmonic minor','Natural minor with one change: the ♭7 goes up a fret to 7. That note pulls hard toward the root and gives the scale its dramatic sound.'],
+ 'sc-mp':['Minor pentatonic boxes','Pentatonic means five notes: R ♭3 4 5 ♭7. A box is one hand position covering all six strings, with two notes on each. The same shape works in every key. Move it so the root, marked R, lands on the key you want.'],
+ 'sc-mj':['Major scale positions','These are the seven major scale notes laid out in one hand position. Each position wraps around a familiar open chord shape, which gives it its name. Find the roots first and the rest hangs off them.'],
+ 'sc-f-':['Scales as changes to major','Every scale can be described by what it changes in the major scale. A flat (♭) lowers a degree by one fret and a sharp (♯) raises it by one. Natural minor, for example, is major with 3, 6 and 7 lowered.'],
+ 'ci-k':['The circle of fifths','The circle lines up all 12 keys. C is at the top with no sharps or flats. Each step clockwise goes up a fifth and adds one sharp: G has 1, D has 2. Each step counterclockwise adds one flat: F has 1, B♭ has 2.'],
+ 'ci-r':['Relative minor','Every major key shares its notes with one minor key. To find it, go to the 6th note of the major scale, or three frets down from the root. A major and F♯ minor are a pair. On the circle the minor sits just inside its major.'],
+ 'ci-v':['Neighbors on the circle','The chords you use most in a key are I, IV and V, built on notes 1, 4 and 5. They sit side by side on the circle: V is one step clockwise and IV is one step counterclockwise. Beside C you find G and F.'],
+ 'ch-i':['Intervals','An interval is the distance between two notes, and you can count it in frets. The ones that build chords are the minor 3rd (3 frets), the major 3rd (4 frets) and the perfect 5th (7 frets).'],
+ 'ch-f':['How chords are built','Take a major scale and number it 1 to 7. Play 1, 3 and 5 together and you have a major chord. Lower the 3 by one fret (♭3) and it turns minor. Every other chord is a variation on that recipe.'],
+ 'ch-s':['Spelling a chord','Start at the root and count frets. For major go up 4, then 3 more. For minor go up 3, then 4 more. C major is C, up 4 to E, up 3 to G.'],
+ 'ch-o':['Reading chord shapes','Each dot is a fretted or open string, and × means the string is not played. After you answer, the dots show each note’s job in the chord. The red R is the root, which names the chord.'],
+ 'ch-m':['Movable shapes','A barre chord is an open shape slid up the neck, with your first finger acting as the nut. The shape tells you major or minor. The root, on the lowest string played, tells you the name.'],
+ 'ch-d':['Chords in a key','Build a chord on each note of a major scale and you always get the same pattern: major on I, IV and V, minor on ii, iii and vi, diminished on vii. Capital numerals mean major, small ones mean minor.'],
+ 'ea-i':['Hearing intervals','You hear two notes one after the other, then together. Sing the gap back if you can. Play each one below a few times before you start. Wrong guesses are part of the training.'],
+ 'ea-c':['Hearing major and minor','Major tends to sound bright and settled, minor darker. Only one note differs, the 3rd. You hear the chord strummed, then one note at a time. Compare them below before you start.']};
+const famOf=id=>Object.keys(LES).find(k=>id.startsWith(k=='ci-v'?'ci-v':k)||(k=='ci-v'&&id=='ci-iv'));
+const aid=(c,q,reps)=>{const i=c.id;if(reps>3)return'';if(i.startsWith('sc-d-')&&!q.board)return`Hint: count ${+i.replace(/\D/g,'')} frets up from the root.`;if(i.startsWith('sc-'))return'';
+ if(i.startsWith('ch-i-'))return`Hint: it is ${i.slice(5)} fret${i.slice(5)=='1'?'':'s'} up.`;
+ if(i.startsWith('ch-s-'))return'Hint: the degrees are '+Q[i.slice(5)].d.map(dl).join(' ')+', which is '+Q[i.slice(5)].d.slice(1).map(x=>x[1]).join(', ')+' frets above the root.';
+ if(i.startsWith('ci-k-'))return'Hint: clockwise adds sharps (C G D A E B), counterclockwise adds flats (C F B♭ E♭ A♭ D♭).';
+ if(i.startsWith('ci-r-'))return'Hint: the minor root is three frets below the major root.';
+ if(i.startsWith('ch-d-'))return'Hint: count up the major scale to that number.';
+ if(i.startsWith('nk-')&&reps<2)return'Hint: B to C and E to F are one fret apart. Other neighbors are two.';
+ return''};
+/* ---------- scheduling ---------- */
+const MIN=6e4, day0=(t,n=0)=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()+n);return+d};
+function sched(c,g,now){const o={st:'n',step:0,iv:0,e:2.5,reps:0,lap:0,ms:[],...c};o.reps++;o.t=now;const days=n=>{o.iv=Math.min(365,Math.max(1,Math.round(n)));o.st='r';o.step=0;o.due=day0(now,o.iv)};
+ if(o.st=='n'||o.st=='l'){if(g==4)days(4);else if(g==3&&o.step>=1)days(1);else{const s=g==3?1:g==2?o.step:0;o.st='l';o.due=now+(g==1?1:g==2?6:10)*MIN;o.step=s}}
+ else if(o.st=='x'){if(g>=3)days(g==4?o.iv+1:o.iv);else o.due=now+(g==1?5:10)*MIN}
+ else{const late=Math.max(0,(day0(now)-o.due)/864e5),h=Math.max(o.iv+1,o.iv*1.2);if(g==1){o.lap++;o.e=Math.max(1.3,o.e-.2);o.iv=Math.max(1,Math.round(o.iv*.25));o.st='x';o.due=now+10*MIN}else if(g==2){o.e=Math.max(1.3,o.e-.15);days(h)}else{const gd=Math.max(h+1,(o.iv+late/2)*o.e);if(g==3)days(gd);else{const e=o.e;days(Math.max(gd+1,(o.iv+late)*e*1.3));o.e=e+.15}}}
+ return o}
+const gapT=(o,now)=>o.st=='r'?(o.iv<31?o.iv+(o.iv>1?' days':' day'):o.iv<365?Math.round(o.iv/30.4)+' mo':'1 yr'):Math.round((o.due-now)/MIN)+' min';
+</script>
+<script>
+/* ---------- saved state ---------- */
+const $=s=>document.querySelector(s), LS='gtc1', dk=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const DEF={t:0,nw:6,lvl:1,tr:Object.keys(TR),left:false,vol:.8,resetAt:0,lab:'deg',flip:false};
+let S={cards:{},days:{},set:{...DEF},game:{t:0,b:{}}}, dev=Math.random().toString(36).slice(2,8);
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S={cards:j.cards||{},days:j.days||{},set:{...DEF,...j.set},game:j.game&&j.game.b?j.game:{t:0,b:{}}};dev=j.dev||dev}}catch(e){}
+const keep=()=>{try{localStorage.setItem(LS,JSON.stringify({...S,dev}))}catch(e){}};
+const live=x=>x&&+x.t>S.set.resetAt, st=id=>live(S.cards[id])&&S.cards[id].st!='n'?S.cards[id]:null, days=()=>Object.values(S.days).filter(live);
+let col=null,ready=false,busy=false;const dirty=new Map(), note=t=>{$('#sync').textContent=t};
+const save=(id,v)=>{keep();dirty.set(id,v);flush()};
+async function flush(){if(!ready||busy)return;busy=true;let fails=0;while(dirty.size){const[id,v]=dirty.entries().next().value;try{await col.doc(id).set(JSON.parse(JSON.stringify(v)));if(dirty.get(id)===v)dirty.delete(id);note('Saved to your account.')}catch(e){if(e&&e.code=='unavailable'&&fails++<1){await new Promise(r=>setTimeout(r,900+Math.random()*900));continue}note('Could not reach your account. Progress is saved on this device and will sync later.');break}}busy=false}
+function merge(snap){const sure=!snap.metadata.fromCache,have={};let ch=false;
+ for(const d of snap.docs){const v=d.data();have[d.id]=+v.t||0;if(d.id=='settings'){if(+v.t>S.set.t){S.set={...DEF,...v,tr:Array.isArray(v.tr)?v.tr.filter(x=>TR[x]):DEF.tr};ch=true}}
+  else if(d.id=='game'){if(+v.t>S.set.resetAt){const l=S.game.t>S.set.resetAt?S.game.b:{},b={...v.b};let more=false;for(const k in l)if(l[k]>(+b[k]||0)){b[k]=l[k];more=true}S.game={b,t:more?Date.now():+v.t}}}
+  else if(d.id.startsWith('day-')){if(!S.days[d.id]||+v.t>+S.days[d.id].t){S.days[d.id]=v;ch=true}}
+  else if(BY[d.id]&&(!S.cards[d.id]||+v.t>+S.cards[d.id].t)){S.cards[d.id]=v;ch=true}}
+ if(sure&&!ready){ready=true;note('Saved to your account.');const up=(id,v)=>{if(v&&+v.t>(have[id]||0))dirty.set(id,v)};up('settings',S.set);up('game',S.game);for(const k in S.days)up(k,S.days[k]);for(const k in S.cards)up(k,S.cards[k]);flush()}
+ if(ch){keep();if(!cur||!cur.touched)pick();tracks();if(view=='progress')progress();if(view=='play'&&!g)game()}}
+(async()=>{const off='Saving on this device only.';try{if(!window.claude||!claude.use){note(off);return}const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=user&&await user.id();if(!db||!id){note(off);return}col=db.collection('data/users/'+id);const tm=setTimeout(()=>note('Your account is slow to answer. Progress is safe on this device.'),10000);col.onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(tm);merge(s)},()=>{clearTimeout(tm);ready=false;note(off)})}catch(e){note(off)}})();
+/* ---------- sound: plucked string ---------- */
+let AC=null,bus=null;const bufs={};
+const pluck=m=>{if(bufs[m])return bufs[m];const sr=AC.sampleRate,f=440*2**((m-69)/12),n=Math.floor(sr*2.2),b=AC.createBuffer(1,n,sr),o=b.getChannelData(0),P=sr/f-.5,L=Math.floor(P),fr=P-L,Z=L+2,y=new Float32Array(n+Z);for(let i=0;i<Z;i++)y[i]=Math.random()*2-1;for(let k=0;k<2;k++)for(let i=1;i<Z;i++)y[i]=(y[i]+y[i-1])/2;
+ for(let i=Z;i<n+Z;i++){const a=y[i-L]*(1-fr)+y[i-L-1]*fr,c=y[i-L-1]*(1-fr)+y[i-L-2]*fr;y[i]=.997*(a+c)/2}o.set(y.subarray(0,n));
+ let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(o[i]));for(let i=0;i<n;i++)o[i]=o[i]/pk*Math.min(1,(n-i)/(sr*.3));return bufs[m]=b};
+function play(ev){if(!ev||!ev.length)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!='running')AC.resume();const t=AC.currentTime+.04;if(bus){bus.gain.setTargetAtTime(0,AC.currentTime,.02)}bus=AC.createGain();bus.gain.value=S.set.vol*.32;bus.connect(AC.destination);for(const e of ev){const s=AC.createBufferSource();s.buffer=pluck(e.m);s.connect(bus);s.start(t+e.t)}}catch(e){note('Sound is not available in this browser.')}}
+/* ---------- drawings ---------- */
+function board(b,o={}){const W=Math.min(980,(o.w||700)),n=b.to-b.from+1,need=o.tap&&o.col==null?44:b.marks.length>8?32:0,fw=Math.min(96,Math.max(need,Math.floor((W-26)/n))),sh=38,x0=22,H=sh*6,w=x0+fw*n+4,L=S.set.left,X=f=>{const x=x0+(f-b.from)*fw;return L?w-x-fw:x},Y=s=>(5-s)*sh+sh/2+4,cx=f=>X(f)+fw/2;let h=`<svg width="${w}" height="${H+32}" viewBox="0 0 ${w} ${H+32}" role="group" aria-label="Fretboard, frets ${b.from} to ${b.to}">`;
+ const bx=b.from==0?1:0,x1=L?4:x0+bx*fw,ww=fw*(n-bx);h+=`<rect x="${x1}" y="4" width="${ww}" height="${H}" fill="#4b2a1d"/><rect x="${x1}" y="${H-14}" width="${ww}" height="18" fill="#3a1f15"/>`;
+ for(let f=Math.max(1,b.from);f<=b.to;f++){if([3,5,7,9,15,17].includes(f))h+=`<circle cx="${cx(f)}" cy="${H/2+4}" r="7" fill="#d9d2c4" opacity=".75"/>`;if(f==12)h+=[1.5,4.5].map(k=>`<circle cx="${cx(f)}" cy="${k*sh-sh/2+23}" r="7" fill="#d9d2c4" opacity=".75"/>`).join('');const e=L?X(f):X(f)+fw;h+=`<rect x="${e-1.5}" y="4" width="3" height="${H}" fill="#c3c8cc"/>`}
+ if(b.from==0){const e=L?X(0):X(0)+fw;h+=`<rect x="${e-3}" y="4" width="7" height="${H}" fill="#f4efe6"/>`}
+ for(let s=0;s<6;s++){const y=Y(s);h+=`<line x1="${L?4:x0}" x2="${L?w-x0:w-4}" y1="${y}" y2="${y}" stroke="${s<3?'#b99b62':'#cfd4d8'}" stroke-width="${3.4-s*.45}"/><text x="${L?w-9:9}" y="${y+5}" text-anchor="middle" font-size="15" font-weight="600" fill="var(--soft)">${b.mute&&b.mute[s]?'×':'EADGBE'[s]}</text>`}
+ for(let f=b.from;f<=b.to;f++)h+=`<text x="${cx(f)}" y="${H+25}" text-anchor="middle" font-size="14" fill="var(--soft)">${f||(fw<44?'0':'open')}</text>`;
+ const r=Math.min(16,fw/2-1);for(const m of b.marks){const c={root:['#d9432c','#fff'],ok:['#1f9d68','#fff'],no:['#12202b','#fff'],miss:['#4b2a1d','#fff']}[m.c]||['#f7f2e8','#12202b'];h+=`<circle cx="${cx(m.f)}" cy="${Y(m.s)}" r="${r}" fill="${c[0]}" stroke="${m.ring||(m.c=='miss'?'#fff':'#0006')}" stroke-width="${m.ring||m.c=='miss'?3:1}" ${m.c=='miss'?'stroke-dasharray="4 3"':''}/>${m.l?`<text x="${cx(m.f)}" y="${Y(m.s)+5}" text-anchor="middle" font-size="${m.l.length>2?12:14}" font-weight="600" fill="${c[1]}">${m.l}</text>`:''}`}
+ if(o.tap)for(let f=b.from;f<=b.to;f++){if(o.col!=null)h+=`<rect data-k="${o.col}-${f}" tabindex="0" role="button" aria-label="Fret ${f}" x="${X(f)}" y="4" width="${fw}" height="${H}" fill="transparent"/>`;else for(let s=0;s<6;s++)h+=`<rect data-k="${s}-${f}" tabindex="0" role="button" aria-pressed="${!!(o.on&&o.on.has(s+'-'+f))}" aria-label="${STR[s]} string, fret ${f}" x="${X(f)}" y="${Y(s)-sh/2}" width="${fw}" height="${sh}" fill="transparent"/>`}
+ return h+'</svg>'}
+function circle(o={}){const P=(r,a)=>[170+r*Math.sin(a),170-r*Math.cos(a)].map(v=>v.toFixed(1)).join(' '),u=Math.PI/6;let h='<svg viewBox="0 0 340 340" style="width:min(100%,340px)" role="group" aria-label="Circle of fifths">';
+ for(let i=0;i<12;i++){const a=(i-.5)*u,b=(i+.5)*u,hit=o.hit==i,al=o.also==i||o.bad==i,seg=(r1,r2,fill,k,lab)=>`<path d="M${P(r1,a)}A${r1} ${r1} 0 0 1 ${P(r1,b)}L${P(r2,b)}A${r2} ${r2} 0 0 0 ${P(r2,a)}Z" fill="${fill}" stroke="var(--card)" stroke-width="3" ${o.tap?`data-k="${k}" role="button" tabindex="0" aria-label="${lab}"`:''}/>`,tx=(r,t,s,c)=>{const[x,y]=P(r,i*u).split(' ');return`<text x="${x}" y="${+y+s*.35}" text-anchor="middle" font-size="${s}" font-weight="600" fill="${c}">${t}</text>`};
+  h+=seg(166,108,hit?'#d9432c':al?'#12507c':'light-dark(#cfe3f1,#24526f)',i,o.blank?(i?`${i} step${i>1?'s':''} clockwise from C`:'C, top'):CIRC[i]+' major');if(!o.blank||i==0)h+=tx(137,CIRC[i],24,hit||al?'#fff':'var(--ink)');
+  if(!o.blank){h+=seg(106,62,hit?'#f0b5aa':'var(--fill)','m'+i,CIRM[i]+' minor')+tx(84,CIRM[i],16,hit?'#12202b':'var(--ink)');h+=tx(46,SIG[i]?Math.abs(SIG[i])+(SIG[i]>0?'♯':'♭'):'0',13,'var(--soft)')}}
+ return h+'</svg>'}
+const lbl=(ms,ctx)=>{if(!ctx)return ms;const m=(S.set.lab=='note'?nameMap:degMap)(...ctx);return ms.map(x=>({...x,l:m[mod(OPEN[x.s]+x.f,12)]||x.l}))};
+const seg=()=>`<div class="seg" role="group" aria-label="Fretboard labels"><button data-lab="deg" aria-pressed="${S.set.lab!='note'}">Numbers</button><button data-lab="note" aria-pressed="${S.set.lab=='note'}">Notes</button></div>`;
+/* ---------- practice ---------- */
+let cur=null,last=null,prev=null,extra=0,ahead=false,view='practice',sess={n:0,ok:0};
+const on=c=>S.set.tr.includes(c.track), today=()=>days().filter(d=>d.d==dk()), newLeft=()=>Math.max(0,S.set.nw+extra-today().reduce((a,d)=>a+(+d.n||0),0));
+function counts(f=on){const now=Date.now(),end=day0(now,1);let l=0,d=0,n=0;for(const c of CARDS){if(!f(c))continue;const x=st(c.id);if(!x)n+=c.lvl>=S.set.lvl?1:0;else if(x.st=='r'){if(x.due<end)d++}else l++}return{l,d,n:Math.min(n,newLeft()),all:n}}
+function nextCard(){const now=Date.now(),end=day0(now,1),C=CARDS.filter(c=>on(c)&&c.id!=prev),s=c=>st(c.id);
+ const lrn=C.filter(c=>s(c)&&s(c).st!='r').sort((a,b)=>s(a).due-s(b).due),due=C.filter(c=>s(c)&&s(c).st=='r'&&s(c).due<end),nw=newLeft()?NEWORD.filter(c=>on(c)&&!s(c)&&c.lvl>=S.set.lvl&&c.id!=prev):[];
+ if(lrn[0]&&s(lrn[0]).due<=now)return lrn[0];if(due.length&&!(nw.length&&sess.n%4==3))return rnd(due);if(nw.length)return nw[0];if(due.length)return rnd(due);if(lrn[0])return lrn[0];
+ const p=BY[prev];if(p&&on(p)&&s(p)&&(s(p).st!='r'||s(p).due<end))return p;
+ if(ahead){const r=C.filter(c=>s(c)).sort((a,b)=>s(a).due-s(b).due);return r[0]||null}return null}
+function pick(){const c=nextCard();if(!c){cur=null;draw();return}const x=st(c.id),q=c.gen(x?x.reps:0);cur={c,q,sel:new Set(q.given||[]),done:false,les:!x&&!CARDS.some(k=>k.id!=c.id&&famOf(k.id)&&famOf(k.id)==famOf(c.id)&&st(k.id))?LES[famOf(c.id)]:null,reps:x?x.reps:0,study:!!q.study&&!x,t0:Date.now(),heard:false};draw();if(cur.q.ear&&!cur.les&&AC&&AC.state=='running'&&view=='practice'){cur.heard=true;play(q.snd)}}
+function tracks(){$('#tracks').innerHTML=Object.entries(TR).map(([k,n])=>{const c=counts(x=>x.track==k);return`<button data-tr="${k}" aria-pressed="${S.set.tr.includes(k)}">${n}${c.d+c.l?` (${c.d+c.l} due)`:''}</button>`}).join('')}
+const tones=([r,q])=>`<div class="tones">${Q[q].d.map(x=>`<span>${spell(r,x)}<small>${dl(x)}</small></span>`).join('')}</div>`;
+const PIC=()=>$('#card').clientWidth-(innerWidth<600?32:60);
+function draw(){const el=$('#card');if(!cur){const c=counts(),td=today(),n=td.reduce((a,d)=>a+Object.values(d.k||{}).reduce((s,v)=>s+v[0],0),0),nx=CARDS.filter(on).map(c=>st(c.id)).filter(Boolean).map(x=>x.due).sort((a,b)=>a-b)[0];
+  el.innerHTML=S.set.tr.length?`<h2>Done for today</h2><p>${n} answer${n==1?'':'s'} today.${nx?` Your next review is ${dk(nx)==dk(day0(Date.now(),1))?'tomorrow':'on '+new Date(nx).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}.`:''}</p><div class="row">${c.all?'<button class="go" data-a="more">Learn 5 more new cards</button>':''}<button data-a="ahead">Review ahead of schedule</button></div>`:'<h2>Pick a track to start</h2><p>Turn on at least one track above.</p>';return}
+ const{c,q,done}=cur,x=st(c.id),n=counts(),w=PIC();let h=`<div class="meta"><span>${TR[c.track]}, level ${c.lvl}</span><span>${n.n} new</span><span>${n.l} learning</span><span>${n.d} to review</span></div><h2>${q.title}</h2>`,flip=S.set.flip&&!done;const sty=`<div class="seg" role="group" aria-label="Card style"><button data-flip="0" aria-pressed="${!S.set.flip}">Tap the answer</button><button data-flip="1" aria-pressed="${!!S.set.flip}">Flip cards</button></div>`;
+ if(cur.les){el.innerHTML=`<div class="meta"><span>New idea: ${TR[c.track]}</span></div><h2>${cur.les[0]}</h2><p>${cur.les[1]}</p>${/^ci/.test(c.id)?`<div class="pic">${circle({hit:0})}</div>`:/^ch-[if]/.test(c.id)?`<div class="pic">${board({from:0,to:8,marks:[{s:1,f:3,l:'R',c:'root'},{s:1,f:6,l:'♭3'},{s:1,f:7,l:'3'},{s:0,f:3,l:'5'}]},{w})}</div><p class="soft">C and its ♭3, 3 and 5 (the 5 is shown on the low E string).</p>`:/^nk/.test(c.id)?`<div class="pic">${board({from:0,to:12,marks:[[0,'E'],[1,'F'],[3,'G'],[5,'A'],[7,'B'],[8,'C'],[10,'D'],[12,'E']].map(([f,l])=>({s:0,f,l}))},{w})}</div>`:''}${q.ear?`<div class="opts">${[...q.opts.keys()].sort((a,b)=>q.opts[a]<q.opts[b]?-1:1).map(i=>`<button data-o="${i}">Hear ${q.opts[i]}</button>`).join('')}</div>`:''}<div class="row"><button class="go" data-a="learned">Got it, try a card</button>${last?'<button data-a="undo">Undo last grade</button>':''}</div>`;return}
+ if(cur.study){h+=`<p class="soft">New pattern. Look it over and play it on your guitar, then build it from memory.</p><div class="pic">${board({...q.board,marks:lbl(q.after,q.ctx)},{w})}</div>${seg()}<p>${q.say}</p><div class="row"><button class="go" data-a="start">Hide it and build it</button><button data-a="play">Play it</button>${last?'<button data-a="undo">Undo last grade</button>':''}</div>`;el.innerHTML=h;return}
+ if(!done){const a=aid(c,q,cur.reps||0);if((q.hint||a)&&!(flip&&q.kind=='board'))h+=`<p class="soft">${[q.hint,a].filter(Boolean).join(' ')}</p>`}
+ if(q.ear)h+=`<button class="ear go" data-a="play">${cur.heard?'Play again':'Play sound'}</button>`;
+ if(flip){if(q.board&&q.kind!='board')h+=`<div class="pic">${board(q.board,{w})}</div>`;h+=`<p class="soft">${q.ear?'Name it out loud':q.kind=='board'?'Play it on your guitar, or picture it':'Say it out loud'}, then flip.</p><button class="ear go" data-a="give">Flip</button><div class="row">${sty}${last?'<button data-a="undo">Undo last grade</button>':''}</div>`;el.innerHTML=h;return}
+ if(q.kind=='board'){const A=new Set(q.ans),m=[];if(done){for(const a of lbl(q.after,q.ctx)){const k=a.s+'-'+a.f;m.push(cur.flip?a:cur.sel.has(k)?{...a,c:a.c||'ok'}:{...a,c:'miss'})}for(const k of cur.sel)if(!A.has(k)){const[s,f]=k.split('-');m.push({s:+s,f:+f,l:'✕',c:'no',ring:'#ff7a63'})}}else for(const k of cur.sel){const[s,f]=k.split('-');m.push({s:+s,f:+f,l:'',c:(q.given||[]).includes(k)?'root':''})}
+  h+=`<div class="pic">${board({...q.board,marks:m},{w,tap:!done,col:q.one,on:cur.sel})}</div>`}
+ else if(q.board)h+=`<div class="pic">${board({...q.board,marks:done?lbl(q.after,q.ctx):q.board.marks},{w})}</div>`;
+ if(q.kind=='circle')h+=`<div class="pic">${done?circle({hit:q.ans[0],bad:[...cur.sel][0]}):circle({blank:1,tap:1})}</div>`;
+ if(q.kind=='choice')h+=`<div class="opts">${q.opts.map((o,i)=>`<button data-o="${i}" ${done&&!q.optSnd?'disabled':''} class="${done?(q.ans.includes(i)?'good':cur.sel.has(i)?'bad':''):''}">${o}</button>`).join('')}</div>`;
+ if(q.kind=='pcs')h+=`<div class="keys">${(q.deg?['R','♭2','2 (9)','♭3','3','4','♭5','5','♯5 ♭6','6 (♭♭7)','♭7','7']:PCN).map((o,i)=>{const a=q.ans.includes(i),s=cur.sel.has(i);return`<button data-o="${i}" aria-pressed="${s}" ${done?'disabled':''} class="${done?(a?(s||cur.flip?'good':'miss'):s?'bad':''):s?'sel':''}">${o}</button>`}).join('')}</div>`;
+ if(!done){h+=`<div class="row">${q.kind=='board'&&q.ans.length>1||q.kind=='pcs'&&!q.single?'<button class="go" data-a="check">Check</button><button data-a="clear">Clear</button>':''}<button data-a="give">Show answer</button>${last?'<button data-a="undo">Undo last grade</button>':''}</div>`;if(q.ear)h+='<p class="soft">No sound on a phone? Check the silent switch.</p>';h+=`<div class="row">${sty}</div>`}
+ else{const s=cur.ms/1000;h+=`<div class="res ${cur.flip?'':cur.ok?'y':'n'}" role="status">${cur.ok?(cur.ms>c.sec*1000?`Right, in ${s.toFixed(1)} s. Aim for ${c.sec} s.`:`Right, in ${s.toFixed(1)} s.`):cur.flip?`Flipped after ${s.toFixed(1)} s. How did you do?`:cur.gave?'Here is the answer.':'Not this time.'}</div><p>${q.say}</p>${q.tones?tones(q.tones):''}`;if(q.ctx)h+=seg();
+  const g=[['Again',1],['Hard',2],['Good',3],['Easy',4]],now=Date.now();h+=`<div class="grades">${g.map(([t,v])=>`<button data-g="${v}" class="${v==cur.sug?'go':''}">${t}<small>${gapT(sched(x||{},v,now),now)}</small></button>`).join('')}</div>`;
+  if(q.reveal&&q.kind!='circle')h+=`<div class="pic">${q.reveal.board?seg()+board({...q.reveal.board,marks:lbl(q.reveal.board.marks,q.reveal.board.ctx)},{w}):circle({hit:q.reveal.circle,also:q.reveal.also})}</div>`;if(q.snd&&!q.ear)h+='<div class="row"><button data-a="play">Play it</button></div>'}
+ el.innerHTML=h}
+function finish(gave){const{q,c}=cur;cur.flip=!!(gave&&S.set.flip);cur.touched=true;cur.done=true;cur.gave=gave;cur.ms=Math.min(60000,Date.now()-cur.t0);cur.ok=!gave&&cur.sel.size==q.ans.length&&q.ans.every(a=>cur.sel.has(a));cur.sug=cur.flip?3:cur.ok?(cur.ms>c.sec*1000?2:3):1;draw();if(!q.ear&&q.snd&&AC)play(q.snd);const b=$('#card .grades .go');if(b)b.focus({preventScroll:true})}
+function grade(g){if(cur.flip)cur.ok=g>1;const{c,ok,ms}=cur,now=Date.now(),id='day-'+dk()+'-'+dev,old=S.cards[c.id],od=S.days[id],isNew=!st(c.id);last={id:c.id,old,did:id,od,ok};const n=sched(st(c.id)||{},g,now);if(ok)n.ms=[...(n.ms||[]),Math.round(ms)].slice(-6);S.cards[c.id]=n;
+ const d=live(od)?JSON.parse(JSON.stringify(od)):{d:dk(),n:0,k:{}};d.t=now;d.n+=isNew?1:0;const k=d.k[c.track]=d.k[c.track]||[0,0,0];k[0]++;if(ok){k[1]++;k[2]+=Math.round(ms)}S.days[id]=d;sess.n++;if(ok)sess.ok++;prev=c.id;keep();save(c.id,n);save(id,d);tracks();pick();const y=$('#card').getBoundingClientRect().top;if(y<0)scrollBy({top:y-12})}
+function undo(){const l=last;if(!l)return;last=null;const t=Date.now();S.cards[l.id]={...(l.old||{st:'n'}),t};S.days[l.did]={...(l.od||{d:dk(),n:0,k:{}}),t};save(l.id,S.cards[l.id]);save(l.did,S.days[l.did]);sess.n--;const c=BY[l.id],x=st(c.id),q=c.gen(x?x.reps:0);cur={c,q,sel:new Set(q.given||[]),done:false,study:false,t0:t,touched:true};prev=null;tracks();draw()}
+const tog=(k,one)=>{if(cur.sel.has(k))cur.sel.delete(k);else cur.sel.add(k);cur.touched=true;if(one)finish();else draw()};
+function act(a){const q=cur&&cur.q;if(a=='learned'){cur.les=null;cur.touched=true;cur.t0=Date.now();draw()}else if(a=='start'){cur.study=false;cur.touched=true;cur.t0=Date.now();draw()}else if(a=='play'){if(q.ear&&!cur.heard){cur.heard=true;cur.touched=true;cur.t0=Date.now();$('#card [data-a=play]').textContent='Play again'}play(q.snd)}else if(a=='check')finish();else if(a=='give')finish(true);else if(a=='clear'){cur.sel=new Set(q.given||[]);draw()}else if(a=='undo')undo();else if(a=='more'){extra+=5;pick()}else if(a=='ahead'){ahead=true;pick();if(!cur)ahead=false}}
+function tapK(k,foc){const{q}=cur;if(q.kind=='circle')tog(+k,true);else{if((q.given||[]).includes(k))return;const[s,f]=k.split('-');play([{m:OPEN[s]+ +f,t:0}]);tog(k,q.ans.length==1);if(foc&&!cur.done){const e=$(`#card [data-k="${k}"]`);if(e)e.focus({preventScroll:true})}}}
+function pickO(i){const{q}=cur;if(cur.done||cur.les){if(q.optSnd)play(q.optSnd[i]);return}if(q.ear&&!cur.heard){act('play');return}if(q.kind=='choice'||q.single)tog(i,true);else{tog(i);const e=$(`#card [data-o="${i}"]`);if(e)e.focus({preventScroll:true})}}
+$('#card').addEventListener('click',e=>{const b=e.target.closest('button,[data-k]');if(!b||!b.isConnected)return;if(b.dataset.a)act(b.dataset.a);else if(b.dataset.g)grade(+b.dataset.g);else if(b.dataset.o)pickO(+b.dataset.o);else if(b.dataset.k!=null)tapK(b.dataset.k)});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/SELECT|INPUT/.test(e.target.tagName))return;const k=e.target.dataset&&e.target.dataset.k;if(k!=null&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(view=='explore')exTap(k);else if(view=='play'){tapG(k);const n=$(`#play [data-k="${k}"]`);if(n)n.focus({preventScroll:true})}else tapK(k,true);return}if(view=='play'&&g&&g.m=='dash'&&+e.key>=1&&+e.key<=g.q.o.length&&!e.repeat){dashPick(+e.key-1);return}if(view!='practice'||!cur||cur.study||cur.les||e.repeat)return;const n=+e.key;if(cur.done&&n>=1&&n<=4)grade(n);else if(!cur.done&&cur.q.kind=='choice'&&n>=1&&n<=cur.q.opts.length)pickO(n-1);else if(e.key=='p'&&cur.q.snd&&(cur.done||cur.q.ear))act('play')});
+$('#tracks').addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(!b)return;const k=b.dataset.tr,s=new Set(S.set.tr);s.has(k)?s.delete(k):s.add(k);S.set={...S.set,tr:Object.keys(TR).filter(x=>s.has(x)),t:Date.now()};save('settings',S.set);tracks();if(!cur||!on(cur.c))pick();else draw()});
+/* ---------- explore ---------- */
+const KORD=['major','minor','mpent','Mpent','blues','Mblues','harm','mel','dorian','mixo','lydian','phrygian','locrian'], kinds=v=>`<optgroup label="Scales">${KORD.map(x=>opt('s-'+x,SC[x].n,v)).join('')}</optgroup><optgroup label="Chords">${Object.keys(Q).map(x=>opt('c-'+x,Q[x].n,v)).join('')}</optgroup>`;
+let ex={r:'A',t:'s-minor',pos:'all'};
+const opt=(v,t,s)=>`<option value="${v}" ${v==s?'selected':''}>${t}</option>`;
+function exRoot(p,t){return(MINK.test(t.split('-')[1])?MINN:MAJN)[p]}
+function explore(){const[a,k]=ex.t.split('-'),o=a=='s'?SC[k]:Q[k],p=pc(ex.r),R=ex.r=exRoot(p,ex.t),b=neck(R,o.d,15),ps=a=='s'&&PF[k];if(!ps)ex.pos='all';else if(ex.pos!='all'){const z=ps(+ex.pos,p);b.marks=mk(z,p);b.to=Math.max(15,...z.map(x=>x.f))}b.marks=lbl(b.marks,b.ctx);
+ const maj=MINK.test(k)?mod(p+3,12):p,hit=CIRC.findIndex(x=>pc(x)==maj),di=DIA[k]&&a=='s'?DIA[k]:null;
+ $('#explore').innerHTML=`<div class="exp"><div>${circle({hit,tap:1})}</div><div><h2>${R} ${o.n}</h2><div class="tones">${o.d.map(x=>`<span>${spell(R,x)}<small>${dl(x)}</small></span>`).join('')}</div><div class="row"><select id="exr" aria-label="Root">${MAJN.map((x,i)=>opt(i,exRoot(i,ex.t),p)).join('')}</select><select id="ext" aria-label="Scale or chord">${kinds(ex.t)}</select><button class="go" data-a="play">Play it</button></div><div class="row">${seg()}${ps?`<select id="exp" aria-label="Position">${opt('all','Whole neck',ex.pos)+[0,1,2,3,4].map(i=>opt(i,PN(k,i),ex.pos)).join('')}</select>`:''}</div></div></div><div class="pic">${board(b,{w:$('#explore').clientWidth-(innerWidth<600?32:60),tap:0})}</div>${di?`<h3>Chords in this key</h3><div class="row">${di.map(([n,q],i)=>`<button data-c="${i}"><b>${cname(spell(R,o.d[i]),q)}</b> ${n}</button>`).join('')}</div>`:''}<p class="soft">Tap the circle to change key: the outer ring is major, the inner ring is minor.</p>`}
+function exTap(k){const m=k[0]=='m',i=+(m?k.slice(1):k);ex.r=m?MINN[mod(pc(CIRC[i])-3,12)]:CIRC[i];ex.t=m?'s-minor':'s-major';explore()}
+$('#explore').addEventListener('change',e=>{const v=e.target.value,id=e.target.id;if(id=='exr')ex.r=MAJN[v];if(id=='ext')ex.t=v;if(id=='exp')ex.pos=v;explore();const f=$('#'+id);if(f)f.focus()});
+$('#explore').addEventListener('click',e=>{const b=e.target.closest('button,[data-k]');if(!b)return;const p=pc(ex.r),base=45+mod(p-9,12),[a,k]=ex.t.split('-');if(b.dataset.k!=null)exTap(b.dataset.k);else if(b.dataset.c){const[,q]=DIA[k][b.dataset.c];play(chSnd(base+SC[k].d[b.dataset.c][1],q))}else if(b.dataset.a){if(a=='c')play(chSnd(base,k));else if(ex.pos!='all')play(seq(PF[k](+ex.pos,p).map(x=>OPEN[x.s]+x.f),.2));else play(scSnd(base,k))}});
+/* ---------- games ---------- */
+const CLIMB=['c-maj','c-min','s-mpent','s-Mpent','s-major','s-minor','s-blues','c-d7','c-m7','c-maj7','s-harm','s-Mblues','c-sus4','c-dim','s-dorian','s-mixo','c-d9'];
+let g=null, tick=null, gp={rec:'climb',call:'deg',sc:'major',dir:'mix',dk:'mpent',dr:'9'};
+try{gp={...gp,...JSON.parse(localStorage.getItem('gtc-play')||'{}')}}catch(e){}
+const best=k=>S.game.t>S.set.resetAt?+S.game.b[k]||0:0, defOf=t=>(t[0]=='s'?SC:Q)[t.slice(2)], full=(R,t)=>t[0]=='s'?R+' '+SC[t.slice(2)].n:/^c-(maj|min)$/.test(t)?R+' '+Q[t.slice(2)].n:cname(R,t.slice(2));
+function over(key){clearInterval(tick);g.over=true;g.old=best(key);if(g.score>g.old){S.game={t:Date.now(),b:{...(S.game.t>S.set.resetAt?S.game.b:{}),[key]:g.score}};save('game',S.game)}}
+const weak=()=>{const w=Object.entries(g.miss).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);return w.length?`<p>Worth another look: ${w.join(', ')}.</p>`:'<p>No misses. Try a harder one.</p>'};
+const endH=()=>`<h2>${g.score>g.old?'New best':'Game over'}: ${g.score} points</h2><p>${g.score>g.old?(g.old?`Your old best was ${g.old}.`:'That is the score to beat.'):`Your best is ${g.old}.`}</p>${weak()}<div class="row"><button class="go" data-p="again">Play again</button><button data-p="quit">All games</button></div>`;
+function newRound(){const n=g.round++;g.t=gp.rec=='climb'?(n<CLIMB.length?CLIMB[n]:rnd(CLIMB)):gp.rec;const d=defOf(g.t).d;g.steps=g.t[0]=='s'?[...d.slice(1),[8,12]]:d.slice(1);g.i=0;g.root=null;g.got=[];g.clean=true;g.hint=0;g.done=false;g.msg='';g.bad=null}
+function startBuild(){g={m:'build',key:'build-'+gp.rec,round:0,score:0,lives:3,combo:0,miss:{},lastp:-1};newRound();game()}
+const TO=12, low=()=>g.t[0]=='s'?OPEN[5]+TO-12:99, nmOf=x=>x[0]==8?g.R:spell(g.R,x), numOf=x=>x[0]==8?'R':dl(x);
+function setRoot(s,f){const m=OPEN[s]+f,p=m%12;if(m>low()){g.msg='That root is too high to fit the whole scale above it. Pick a lower one.';play([{m,t:0}]);return}if(p==g.lastp){g.msg=`You just used ${PCN[p].split(' ')[0]}. Pick a different root.`;return}
+ g.root={s,f};g.rm=m;g.R=exRoot(p,g.t);g.lastp=p;g.got=[{s,f,x:[1,0]}];g.msg=`${g.R} is your root.`;g.q0=Date.now();play([{m,t:0}])}
+function tapG(k){if(g.m=='drill'){if(g.giv.has(k)||g.res)return;const[a,b]=k.split('-').map(Number);play([{m:OPEN[a]+b,t:0}]);g.on.has(k)?g.on.delete(k):g.on.add(k);return game()}const[s,f]=k.split('-').map(Number);if(g.done)return;if(!g.root){setRoot(s,f);return game()}
+ const m=OPEN[s]+f,x=g.steps[g.i],want=g.rm+x[1],scale=g.t[0]=='s',same=mod(m-want,12)==0;g.bad=null;play([{m,t:0}]);
+ if(same&&(!scale||m==want)){g.got.push({s,f,x});const dt=(Date.now()-g.q0)/1000;if(g.hint<2){g.combo++;const mult=1+Math.floor(g.combo/5),p=(g.hint?5:10+(dt<4?5:0))*mult;g.score+=p;g.msg=`Yes. ${nmOf(x)} is the ${x[0]==8?'root again':numOf(x)} (+${p}).`}else g.msg=`${nmOf(x)} is the ${numOf(x)}.`;
+  if(!scale&&g.i==0)g.msg+=({3:' R and ♭3 together: the minor sound.',4:' R and 3 together: the major sound.',5:' R and 4, no 3rd: it wants to resolve.',2:' R and 2, no 3rd: open and floating.'})[x[1]]||'';
+  g.i++;g.hint=0;g.q0=Date.now();
+  if(g.i==g.steps.length){g.done=true;if(g.clean){g.score+=50;if(g.lives<3)g.lives++}g.msg=g.clean?'Clean round, +50.':'Built.';setTimeout(()=>{if(g&&g.done)hearG()},450)}}
+ else if(same)g.msg=`Right note, wrong octave. Find the ${nmOf(x)} ${m>want?'lower down':'higher up'}. No penalty.`;
+ else if(g.got.some(q=>q.s==s&&q.f==f))g.msg='You already have that one.';
+ else{const rel=mod(m-g.rm,12),e=defOf(g.t).d.find(q=>q[1]%12==rel);g.lives--;g.combo=0;g.clean=false;g.bad={s,f};const nk=numOf(x)+' in '+(scale?SC[g.t.slice(2)].n:Q[g.t.slice(2)].n);g.miss[nk]=(g.miss[nk]||0)+1;
+  const c=scale?want-m:mod(want-m+5,12)-5,n=Math.abs(c),near=`${n} fret${n>1?'s':''} ${c>0?'higher':'lower'}`;g.msg=`That was ${e?`${spell(g.R,e)}, the ${dl(e)}`:`${PCN[m%12].replace(' ',' / ')}, outside this ${scale?'scale':'chord'}`}. You want ${near}.`;if(g.lives<=0)over(g.key)}
+ game()}
+const hearG=()=>{const k=g.t.slice(2);play(g.t[0]=='s'?scSnd(g.rm,k):chSnd(g.rm,k))};
+const ask=x=>gp.call=='note'?nmOf(x):x[0]==8?'R, one octave up':'the '+numOf(x);
+function buildH(){const d=defOf(g.t),w=$('#play').clientWidth-(innerWidth<600?32:60),x=g.steps[g.i],an=/^[aeiou]/i.test(d.n)?'an':'a',flip=gp.call!='note';let ms=g.got.map(q=>({s:q.s,f:q.f,c:q.x[1]%12==0?'root':'ok',l:g.done?(S.set.lab=='note'?nmOf(q.x):numOf(q.x)):flip?nmOf(q.x):numOf(q.x)}));
+ if(g.bad)ms.push({...g.bad,l:'✕',c:'no',ring:'#ff7a63'});
+ if(g.hint>1&&!g.done){const want=g.rm+x[1],o=[];for(let s=0;s<6;s++)for(let f=0;f<=TO;f++){const m=OPEN[s]+f;if(g.t[0]=='s'?m==want:mod(m-want,12)==0)o.push({s,f})}const q=g.got[g.got.length-1];o.sort((a,b)=>Math.abs(a.f-q.f)+Math.abs(a.s-q.s)*2-Math.abs(b.f-q.f)-Math.abs(b.s-q.s)*2);ms.push({...o[0],l:'?',c:'miss'})}
+ const easy=g.root&&!g.done&&(g.hint||gp.rec=='climb'&&g.round<=3);
+ return`<div class="hud"><span><b>${g.score}</b> points</span><span class="life" role="img" aria-label="${g.lives} picks left">${[0,1,2].map(i=>`<i class="${i<g.lives?'':'x'}"></i>`).join('')}</span><span>Round ${g.round}</span>${g.combo>2?`<span>${g.combo} in a row${g.combo>4?`, ×${1+Math.floor(g.combo/5)}`:''}</span>`:''}<button data-p="quit">Quit</button></div>
+ <h2>${g.over?`Out of picks on ${full(g.R,g.t)}`:g.done?`${full(g.R,g.t)}, built`:g.root?`${full(g.R,g.t)}: find ${ask(x)}`:`Build ${an} ${d.n}${g.t[0]=='s'?'':' chord'}. Pick your root.`}</h2>
+ <p role="status" class="soft">${g.msg||(g.root?'':'Tap any note on the neck and it becomes R.')}${easy&&!g.over?` ${ask(x).replace(/^t/,'T').replace(', one octave up','')} is ${x[1]} frets above your root.`:''}</p>
+ <div class="slots">${[[1,0],...g.steps].map((q,i)=>{const got=g.root&&i<=g.i,now=g.root?i==g.i+1:i==0,n=numOf(q),t=g.root?nmOf(q):'';return`<span class="${got?'got':now?'now':''}">${flip||!g.root?n:t}<small>${got?(flip?t:n):''}</small></span>`}).join('')}</div>
+ <div class="pic">${board({from:0,to:TO,marks:ms},{w,tap:!g.done&&!g.over})}</div>
+ ${g.over?endH():g.done?`${seg()}<div class="row"><button class="go" data-p="next">Next round</button><button data-p="hear">Hear it</button></div>`:g.root?`<div class="row"><button data-p="hint" ${g.hint>1?'disabled':''}>${g.hint?'Show me where':'Hint'}</button></div>`:'<div class="row"><button data-p="rand">Surprise me with a root</button></div>'}`}
+/* number dash */
+const dirs={mix:'A mix of everything',n2l:'See a number, name the note',l2n:'See a note, name the number',dot:'See a dot on the neck, name the number'};
+function dashQ(){const d=SC[gp.sc].d.slice(1);let x;do{x=rnd(d)}while(g.q&&d.length>1&&x[1]==g.q.x[1]);if(!g.q||g.n%5==0)g.R=rnd(MINK.test(gp.sc)?mR:MR);const R=g.R,k=gp.dir=='mix'?rnd(['n2l','l2n','dot']):gp.dir,lab=k=='n2l'?q=>spell(R,q):dl,o=shuf([x,...shuf(d.filter(q=>q!=x)).slice(0,3)]);let b=null;
+ if(k=='dot'){const a=neck(R,[[1,0],x]).marks,rt=rnd(a.filter(q=>q.c=='root'&&q.f<9)),t=a.filter(q=>q.c!='root').sort((p,q)=>Math.hypot(p.s-rt.s,(p.f-rt.f)/1.6)-Math.hypot(q.s-rt.s,(q.f-rt.f)/1.6))[0];b={from:0,to:12,marks:[{...rt,l:'R'},{...t,l:'?'}]}}
+ g.q={x,k,b,o,lab,pick:null}}
+function startDash(){g={m:'dash',key:`dash-${gp.sc}-${gp.dir}`,score:0,n:0,right:0,combo:0,miss:{},end:Date.now()+60000};dashQ();game();clearInterval(tick);tick=setInterval(()=>{if(!g||g.m!='dash'){clearInterval(tick);return}const l=Math.max(0,g.end-Date.now()),b=$('#tbar'),t=$('#tsec');if(b)b.style.width=l/600+'%';if(t)t.textContent=Math.ceil(l/1000);if(l<=0&&!g.over){over(g.key);game()}},100)}
+function dashPick(i){const q=g.q;if(q.pick!=null||g.over)return;const me=g,ok=q.o[i]==q.x;q.pick=i;g.n++;if(ok){g.right++;g.combo++;g.score+=10*(1+Math.floor(g.combo/5))}else{g.combo=0;g.end-=3000;const k=`${dl(q.x)} in ${SC[gp.sc].n}`;g.miss[k]=(g.miss[k]||0)+1}play([{m:45+mod(pc(g.R)-9,12)+q.x[1],t:0}]);game();setTimeout(()=>{if(g===me&&!g.over){dashQ();game()}},ok?260:1500)}
+function dashH(){const q=g.q,x=q.x,w=$('#play').clientWidth-(innerWidth<600?32:60),l=Math.max(0,g.end-Date.now());if(g.over)return`${endH()}<p class="soft">${g.right} right out of ${g.n}.</p>`;
+ return`<div class="hud"><span><b>${g.score}</b> points</span><span><b id="tsec">${Math.ceil(l/1000)}</b> seconds</span>${g.combo>2?`<span>${g.combo} in a row${g.combo>4?`, ×${1+Math.floor(g.combo/5)}`:''}</span>`:''}<button data-p="quit">Quit</button></div><div class="time"><i id="tbar" style="width:${l/600}%"></i></div>
+ <p class="soft" style="margin-top:16px">${g.R} ${SC[gp.sc].n}</p><h2>${q.k=='n2l'?`Which note is the ${dl(x)}?`:q.k=='l2n'?`Which number is ${spell(g.R,x)}?`:'Which number is the ? dot?'}</h2>${q.b?`<div class="pic">${board(q.b,{w})}</div>`:''}<div class="opts">${q.o.map((o,i)=>`<button data-d="${i}" class="${q.pick!=null?(o==x?'good':i==q.pick?'bad':''):''}">${q.lab(o)}</button>`).join('')}</div>${q.pick!=null&&q.o[q.pick]!=x?`<p role="status">The ${dl(x)} of ${g.R} is ${spell(g.R,x)}. Minus 3 seconds.</p>`:''}`}
+/* pattern drill: look, fill the gaps, roots only, blank */
+const STG=['Look and play','Fill the gaps','Roots only','Blank neck'], PID=(k,i)=>({mpent:'sc-mp'+(i+1),major:'sc-mj'+(i+1),Mpent:'sc-Mp'+(i+1),harm:'sc-h'+(i+1),blues:i?'sc-bl'+(i+1):'sc-blues',minor:i?'sc-mi'+(i+1):'sc-min1',Mblues:i?'':'sc-Mb1'})[k];
+function startDrill(){g={m:'drill',k:gp.dk,i:0,st:0,p:+gp.dr>=0?+gp.dr:-1,miss:0,again:[]};drillSet();game()}
+function drillSet(){const k=g.k;let n=0;do{g.r=g.p>=0?g.p:pc(rnd(/M|major/.test(k)?SMA:SMI));g.a=PF[k](g.i,g.r)}while(g.p<0&&Math.max(...g.a.map(x=>x.f))>16&&n++<40);g.R=exRoot(g.r,'s-'+k);const key=x=>x.s+'-'+x.f,all=g.a.map(key),root=g.a.filter(x=>(OPEN[x.s]+x.f)%12==g.r).map(key);g.need=new Set(all);g.giv=new Set(g.st==0?all:g.st==1?[...new Set([...root,...all.filter((_,j)=>j%2)])]:g.st==2?root:[]);g.on=new Set(g.giv);g.res=null;g.t0=Date.now()}
+function drillCard(){const id=PID(g.k,g.i),c=BY[id];if(!c)return;const x=st(id),now=Date.now();if(x&&x.st=='r'&&x.due>=day0(now,1))return;const n=sched(x||{},3,now);S.cards[id]=n;const d='day-'+dk()+'-'+dev,o=live(S.days[d])?JSON.parse(JSON.stringify(S.days[d])):{d:dk(),n:0,k:{}};o.t=now;o.n+=x?0:1;const z=o.k.scales=o.k.scales||[0,0,0];z[0]++;z[1]++;z[2]+=Math.min(60000,now-g.t0);S.days[d]=o;last=null;save(id,n);save(d,o);tracks();return 1}
+function drillCheck(){const bad=[...g.on].filter(k=>!g.need.has(k)),gone=[...g.need].filter(k=>!g.on.has(k));g.res={bad,gone,ok:!bad.length&&!gone.length,s:(Date.now()-g.t0)/1000};if(g.res.ok){if(g.st==3)g.saved=drillCard();play(seq(g.a.map(x=>OPEN[x.s]+x.f),.16))}else g.miss++;game()}
+function drillNext(){if(g.res&&!g.res.ok)g.st=Math.max(0,g.st-1);else if(g.st<3)g.st++;else{g.st=0;g.i++;g.saved=0}if(g.i>4||!PF[g.k])g.end=1;else drillSet();game()}
+function drillH(){const w=$('#play').clientWidth-(innerWidth<600?32:60),nm=SC[g.k].n;if(g.end)return`<h2>All five ${nm} patterns built from a blank neck</h2><p>${g.miss?`${g.miss} check${g.miss>1?'s':''} missed along the way.`:'No misses.'} They will come back in Practice when it is time to review them.</p><div class="row"><button class="go" data-p="dagain">Run it again</button><button data-p="quit">All games</button></div>`;
+ const d=SC[g.k].d,map=S.set.lab=='note'?nameMap(g.R,d):degMap(g.R,d),R=g.res,ms=[],pt=k=>{const[s,f]=k.split('-').map(Number);return{s,f,l:map[(OPEN[s]+f)%12]||'',c:(OPEN[s]+f)%12==g.r?'root':''}},see=g.st==0||R;for(const k of g.on)ms.push(g.need.has(k)||!R?{...pt(k),...(see||g.giv.has(k)?{}:{l:''}),...(R&&!g.giv.has(k)&&pt(k).c!='root'?{c:'ok'}:{}),...(!see&&!g.giv.has(k)?{c:''}:{})}:{...pt(k),l:'✕',c:'no',ring:'#ff7a63'});if(R)for(const k of R.gone)ms.push({...pt(k),c:'miss'});
+ return`<div class="hud"><span>Pattern ${g.i+1} of 5</span><span>Step ${g.st+1} of 4</span><button data-p="quit">Quit</button></div><div class="time"><i style="width:${(g.i*4+g.st+(R&&R.ok?1:0))*5}%;background:var(--ok)"></i></div><h2 style="margin-top:16px">${g.R} ${nm}, ${PN(g.k,g.i).replace('B','b')}: ${STG[g.st].toLowerCase()}</h2>
+ <p class="soft" role="status">${R?(R.ok?`Right, in ${R.s.toFixed(1)} s.${g.saved?' Saved to your review schedule.':''}`:`${R.gone.length?R.gone.length+' missing':''}${R.gone.length&&R.bad.length?', ':''}${R.bad.length?R.bad.length+' wrong':''}. ${g.st?'Back one step, then try again.':''}`):['Play it up and down on your guitar, saying the numbers.','Half the notes are placed. Tap in the rest.','Only the roots are placed. Tap in the rest.','Nothing is placed. Build the whole pattern.'][g.st]}</p>
+ <div class="pic">${board({...win(g.a),marks:ms},{w,tap:g.st>0&&!R,on:g.on})}</div>${see?seg():''}<div class="row">${R||g.st==0?`<button class="go" data-p="dnext">${R&&!R.ok?'Go back a step':g.st==3?(g.i<4?'Next pattern':'Finish'):'Next step'}</button><button data-p="dhear">Hear it</button>`:'<button class="go" data-p="dcheck">Check</button><button data-p="dclear">Clear</button>'}</div>`}
+function game(){const el=$('#play'),sc=el.querySelector('.pic'),sl=sc?sc.scrollLeft:0;if(!g){const b1=best('build-'+gp.rec),b2=best(`dash-${gp.sc}-${gp.dir}`);el.className='games';
+ el.innerHTML=`<div><h2>Build from a root</h2><p>Tap any note and call it R. Then hunt down the rest of the scale or chord, one interval at a time. You have three picks to lose.</p><label>What to build<select id="g-rec">${opt('climb','Climb: starts easy, gets harder',gp.rec)+kinds(gp.rec)}</select></label><label>Call out<select id="g-call">${opt('deg','Numbers, reveal the notes',gp.call)+opt('note','Notes, reveal the numbers',gp.call)}</select></label><p>${b1?`Best: ${b1} points`:'No score yet'}</p><button class="go" data-p="build">Pick a root</button></div><div><h2>Number dash</h2><p>Sixty seconds. Swap between numbers and notes as fast as you can. A miss costs three seconds.</p><label>Scale<select id="g-sc">${KORD.map(x=>opt(x,SC[x].n,gp.sc)).join('')}</select></label><label>Direction<select id="g-dir">${Object.entries(dirs).map(([k,v])=>opt(k,v,gp.dir)).join('')}</select></label><p>${b2?`Best: ${b2} points`:'No score yet'}</p><button class="go" data-p="dash">Start the clock</button></div><div><h2>Pattern drill</h2><p>Learn a scale by its five shapes. See it, fill the gaps, work from the roots, then build it on a blank neck. A miss takes you back a step.</p><div class="two"><label>Scale<select id="g-dk">${Object.keys(PF).filter(k=>k!='Mblues').map(k=>opt(k,SC[k].n,gp.dk)).join('')}</select></label><label>Root<select id="g-dr">${opt(-1,'New one each time',gp.dr)+MAJN.map((n,i)=>opt(i,exRoot(i,'s-'+gp.dk),gp.dr)).join('')}</select></label></div><button class="go" data-p="drill">Start pattern 1</button></div>`;return}
+ el.className='card';el.innerHTML=g.m=='build'?buildH():g.m=='drill'?drillH():dashH();const p=el.querySelector('.pic');if(p){p.scrollLeft=sl;if(g.m=='build'&&g.root){const c=[...p.querySelectorAll('circle[stroke-dasharray]')].pop()||(g.got.length==1&&!g.bad?p.querySelector('circle[fill="#d9432c"]'):null);if(c){const x=+c.getAttribute('cx');if(x<p.scrollLeft+20||x>p.scrollLeft+p.clientWidth-20)p.scrollLeft=x-p.clientWidth/2}}}}
+$('#play').addEventListener('change',e=>{const id=e.target.id.slice(2);if(!(id in gp))return;gp[id]=e.target.value;try{localStorage.setItem('gtc-play',JSON.stringify(gp))}catch(x){}game();const f=$('#g-'+id);if(f)f.focus()});
+function gact(a){if(a=='build')startBuild();else if(a=='dash')startDash();else if(a=='drill'||a=='dagain')startDrill();else if(a=='dnext')drillNext();else if(a=='dcheck')drillCheck();else if(a=='dclear'){g.on=new Set(g.giv);game()}else if(a=='dhear')play(seq(g.a.map(x=>OPEN[x.s]+x.f),.2));else if(a=='again')g.m=='build'?startBuild():startDash();else if(a=='quit'){clearInterval(tick);g=null;game()}else if(a=='next'){newRound();game()}else if(a=='hear')hearG();else if(a=='hint'){g.hint++;g.clean=false;g.combo=0;g.msg='';g.bad=null;game()}else if(a=='rand'){const o=[];for(let s=0;s<3;s++)for(let f=0;f<9;f++)if(OPEN[s]+f<=low()&&(OPEN[s]+f)%12!=g.lastp)o.push([s,f]);setRoot(...rnd(o));game()}if(a!='hear'&&a!='dhear'){const y=$('#play').getBoundingClientRect().top;if(y<0)scrollBy({top:y-12})}}
+$('#play').addEventListener('click',e=>{const b=e.target.closest('button,[data-k]');if(!b)return;if(b.dataset.p)gact(b.dataset.p);else if(b.dataset.d)dashPick(+b.dataset.d);else if(b.dataset.k!=null)tapG(b.dataset.k)});
+$('main').addEventListener('click',e=>{const f=e.target.closest('[data-flip]');if(!f)return;S.set={...S.set,flip:f.dataset.flip=='1',t:Date.now()};save('settings',S.set);cur.sel=new Set(cur.q.given||[]);draw()});
+$('main').addEventListener('click',e=>{const b=e.target.closest('[data-lab]');if(!b)return;const v=b.dataset.lab;S.set={...S.set,lab:v,t:Date.now()};save('settings',S.set);view=='practice'?draw():view=='explore'?explore():game();const f=$(`#v-${view} [data-lab="${v}"]`);if(f)f.focus({preventScroll:true})});
+/* ---------- progress ---------- */
+const med=a=>{a=[...a].sort((x,y)=>x-y);return a.length?a[a.length>>1]:0};
+let arm=false;
+function progress(){const seen=CARDS.filter(c=>st(c.id)),now=Date.now(),D=days(),sum=i=>D.reduce((a,d)=>a+Object.values(d.k||{}).reduce((s,v)=>s+(+v[i]||0),0),0),n=sum(0),ok=sum(1),set=new Set(D.filter(d=>Object.keys(d.k||{}).length).map(d=>d.d));let sk=0,i=set.has(dk())?0:-1;while(set.has(dk(day0(now,i)))){sk++;i--}
+ const f=[0,1,2,3,4,5,6].map(j=>seen.filter(c=>{const d=st(c.id).due;return d<day0(now,j+1)&&(j==0||d>=day0(now,j))}).length),mx=Math.max(1,...f);
+ const slow=seen.filter(c=>(st(c.id).ms||[]).length).map(c=>({c,m:med(st(c.id).ms)/1000})).filter(x=>x.m>x.c.sec).sort((a,b)=>b.m/b.c.sec-a.m/a.c.sec).slice(0,6);
+ $('#progress').innerHTML=`<h2>${seen.length?`${seen.length} of ${CARDS.length} cards started`:'Nothing reviewed yet'}</h2>${n?`<div class="big row"><div><b>${sk}</b>day streak</div><div><b>${n}</b>answers</div><div><b>${Math.round(ok/n*100)}%</b>right</div></div>`:`<p>Answer a few cards and your recall and speed show up here.</p>`}
+ <h3>How well each track has stuck</h3><p class="soft">Dark is remembered for 3 weeks or more, light is still settling in. The time is your typical correct answer.</p>${Object.entries(TR).map(([k,t])=>{const C=CARDS.filter(c=>c.track==k),s=C.map(c=>st(c.id)).filter(Boolean),m=s.filter(x=>x.st=='r'&&x.iv>=21).length,q=med(s.flatMap(x=>x.ms||[]));return`<div class="bar"><span>${t}</span><i><b style="width:${m/C.length*100}%"></b><u style="width:${(s.length-m)/C.length*100}%"></u></i><em>${s.length}/${C.length}${q?`, ${(q/1000).toFixed(1)} s`:''}</em></div>`}).join('')}
+ ${seen.length?`<h3>Reviews coming up</h3><div class="fc">${f.map((v,j)=>`<div>${v}<i style="height:${v/mx*80}px"></i>${j?new Date(day0(now,j)).toLocaleDateString(undefined,{weekday:'short'}):'Today'}</div>`).join('')}</div>`:''}
+ ${slow.length?`<h3>Right, but slow</h3>${slow.map(x=>`<p>${x.c.name}: ${x.m.toFixed(1)} s, aim for ${x.c.sec} s</p>`).join('')}`:''}
+ <h3>Settings</h3><div class="set"><label>New cards per day<select id="s-nw">${[0,3,6,10,15,20,30].map(v=>opt(v,v,S.set.nw)).join('')}</select></label><label>Start new cards at<select id="s-lvl">${['Level 1, the basics','Level 2, triads and minor','Level 3, sevenths and keys','Level 4, modes and movable','Level 5, extensions'].map((t,i)=>opt(i+1,t,S.set.lvl)).join('')}</select></label><label>Fretboard<select id="s-left">${opt('0','Right-handed',S.set.left?'1':'0')+opt('1','Left-handed',S.set.left?'1':'0')}</select></label><label>Volume<select id="s-vol">${[[.4,'Quiet'],[.8,'Normal'],[1.4,'Loud']].map(([v,t])=>opt(v,t,S.set.vol)).join('')}</select></label></div><div class="row"><button id="reset">${arm?'Yes, erase all progress':'Reset progress'}</button>${arm?'<button id="noreset">Keep it</button>':''}</div>`}
+$('#progress').addEventListener('change',e=>{const k=e.target.id.slice(2),v=+e.target.value;S.set={...S.set,[k]:k=='left'?!!v:v,t:Date.now()};save('settings',S.set);if(k=='lvl'||k=='nw'){if(!cur||!cur.touched)pick()}else draw()});
+$('#progress').addEventListener('click',e=>{if(e.target.id=='reset'){if(!arm)arm=true;else{arm=false;const t=Date.now();S.set={...S.set,resetAt:t,t};S.cards={};S.days={};S.game={t:0,b:{}};last=null;prev=null;extra=0;save('settings',S.set);tracks();pick()}progress()}else if(e.target.id=='noreset'){arm=false;progress()}});
+/* ---------- views ---------- */
+function route(){const h=location.hash.slice(1);view=['practice','play','explore','progress'].includes(h)?h:'practice';for(const v of['practice','play','explore','progress'])$('#v-'+v).hidden=v!=view;document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')=='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));arm=false;if(view!='play'&&g){clearInterval(tick);g=null}if(view=='play')game();else if(view=='explore')explore();else if(view=='progress')progress();else{if(cur&&!cur.done&&!cur.touched)cur.t0=Date.now();draw()}}
+addEventListener('hashchange',route);let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!=lw){lw=innerWidth;if(view=='practice')draw();if(view=='explore')explore();if(view=='play')game()}});
+tracks();pick();route();
+</script><p style="text-align:center;margin:28px 0 40px"><button type="button" onclick="CloudSave.open()" style="font:inherit;padding:10px 18px;border-radius:22px;cursor:pointer">Cloud save</button></p></body></html>
