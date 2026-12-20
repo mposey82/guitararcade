@@ -19,7 +19,7 @@ Every piece of work has a card in `kanban/cards/K-###.md`, managed with `kanban/
 - **Waiting on someone:** `kanban.py block K-### "owner: <the exact question>"`. Only the header field counts; a "blocked:" line in the notes is invisible (check fails on it). Keep working on something else.
 - **Finished:** move to Review with the PR number (`set K-### pr 12`). After merge and deploy, anything the owner should try on the guitar goes to **Verify** (`verifier: owner`) with what to try and the link; the owner's OK moves it to Done. Pure process or invisible work goes straight to Done.
 - Notes are dated (`kanban.py note`), with results, numbers, the build commit and what was **not** tested.
-- `kanban/BOARD.md` and `kanban/board.html` are generated (`board`, `page`). A merge conflict in them is fixed by regenerating, never by hand. The board page is pinned for the owner as an Artifact and republished when a card goes to Verify or the owner asks.
+- `kanban/BOARD.md` and `kanban/board.html` are generated (`board`, `page`). A merge conflict in them is fixed by regenerating, never by hand. The board page is pinned for the owner as an Artifact (https://claude.ai/artifact/8mBo3E6JCi2QHVSQhK4CDT) and republished when a card goes to Verify or the owner asks.
 
 ## 3. Branches, commits, PRs, merging
 - Branch per card from `main`: `claude/k###-<topic>`. Merge `main` in; never rebase or force-push shared branches.
@@ -30,7 +30,9 @@ Every piece of work has a card in `kanban/cards/K-###.md`, managed with `kanban/
 - Merging to `main` deploys GitHub Pages; confirm the Pages run succeeded, then update the matching Artifacts (arcade, Hollowstring, guide, hub) and the board page.
 
 ## 4. Code layout
-- Sources live in `src/<app>/` with a `build.py` each; built pages are committed at the served paths (`arcade/index.html`, `hollowstring/index.html`, `guide/`, `index.html`). Never edit a built page by hand.
+- Sources live in `src/<app>/` (`arcade`, `hollowstring`, `hub`, `guide`), each with a `build.py` that runs from anywhere. `python3 tools/build_all.py` rebuilds every served page (`arcade/index.html`, `hollowstring/index.html`, `index.html`, `guide/index.html`); they are committed, and must match a fresh build. Never edit a built page by hand.
+- `src/shared/` holds code and fonts used by several apps (`sync.js` cloud save). `src/vendor/` holds frozen earlier builds that the builds still take code from (`rpg1.html`, `rpg2.html`, `rpg2-game.js`, `rpg4.html`: chord templates, music theory, older Hollowstring parts); don't edit them, move what you need into `src/` instead.
+- `src/cards/index.html` is the theory-cards app (an Artifact; not served here yet). `src/guide/shots.js` regenerates the guide's screenshots into `data.json`.
 - Each page is one self-contained HTML file. No CDN fonts or scripts that the mic page depends on.
 - Read small: `grep -n` first, then read only the lines you need.
 - Saves: every app keeps progress in localStorage under its own prefix (`ga-` arcade, `hollow` Hollowstring) and syncs through `src/shared/sync.js` (cloud save to the owner's private repo). Never ask for or print the token.
