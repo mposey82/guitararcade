@@ -1,4 +1,4 @@
-/* ---------- Moonfall Castle (K-022): a side-scrolling castle run in finer pixels.
+/* ---------- Moonfall Castle (K-022): a side-scrolling castle run in a drawn gothic style (moonart.js).
    Notes from the scale position are the monsters (low strings walk, high strings fly), a chord is the power strike
    against an armoured knight, and each stage ends with a boss that plays a riff you answer. Built on Night Drive's
    note engine (dInit, dFill, dPlay, band), so timing, scoring and weak-spot stats are the same. ---------- */
@@ -7,81 +7,15 @@ const MFN=36,MFSC=['mpent','Mpent','minor','major','blues'];
 let MFJ={un:0,best:{},runs:[]};try{MFJ={...MFJ,...JSON.parse(localStorage.getItem('ga-moon')||'{}')}}catch(e){}
 const mfSave=()=>put('ga-moon',MFJ);let MFST=0;
 if(typeof GNAME=='object')GNAME.moon='Moonfall Castle';
-/* outlined parts: every part gets a 1-pixel dark rim first, like the old 8-bit sprites */
-function mfParts(g,x,y,parts,flip){const X=(a,w)=>flip?x-a-w:x+a;for(const p of parts)F(g,X(p[0],p[2])-1,y+p[1]-1,p[2]+2,p[3]+2,'#0c0816');for(const p of parts)F(g,X(p[0],p[2]),y+p[1],p[2],p[3],p[4])}
-/* the hunter: teal hood and coat, a silver string for a whip; feet at (x,y), facing right */
-function mfHero(g,x,y,k,walk,atk){const B='#5a3420',Pn='#3a2a4a',C='#24706a',c='#3fa08a',d='#154a48',S='#e8b48a',H='#1d5a5a',h='#3a9a8a',G='#e8c070',st=walk?Math.floor(k*8)%4:0,l=[0,1,0,-1][st],r=-l;
- const P=[[-6,-22,3,11,d],[-5+l,-4,4,4,B],[1+r,-4,4,4,B],[-4+l,-11,3,7,Pn],[1+r,-11,3,7,Pn],[-6,-15,12,5,C],[-6,-15,2,5,c],[-5,-23,10,9,C],[-5,-23,2,9,c],[-1,-23,1,8,G],[-5,-15,10,1,'#6a3a1a'],[-3,-30,7,7,S],[-3,-24,7,1,'#b67a5a'],[-4,-33,8,3,H],[-4,-31,2,5,H],[-5,-31,11,1,h]];
- P.push(atk?[4,-22,6,2,C]:[3,-21,3,7,C]);P.push(atk?[10,-23,3,3,S]:[4,-15,2,2,S]);mfParts(g,x,y,P);F(g,x+2,y-28,1,1,'#14101e');if(atk)F(g,x+12,y-25,1,4,'#6a3a1a')}
-/* a skeleton walking left */
-function mfBones(g,x,y,k,col){const b=col||'#e8e0c8',sh='#a89c80',st=Math.floor(k*6)%2;
- mfParts(g,x,y,[[-5,-2,3,2,b],[2,-2,3,2,b],[-4+st,-9,1,7,b],[3-st,-9,1,7,b],[-3,-14,1,5,b],[2,-14,1,5,b],[-3,-16,7,2,sh],[0,-25,1,9,b],[-3,-24,7,1,b],[-3,-22,7,1,b],[-3,-20,7,1,b],[-5,-24,1,8,b],[5,-24,1,8,b],[-3,-31,7,6,b]]);
- F(g,x-2,y-29,2,2,'#14101e');F(g,x+1,y-29,2,2,'#14101e');F(g,x-2,y-26,5,1,sh)}
-/* a bat */
-function mfBat(g,x,y,k){const f=Math.floor(k*10)%2,w='#6a3a82',d='#2a1238';mfParts(g,x,y,[[-2,-2,4,4,d],...(f?[[-8,-5,6,2,w],[2,-5,6,2,w],[-9,-4,2,3,w],[7,-4,2,3,w]]:[[-8,0,6,2,w],[2,0,6,2,w],[-9,1,2,2,w],[7,1,2,2,w]])]);F(g,x-1,y-1,1,1,'#ff6a8a');F(g,x+1,y-1,1,1,'#ff6a8a')}
-/* an armoured knight with a shield; the chord is written above it */
-function mfKnight(g,x,y,k,kc){const st=Math.floor(k*4)%2,s='#9aa4c0',d='#5a6280',hi='#d8e0f0';
- mfParts(g,x,y,[[-5,-11+st,4,11-st,d],[1,-11,4,11,d],[-6,-26,12,15,s],[4,-26,2,15,d],[-6,-26,2,15,hi],[-4,-34,8,8,s],[-1,-38,2,4,'#c03050'],[-12,-28,9,16,kc],[-11,-27,1,14,'#ffffff55'],[7,-40,1,36,'#8a6a4a'],[6,-42,3,3,hi]]);
- F(g,x-3,y-31,6,1,'#14101e');F(g,x-8,y-21,1,4,'#fff6')}
-/* the boss: a great moon bat, wings drawn row by row so the edges stay sharp */
-function mfBoss(g,x,y,k,hp,hurt){const f=Math.sin(k*5),w=hurt>0&&Math.floor(k*20)%2?'#ffffff':'#4a2a62',w2='#2e1844',b='#3a1f50';
- for(let r=0;r<22;r++){const span=Math.round(30-r*.9+f*4*(1-r/22)),yy=y-12+r+Math.round(f*3*(1-r/22));for(const sd of[-1,1]){const x0=sd<0?x-8-span:x+8;F(g,x0,yy,span,1,r%5==0?w2:w)}}
- for(const sd of[-1,1])for(let i=0;i<4;i++){const xx=x+sd*(14+i*7),yy=y+8-i*2;F(g,xx,yy,1,6,w2)}
- mfParts(g,x,y,[[-8,-14,16,22,b],[-6,-23,12,10,b],[-6,-27,3,5,b],[3,-27,3,5,b]]);F(g,x-4,y-19,2,2,'#ff4060');F(g,x+2,y-19,2,2,'#ff4060');F(g,x-2,y-15,1,2,'#fff');F(g,x+1,y-15,1,2,'#fff');
- for(let i=0;i<3;i++)F(g,x-7+i*5,y-33,4,2,i<hp?'#ff4060':'#3a2a4a')}
-/* the hall, cached per size: brick wall with tall windows and the moon, pillars with torches, a stone floor */
-function mfWall(w,h){return memo('mfw'+w+'x'+h,()=>{const W2=w*2,c=mkc(W2,h),g=c.getContext('2d');F(g,0,0,W2,h,'#171230');
- for(let y=0;y<h;y+=4){const o=(y/4)%2?3:0;for(let x=-6;x<W2;x+=7){const r=rs(x*.31+y*1.7);F(g,x+o,y,6,3,r>.85?'#241c44':r>.5?'#1d1739':'#1a1434')}}
- for(let i=0;i<3;i++){const x=Math.round(W2*(i+.5)/3),ww=Math.round(w*.12),y0=Math.round(h*.1),hh=Math.round(h*.42);F(g,x-ww/2-2,y0-2,ww+4,hh+4,'#2c2450');F(g,x-ww/2,y0,ww,hh,'#0b0d26');
-  for(let r=0;r<ww/2;r++){const q=Math.round(Math.sqrt((ww/2)**2-r*r));F(g,x-q,y0-ww/2+r,q*2,1,'#0b0d26')}
-  for(let s=0;s<9;s++)F(g,x-ww/2+Math.round(rs(i*9+s)*ww),y0+Math.round(rs(i*7+s*3)*hh),1,1,'#c8c0ff');
-  F(g,x-1,y0-ww/2,2,hh+ww/2,'#2c2450');F(g,x-ww/2,y0+Math.round(hh*.45),ww,2,'#2c2450');
-  if(i==1){const mx=x+Math.round(ww*.2),my=y0+Math.round(hh*.2),R=Math.round(ww*.28);for(let r=-R;r<=R;r++){const q=Math.round(Math.sqrt(R*R-r*r));F(g,mx-q,my+r,q*2,1,'#f2ecc8')}F(g,mx-2,my-2,3,2,'#d8d0a8');F(g,mx+3,my+3,2,2,'#d8d0a8')}}
- return c})}
-function mfFloor(w,h,fy){return memo('mff'+w+'x'+h,()=>{const W2=w*2,c=mkc(W2,h-fy),g=c.getContext('2d');F(g,0,0,W2,h-fy,'#2a2246');
- for(let y=0;y<h-fy;y+=6){const o=(y/6)%2?8:0;for(let x=-16;x<W2;x+=16){const r=rs(x*.17+y*.9);F(g,x+o,y,15,5,r>.7?'#3a3060':'#322a56');F(g,x+o,y,15,1,'#4a4078')}}
- F(g,0,0,W2,2,'#8a7cc0');F(g,0,2,W2,1,'#4a4078');return c})}
-const mfTile=(g,img,off,y)=>{const iw=img.width,o=((off%iw)+iw)%iw;g.drawImage(img,-o,y);g.drawImage(img,iw-o,y)};
-function mfPaint(g,s,w,h){const fy=Math.round(h*.8),hx=Math.round(w*.22),sx=hx+40,bp=30,spb=60/s.bpm,kc=DK(),boss=s.boss,ph=boss?boss.ph:'walk',walk=!boss||ph=='enter';
- s.mfL=[];s.mfK=[];const wx=s.wx||0;mfTile(g,mfWall(w,h),wx*.35,0);
- /* pillars with torches, nearer than the wall */
- const pw=96;for(let i=-1;i<w/pw+2;i++){const x=Math.round(i*pw-((wx*.7)%pw));F(g,x-1,0,12,fy,'#0c0816');F(g,x,0,10,fy,'#2e2652');F(g,x,0,2,fy,'#4a4078');F(g,x+8,0,2,fy,'#221c40');F(g,x-3,Math.round(fy*.08),16,4,'#3a3264');
-  const ty=Math.round(fy*.42),fl=Math.floor(s.k*9+i)%3;F(g,x+2,ty,6,3,'#6a5a3a');F(g,x+3,ty-4-fl,4,4+fl,'#ff9a30');F(g,x+4,ty-6-fl,2,3,'#ffe27a');lite(g,'#ff9a40',x+5,ty-3,22,.55)}
- mfTile(g,mfFloor(w,h,fy),wx,fy);
- if(s.tb!=null&&s.tb<s.firstB){/* count-in: nothing comes yet */}
- /* monsters: one per note, arriving at the whip's reach on their beat */
- for(const a of s.N||[]){if(a.ok)continue;const x=Math.round(sx+(a.t/spb)*bp);if(x>w+16)continue;const fly=a.s>=3,y=fly?Math.round(fy-30-(a.s-3)*9+Math.sin(s.k*5+a.b)*3):fy;
-  if(fly)mfBat(g,x,y,s.k+a.b);else mfBones(g,x,y,s.k+a.b*.37,a.ct?'#f4ecd0':null);if(a.ct)lite(g,kc,x,y-(fly?0:16),10,.5);
-  s.mfL.push({x,y:fly?y-9:y-36,l:dLab(a),ct:a.ct})}
- for(const k of s.K||[]){if(k.done||!k.R||k.skip)continue;const x=Math.round(sx+(k.t/spb)*bp+6);if(x>w+20)continue;mfKnight(g,x,fy,s.k,kc);s.mfK.push({x,y:fy-46,l:cname(k.R,k.q),k})}
- /* the boss */
- if(boss){const bx=Math.round(w*(boss.x||.74)),by=Math.round(fy-58+Math.sin(s.k*2)*4);mfBoss(g,bx,by,s.k,boss.hp,boss.hurt||0);boss.px=bx;boss.py=by}
- /* the hunter and the whip */
- const blink=s.hurt>0&&Math.floor(s.k*24)%2;if(!blink)mfHero(g,hx,fy,s.k,walk&&!s.over,s.wh>0);
- if(s.wh>0&&s.wt){const u=1-s.wh/.2,x0=hx+12,y0=fy-24,x1=s.wt.x,y1=s.wt.y,n=28,reach=Math.min(1,u*2.2);for(let i=0;i<=n*reach;i++){const t=i/n,xx=x0+(x1-x0)*t,yy=y0+(y1-y0)*t-Math.sin(t*3.14)*(6-u*6);F(g,xx,yy,1,1,s.pw>0?'#ffe27a':'#e8e8f8');F(g,xx,yy+1,1,1,'#5a5a7a')}}
- if(s.pw>0&&s.pt){const r=Math.round((1-s.pw/.5)*26);for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])F(g,s.pt.x+Math.min(0,dx*r),s.pt.y+Math.min(0,dy*r),dx?r:2,dy?r:2,'#fff2b0');lite(g,kc,s.pt.x,s.pt.y,30,s.pw*1.6)}
- s.mfGeo={fy,hx,sx,bp}}
-function mfDraw(c,s,W,H){s.lw=250;s.lh=210;const kc=DK(),q=low(c,W,H,s,(g,w,h)=>{if(!s.dr){F(g,0,0,w,h,'#171230');return}mfPaint(g,s,w,h)});if(!s.dr)return;
- const lz=Math.max(12,Math.min(16,W*.036));
- for(const l of s.mfL||[])if(l.l!=='')tx(c,l.l,l.x*q,l.y*q,lz,l.ct?kc:'#fffaf0','center','#0c0816');
- for(const k of s.mfK||[])tx(c,k.l,k.x*q,k.y*q,lz+3,kc,'center','#0c0816');
- const b=s.boss;if(b&&b.riff&&b.px){const n=b.riff.length,gap=Math.min(46,W*.11),x0=b.px*q-gap*(n-1)/2,y=(b.py-44)*q;
-  for(let i=0;i<n;i++){const e=b.riff[i];if(!e.shown)continue;const col=e.got?kc:e.bad?'#8a7aa8':'#fffaf0';c.save();c.strokeStyle=e.got?kc:'#ffffff66';c.lineWidth=2;c.strokeRect(x0+i*gap-gap*.4,y-lz,gap*.8,lz*1.7);c.restore();tx(c,O.dlab=='deg'?dDeg(e.m):dName(e.m),x0+i*gap,y,lz+2,col,'center','#0c0816')}
-  const msg=b.ph=='enter'?'A boss! Watch its riff':b.ph=='call'?'Watch the riff':b.ph=='resp'?'Your turn: play it back':'';if(msg)tx(c,msg,W/2,H*.2,Math.min(22,W*.055),'#fffaf0','center','#0c0816')}
- /* top: beat dots left, key pair and chord right, stage under it */
- const y=H*.05,bt=Math.floor(s.tb)%4;c.save();for(let i=0;i<4;i++){c.beginPath();c.arc(16+i*16,y,i==bt?6:4,0,7);c.fillStyle=i==bt?kc:'#ffffff55';c.fill()}c.restore();
- const e=s.chordAt&&s.chordAt(s.tb);tx(c,dPair()+(e&&s.tb>=s.firstB?`   ${cname(e.R,e.q)}`:''),W-12,y,14,kc,'right');tx(c,`${MFS[s.mst].n} · ${DSC[O.dsc].n}`,W-12,y+18,12,'#cdbff0','right');
- if(s.tb<s.firstB&&s.tb>=0)tx(c,String(Math.floor(s.tb)+1),W/2,H*.45,110,kc);
- if(!b&&s.endN){const p=Math.max(0,Math.min(1,s.si/s.endN));c.fillStyle='#ffffff22';c.fillRect(0,0,W,4);c.fillStyle=kc;c.fillRect(0,0,W*p,4)}
- heard(c,W,H-22,s)}
+/* the art is in moonart.js (K-029) */
 /* knights stand on the first beat of every second bar; the notes around them make room */
 function mfKnights(s){s.K=[];for(let b=12;b<4+s.endN;b+=8)s.K.push({b})}
 const mfWin=s=>{const spb=60/s.bpm;return Math.min(.11,.22*spb)*[1.45,1,.7][+O.mgn]};
 function mfKill(s,k,onT){const spb=60/s.bpm,lat=s.tap?+O.latT/1000:(O.lat===''?.07:+O.lat/1000),tOn=s.tb-((performance.now()-onT)/1000+lat)/spb,ob=Math.abs((tOn-k.b)*spb)<mfWin(s);
- k.done=1;k.ok=1;s.kst.h++;if(s.lives<5)s.lives++;s.kst.n++;if(ob)s.kst.ob++;const p=hit(s,ob?30:20);rimK(ob?'good':'part');const G2=s.mfGeo||{};const x=G2.sx!=null?Math.round(G2.sx+(k.t/spb)*G2.bp+6):150;
- s.wh=.2;s.pw=.5;s.wt={x,y:(G2.fy||160)-22};s.pt={x,y:(G2.fy||160)-22};boom(s,x/(s.lw||250),((G2.fy||160)-22)/(s.lh||210),DK(),ob?24:16,p);
+ k.done=1;k.ok=1;s.kst.h++;if(s.lives<5)s.lives++;s.kst.n++;if(ob)s.kst.ob++;const p=hit(s,ob?30:20);rimK(ob?'good':'part');const G2=s.mfGeo||{};const u=G2.u||3,x=G2.sx!=null?G2.sx+(k.t/spb)*G2.bp+u*4:150;
+ s.wh=.2;s.pw=.5;s.wt={x,y:(G2.fy||160)-u*24};s.pt={x,y:(G2.fy||160)-u*24};boom(s,x/(s.lw||250),((G2.fy||160)-u*24)/(s.lh||210),DK(),ob?24:16,p);
  s.say=`${cname(k.R,k.q)}: power strike`+(ob?', on the beat':'');if(s.on)s.on([])}
-function mfNoteHit(s,c,ob,p){const G2=s.mfGeo;if(!G2)return;const spb=60/s.bpm,x=Math.round(G2.sx+(c.t/spb)*G2.bp),fly=c.s>=3,y=fly?Math.round(G2.fy-30-(c.s-3)*9):G2.fy-18;s.wh=.2;s.pw=0;s.wt={x,y};boom(s,x/(s.lw||250),y/(s.lh||210),c.ct?DK():'#e8e0c8',ob?16:11,p)}
+function mfNoteHit(s,c,ob,p){const G2=s.mfGeo;if(!G2)return;const spb=60/s.bpm,x=G2.sx+(c.t/spb)*G2.bp,fly=c.s>=3,y=fly?G2.fy-G2.u*(24+(c.s-3)*6):G2.fy-G2.u*20;s.wh=.2;s.pw=0;s.wt={x,y};boom(s,x/(s.lw||250),y/(s.lh||210),c.ct?DK():'#e8e0c8',ob?16:11,p)}
 /* ---------- the boss: it plays a riff from your position, you answer it in the next bar ---------- */
 function mfRiff(s,lv){const a=[...new Map(dPos(s.box).map(x=>[OPEN[x.s]+x.f,x])).values()].sort((x,y)=>(OPEN[x.s]+x.f)-(OPEN[y.s]+y.f)),rp=dRootPc(),roots=a.map((x,i)=>mod(OPEN[x.s]+x.f-rp,12)==0?i:-1).filter(i=>i>=0);
  const P=[[[0,1,2,3],[3,2,1,0],[0,1,2,1]],[[0,2,1,3],[2,1,0,1],[0,1,3,2]],[[0,2,4,3],[4,2,1,0],[0,3,1,2]]][Math.min(2,lv)],pat=P[Math.random()*P.length|0],span=Math.max(...pat);
@@ -129,8 +63,8 @@ const MF={id:'moon',name:'Moonfall Castle',c:'#5a7ad8',skill:'Scales, chords and
  make:()=>({N:[],K:[],lane:0,d:0,kind:'moon',mst:MFST}),bot:mfBot,step:mfStep,draw:mfDraw};
 GAMES.push(MF);
 /* tap a knight when playing without a guitar */
-document.addEventListener('pointerdown',e=>{if(!G||G.id!='moon'||!S||!S.tap||!S.dr||paused||e.target.id!='cv'||!S.mfK)return;const r=e.target.getBoundingClientRect(),d=window.devicePixelRatio||1,q=Math.max(1,Math.round(Math.max(1,Math.min(r.width/250,r.height/210))*d)/d),px=(e.clientX-r.left)/q;
- const k=S.mfK.map(x=>({...x,d:Math.abs(x.x-px)})).sort((a,b)=>a.d-b.d)[0];if(k&&k.d<30&&k.k.t<60/S.bpm*1.1){e.preventDefault();mfKill(S,k.k,performance.now())}},{passive:false});
+document.addEventListener('pointerdown',e=>{if(!G||G.id!='moon'||!S||!S.tap||!S.dr||paused||e.target.id!='cv'||!S.mfK)return;const r=e.target.getBoundingClientRect(),px=e.clientX-r.left;
+ const k=S.mfK.map(x=>({...x,d:Math.abs(x.x-px)})).sort((a,b)=>a.d-b.d)[0];if(k&&k.d<44&&k.k.t<60/S.bpm*1.1){e.preventDefault();mfKill(S,k.k,performance.now())}},{passive:false});
 /* ---------- the menu ---------- */
 function mfPick(){window.PICKER=mfPick;const st=$('#pick'),un=Math.min(MFJ.un,MFS.length-1);if(!MFSC.includes(O.dsc))O.dsc='mpent';if(MFST>un)MFST=un;
  const sg=(k,l,opts)=>`<div class="seg" role="group" aria-label="${l}"><span class="sl">${l}</span>${opts.map(([v,t])=>`<button data-mo="${k}" data-v="${v}" aria-pressed="${O[k]==v}">${t}</button>`).join('')}</div>`;
