@@ -1,6 +1,6 @@
 # AGENTS.md: rules for the Guitar arcade repo
 
-Guitar-learning games for one player (the owner), played on a phone with a real guitar through the mic: the **arcade** (10 games and a tuner), **Hollowstring** (a JRPG), the **field guide**, the **theory cards** and the **hub**. Served by GitHub Pages from `main`: https://mposey82.github.io/guitararcade/.
+Guitar-learning games for one player (the owner), played on a phone with a real guitar through the mic: the **arcade** (10 games and a tuner), **Hollowstring** (a JRPG), the **field guide**, the **theory cards** and the **hub**. Served by GitHub Pages from `main`, the **only** place the games ship: hub https://mposey82.github.io/guitararcade/ · arcade `arcade/` · Hollowstring `hollowstring/` · field guide `guide/` · theory cards `cards/`.
 Adopted 2026-12-20 from the owner's standards in RFDesignTools (board, card format, commit hook) and The Quest Giver (short rules, roles, merging, talking to the owner), cut to what a one-player game repo needs. `CLAUDE.md` imports this file; edit the rules here.
 
 ## 1. Roles
@@ -19,7 +19,7 @@ Every piece of work has a card in `kanban/cards/K-###.md`, managed with `kanban/
 - **Waiting on someone:** `kanban.py block K-### "owner: <the exact question>"`. Only the header field counts; a "blocked:" line in the notes is invisible (check fails on it). Keep working on something else.
 - **Finished:** move to Review with the PR number (`set K-### pr 12`). After merge and deploy, anything the owner should try on the guitar goes to **Verify** (`verifier: owner`) with what to try and the link; the owner's OK moves it to Done. Pure process or invisible work goes straight to Done.
 - Notes are dated (`kanban.py note`), with results, numbers, the build commit and what was **not** tested.
-- `kanban/BOARD.md` and `kanban/board.html` are generated (`board`, `page`). A merge conflict in them is fixed by regenerating, never by hand. The board page is pinned for the owner as an Artifact (https://claude.ai/artifact/8mBo3E6JCi2QHVSQhK4CDT) and republished when a card goes to Verify or the owner asks.
+- `kanban/BOARD.md` and `kanban/board.html` are generated (`board`, `page`). A merge conflict in them is fixed by regenerating, never by hand. The board page is live on GitHub at https://mposey82.github.io/guitararcade/kanban/board.html (it updates with every merge) and carries the live links. The pinned Artifact copy (https://claude.ai/artifact/8mBo3E6JCi2QHVSQhK4CDT) is refreshed only when the owner asks.
 
 ## 3. Branches, commits, PRs, merging
 - Branch per card from `main`: `claude/k###-<topic>`. Merge `main` in; never rebase or force-push shared branches.
@@ -27,15 +27,15 @@ Every piece of work has a card in `kanban/cards/K-###.md`, managed with `kanban/
 - Push at every finished step (idle containers are deleted). Open the PR early as a **draft**; mark it ready when done. One card per PR where possible; the PR body names the card and lists what was and wasn't tested.
 - **Before merge:** `kanban.py check` passes; every page builds from source (`python3 tools/build_all.py`) and the built files in the PR match the build; the tests for what changed pass (`tests/`), with screenshots at 390×844 and 360×740 for visible changes.
 - **Who merges:** the lead, when the checks above pass and it has read the whole diff. It lists what it merged for the owner. Other agents never merge. Anything outside this repo (other repos, accounts, credits, sharing) needs the owner's own word.
-- Merging to `main` deploys GitHub Pages; confirm the Pages run succeeded, then update the matching Artifacts (arcade, Hollowstring, guide, hub) and the board page.
+- Merging to `main` deploys GitHub Pages; confirm the Pages run succeeded and give the owner the live link. **No Claude Artifacts for the games** (owner, 2026-12-20); the old ones are left as they are.
 
 ## 4. Code layout
 - Sources live in `src/<app>/` (`arcade`, `hollowstring`, `hub`, `guide`), each with a `build.py` that runs from anywhere. `python3 tools/build_all.py` rebuilds every served page (`arcade/index.html`, `hollowstring/index.html`, `index.html`, `guide/index.html`); they are committed, and must match a fresh build. Never edit a built page by hand.
 - `src/shared/` holds code and fonts used by several apps (`sync.js` cloud save). `src/vendor/` holds frozen earlier builds that the builds still take code from (`rpg1.html`, `rpg2.html`, `rpg2-game.js`, `rpg4.html`: chord templates, music theory, older Hollowstring parts); don't edit them, move what you need into `src/` instead.
-- `src/cards/index.html` is the theory-cards app (an Artifact; not served here yet). `src/guide/shots.js` regenerates the guide's screenshots into `data.json`.
+- `src/cards/index.html` is the theory-cards app, served at `cards/` with cloud save added by its build. `src/guide/shots.js` regenerates the guide's screenshots into `data.json`.
 - Each page is one self-contained HTML file. No CDN fonts or scripts that the mic page depends on.
 - Read small: `grep -n` first, then read only the lines you need.
-- Saves: every app keeps progress in localStorage under its own prefix (`ga-` arcade, `hollow` Hollowstring) and syncs through `src/shared/sync.js` (cloud save to the owner's private repo). Never ask for or print the token.
+- Saves: every app keeps progress in localStorage under its own prefix (`ga-` arcade, `hollow` Hollowstring, `gtc` theory cards) and syncs through `src/shared/sync.js` (cloud save to the owner's private repo). Never ask for or print the token.
 
 ## 5. Talking to the owner
 - **Accuracy over agreeableness.** Question assumptions, the owner's and your own. Say what wasn't verified. Never round, invent or fudge numbers; recount owner-facing numbers from the file or the run. Professional but upbeat.
@@ -70,3 +70,4 @@ Every piece of work has a card in `kanban/cards/K-###.md`, managed with `kanban/
 - 2026-12-20: the arcade covers all 11 Rocksmith Guitarcade skills, in our own style, not 1:1 copies.
 - 2026-12-20: progress saves to a private GitHub repo (cloud save, option A), shared by every app on the site.
 - 2026-12-20: adopt the RFDesignTools / Quest Giver standards here; the board is the most important part, to manage merges and PRs.
+- 2026-12-20: "In the Kanban can you also put a link to the GitHub IO live links. No need to maintain the Claude artifact for the game at this point. Shuttle all through the GitHub."
