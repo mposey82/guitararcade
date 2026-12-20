@@ -13,13 +13,13 @@ Adopted 2026-12-20 from the owner's standards in RFDesignTools (board, card form
 Workers start on Sonnet; Opus only for a need written on the card. At most one subagent per card. Never stop an agent mid-step.
 
 ## 2. The board (most important)
-Every piece of work has a card in `kanban/cards/K-###.md`, managed with `kanban/kanban.py` (standard library). The `kanban` skill has the mechanics.
+Every piece of work has a card in `kanban/cards/K-###.md`, managed with `kanban/kanban.py` (standard library): the **same code as RFDesignTools** (owner, 2026-12-20: "please use same code as Kanban as other repositories"), with only the lines marked `guitararcade:` changed (roles, types, links). The `kanban` skill has the mechanics.
 - Columns: `backlog`, `ready`, `in-progress`, `review`, `verify`, `done`. WIP: lead 2, dev 1, qa 1 in progress.
-- **Take a card before starting** (move to In progress, set `branch`). New work found along the way gets its own card; don't widen the one you're on.
+- **Take a card before starting** (move to In progress; note the branch on the card). New work found along the way gets its own card; don't widen the one you're on.
 - **Waiting on someone:** `kanban.py block K-### "owner: <the exact question>"`. Only the header field counts; a "blocked:" line in the notes is invisible (check fails on it). Keep working on something else.
-- **Finished:** move to Review with the PR number (`set K-### pr 12`). After merge and deploy, anything the owner should try on the guitar goes to **Verify** (`verifier: owner`) with what to try and the link; the owner's OK moves it to Done. Pure process or invisible work goes straight to Done.
-- Notes are dated (`kanban.py note`), with results, numbers, the build commit and what was **not** tested.
-- `kanban/BOARD.md` and `kanban/board.html` are generated (`board`, `page`). A merge conflict in them is fixed by regenerating, never by hand. The board page is live on GitHub at https://mposey82.github.io/guitararcade/kanban/board.html (it updates with every merge) and carries the live links. The pinned Artifact copy (https://claude.ai/artifact/8mBo3E6JCi2QHVSQhK4CDT) is refreshed only when the owner asks.
+- **Finished:** move to Review with the PR number (`pr: 12` in the card header). After merge and deploy, anything the owner should try on the guitar goes to **Verify** with what to try and the link; the owner's OK moves it to Done. Pure process or invisible work goes straight to Done.
+- Notes are dated lines under `## Notes` (`- 2026-12-20 lead: …`), with results, numbers, the build commit and what was **not** tested.
+- `kanban.py check` must pass (it also warns at the soft flow limits, e.g. more than 4 cards in Verify). `kanban/BOARD.md` and `kanban/board.html` are generated (`board`, `page`). A merge conflict in them is fixed by regenerating, never by hand. The board page is live on GitHub at https://mposey82.github.io/guitararcade/kanban/board.html (it updates with every merge) and carries the live links. The pinned Artifact copy (https://claude.ai/artifact/8mBo3E6JCi2QHVSQhK4CDT) is refreshed only when the owner asks.
 
 ## 3. Branches, commits, PRs, merging
 - Branch per card from `main`: `claude/k###-<topic>`. Merge `main` in; never rebase or force-push shared branches.
@@ -72,4 +72,5 @@ Every piece of work has a card in `kanban/cards/K-###.md`, managed with `kanban/
 - 2026-12-20: the arcade covers all 11 Rocksmith Guitarcade skills, in our own style, not 1:1 copies.
 - 2026-12-20: progress saves to a private GitHub repo (cloud save, option A), shared by every app on the site.
 - 2026-12-20: adopt the RFDesignTools / Quest Giver standards here; the board is the most important part, to manage merges and PRs.
+- 2026-12-20: "please use same code as Kanban as other repositories" (RFDesignTools `kanban.py`, board page, hook and skill).
 - 2026-12-20: "In the Kanban can you also put a link to the GitHub IO live links. No need to maintain the Claude artifact for the game at this point. Shuttle all through the GitHub."
