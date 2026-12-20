@@ -169,4 +169,7 @@ r("#pads .fb button.c{min-height:0;font-size:inherit;padding:0;height:15px}","#p
 r("function finish(){bandOff();","function finish(){bandOff();riffEnd();")
 r("s.score+=p;s.good=true;rimK&&rimK('good');return'+'+p}","s.score+=p;s.good=true;rimK&&rimK('good');if(s===S&&window.sfxHit)sfxHit();return'+'+p}")
 r("['bend','Bell Tower: bends',","['sfx','Sound effects',{on:'On',off:'Off'}],['bend','Bell Tower: bends',")
+r('<div id="demo" hidden role="status">','<div id="pshow" hidden role="group" aria-label="Each chord shows"><span>Each chord shows</span><div></div></div><div id="demo" hidden role="status">')
+r("function pause(v){paused=v;","function pause(v){paused=v;pShow();")
+r("[hidden]{display:none!important}","#pshow{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 74px);z-index:31;width:min(94vw,520px);background:#231a46f2;border:2px solid #4a3e7a;border-radius:14px;padding:10px 12px}#pshow>span{display:block;font-weight:700;margin-bottom:8px}#pshow>div{display:flex;flex-wrap:wrap;gap:6px}#pshow button{min-height:40px;padding:4px 10px;font-size:15px}#pshow button[aria-pressed=true]{background:#ffe27a;color:#2c1448}\n[hidden]{display:none!important}")
 open('../../arcade/index.html','w').write(o)
