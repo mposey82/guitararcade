@@ -75,7 +75,7 @@ function mfDraw(c,s,W,H){s.lw=250;s.lh=210;const kc=DK(),q=low(c,W,H,s,(g,w,h)=>
  if(!b&&s.endN){const p=Math.max(0,Math.min(1,s.si/s.endN));c.fillStyle='#ffffff22';c.fillRect(0,0,W,4);c.fillStyle=kc;c.fillRect(0,0,W*p,4)}
  heard(c,W,H-22,s)}
 /* knights stand on the first beat of every second bar; the notes around them make room */
-function mfKnights(s){s.K=[];for(let b=12;b<4+MFN;b+=8)s.K.push({b})}
+function mfKnights(s){s.K=[];for(let b=12;b<4+s.endN;b+=8)s.K.push({b})}
 const mfWin=s=>{const spb=60/s.bpm;return Math.min(.11,.22*spb)*[1.45,1,.7][+O.mgn]};
 function mfKill(s,k,onT){const spb=60/s.bpm,lat=s.tap?+O.latT/1000:(O.lat===''?.07:+O.lat/1000),tOn=s.tb-((performance.now()-onT)/1000+lat)/spb,ob=Math.abs((tOn-k.b)*spb)<mfWin(s);
  k.done=1;k.ok=1;s.kst.h++;if(s.lives<5)s.lives++;s.kst.n++;if(ob)s.kst.ob++;const p=hit(s,ob?30:20);rimK(ob?'good':'part');const G2=s.mfGeo||{};const x=G2.sx!=null?Math.round(G2.sx+(k.t/spb)*G2.bp+6):150;
@@ -106,7 +106,7 @@ function mfPlay(s,m,onT){const b=s.boss;if(!b||b.ph!='resp')return true;const e=
  rimK('bad');s.combo=0;s.say=mod(m-e.m,12)==0?`Right note, other octave: ${STR[e.s]} string, fret ${e.f}`:`That was ${dName(m)}. The riff wants ${dName(e.m)}`;return true}
 /* ---------- the stage ---------- */
 function mfStep(s,dt){if(s.over)return;
- if(!s.dr){dInit(s);const S0=MFS[s.mst];s.route=String(S0.box);s.pat='up';s.sub=1;s.bpm=S0.bpm;s.seq=dSeq(s);s.si=0;s.box=s.seq[0].box;s.endN=MFN;s.lives=5;s.kst={n:0,h:0,ob:0};s.bst={n:0,h:0,ob:0};s.wx=0;mfKnights(s);s.mPlay=(m,onT)=>s.boss?mfPlay(s,m,onT):false;dpads();hudB()}
+ if(!s.dr){dInit(s);const S0=MFS[s.mst];s.route=String(S0.box);s.pat='up';s.sub=1;s.bpm=S0.bpm;s.seq=dSeq(s);s.si=0;s.box=s.seq[0].box;s.endN=S0.box=='walk'?(i=>i>0?i:s.seq.length)(s.seq.findIndex((x,i)=>i>0&&x.box<s.seq[i-1].box)):MFN;s.lives=5;s.kst={n:0,h:0,ob:0};s.bst={n:0,h:0,ob:0};s.wx=0;mfKnights(s);s.mPlay=(m,onT)=>s.boss?mfPlay(s,m,onT):false;dpads();hudB()}
  s.hurt=Math.max(0,(s.hurt||0)-dt);s.wh=Math.max(0,(s.wh||0)-dt);s.pw=Math.max(0,(s.pw||0)-dt);const spb=60/s.bpm;
  if(s.boss){const tb0=s.tb;s.tb+=dt/spb;if(Math.floor(s.tb)>Math.floor(tb0))s.pulse=1;s.pulse=Math.max(0,s.pulse-dt*4);if(s.boss.ph=='enter')s.wx+=dt/spb*12;if(s===S)bandTick(s);mfBossStep(s,dt);return}
  const L0=s.lives;dStep(s,dt);if(s.lives<L0)s.hurt=.7;if(s.tb>=s.firstB)s.wx+=dt/spb*12;
@@ -123,7 +123,7 @@ function mfBot(s,dt){if(!s.dr)return;const lat=s.tap?+O.latT:(O.lat===''?70:+O.l
 function mfEnd(s,won){s.over=true;bandOff();riffEnd();mRun(s,'moon');const st=s.st,acc=st.n?st.h/st.n:0,ob=st.h?st.ob/st.h:0,i=s.mst;
  if(won&&!s.demo){MFJ.un=Math.max(MFJ.un,Math.min(MFS.length-1,i+1));MFJ.best[i]=Math.max(MFJ.best[i]||0,s.score);MFJ.runs=[{t:Date.now(),st:i,acc:Math.round(acc*100),ob:Math.round(ob*100),k:s.kst.h+'/'+s.kst.n,sc:s.score},...MFJ.runs].slice(0,30);mfSave()}
  const nx=i+1<MFS.length;$('#pads').hidden=true;
- $('#end').innerHTML=`<h1>${MFS[i].n}: cleared</h1><div class="jg"><div><b>${Math.round(acc*100)}%</b><span>notes landed</span></div><div><b>${Math.round(ob*100)}%</b><span>on the beat</span></div><div><b>${s.kst.h}/${s.kst.n}</b><span>chord strikes</span></div><div><b>${s.score}</b><span>points</span></div></div><p>${nx?`Next: ${MFS[i+1].n}, ${MFS[i+1].box=='walk'?'all five positions, up the neck and back':posName(MFS[i+1].box)}.`:'The castle is yours in this key. Try another key pair or voice.'}</p><div class="row">${nx?'<button class="go" id="ag">Next stage</button>':''}<button${nx?'':' class="go"'} id="bk">Castle menu</button></div>`;
+ $('#end').innerHTML=`<h1>${MFS[i].n}: cleared</h1><div class="jg"><div><b>${Math.round(acc*100)}%</b><span>notes landed</span></div><div><b>${Math.round(ob*100)}%</b><span>on the beat</span></div><div><b>${s.kst.h}/${s.kst.n}</b><span>chord strikes</span></div><div><b>${s.score}</b><span>points</span></div></div><p>${nx?`Next: ${MFS[i+1].n}, ${MFS[i+1].box=='walk'?'all five positions, climbing the neck':posName(MFS[i+1].box)}.`:'The castle is yours in this key. Try another key pair or voice.'}</p><div class="row">${nx?'<button class="go" id="ag">Next stage</button>':''}<button${nx?'':' class="go"'} id="bk">Castle menu</button></div>`;
  $('#end').hidden=false;if(nx)$('#ag').onclick=()=>{MFST=i+1;start(GAMES.indexOf(MF))};$('#bk').onclick=()=>{leave();mfPick()};($('#ag')||$('#bk')).focus()}
 const MF={id:'moon',name:'Moonfall Castle',c:'#5a7ad8',skill:'Scales, chords and riffs',how:'Walk the castle in your key. Play each monster\'s note as it reaches your whip, strum the chord on a knight\'s shield, and answer the boss\'s riff.',
  make:()=>({N:[],K:[],lane:0,d:0,kind:'moon',mst:MFST}),bot:mfBot,step:mfStep,draw:mfDraw};
@@ -139,7 +139,7 @@ function mfPick(){window.PICKER=mfPick;const st=$('#pick'),un=Math.min(MFJ.un,MF
  <h2>Key pair</h2><div class="keys" role="group" aria-label="Key pair">${CIRC.map(k=>`<button data-mk="${k}" style="--kc:${KCOL[k]}" aria-pressed="${k==O.dkey}">${k} / ${relMin(k)}m</button>`).join('')}</div>
  ${sg('dsc','Voice',MFSC.map(k=>[k,DSC[k].n]))}
  <h2>Stage</h2><div class="seg" role="group" aria-label="Stage">${MFS.map((x,i)=>`<button data-ms="${i}" aria-pressed="${i==MFST}" ${i>un?'disabled':''}>${i+1}. ${x.n}${i>un?' (locked)':''}</button>`).join('')}</div>
- <p class="soft">${MFS[MFST].n}: ${MFS[MFST].box=='walk'?'all five positions, up the neck and back':posName(MFS[MFST].box)}, ${MFS[MFST].bpm} BPM.${MFJ.best[MFST]?` Best: ${MFJ.best[MFST]}.`:''} Clear the boss to open the next stage.</p>
+ <p class="soft">${MFS[MFST].n}: ${MFS[MFST].box=='walk'?'all five positions, climbing the neck':posName(MFS[MFST].box)}, ${MFS[MFST].bpm} BPM.${MFJ.best[MFST]?` Best: ${MFJ.best[MFST]}.`:''} Clear the boss to open the next stage.</p>
  <div class="prev"><div>${boardHTML(MFS[MFST].box=='walk'?dPos(0):dPos(MFS[MFST].box))}</div></div>
  <div class="go2"><button class="go" id="mfgo">Enter ${MFS[MFST].n}</button><button id="mfx">Back</button></div></div>`;
  st.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.mo){O[b.dataset.mo]=b.dataset.v;put('ga-set',O);return mfPick()}if(b.dataset.mk){O.dkey=b.dataset.mk;put('ga-set',O);return mfPick()}
