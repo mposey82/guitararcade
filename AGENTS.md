@@ -62,6 +62,7 @@ Every piece of work has a card in `kanban/cards/K-###.md`, managed with `kanban/
 
 **Mic and sound**
 - Pitched backing through a **speaker breaks chord detection** (measured: a pad on the target chord fired 6/6 times on its own). With mic + speaker, play only an unpitched shaker and the count-in; the full band only on headphones or in tap mode. Ignore onsets the game itself caused (`selfHit`).
+- **Extra audio never costs accuracy** (owner, 2026-12-20: "If lowers accuracy at all we drop the extra audio"). Speaker music defaults to *between rounds* (a riff in the key during the count-in and on end screens, when nothing listens). The *light bells* option plays only above both detectors (bells from D7, 2349 Hz; chords are read at 75-1100 Hz, notes up to 1500 Hz behind a 4-stage 1500 Hz low-pass) and must pass a mic check in each count-in, or it stays off for that run. Keep music subtle, softer and sparser in minor keys.
 - Detection limits found so far: power chords need their own two-note test; loudness needs a per-player calibration (soft and loud strums), not a fixed scale; harmonics at fret 12 sound the same as the fretted note.
 - Every feature that hears the guitar is tested with a **fake mic** (Chromium `--use-file-for-fake-audio-capture` with a generated WAV) as well as a bot, and the card says plainly that a real guitar was not tested until the owner has.
 

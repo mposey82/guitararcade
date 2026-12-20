@@ -37,7 +37,7 @@ function clX(f,E){const lo=Math.min(...E.line)-1,hi=Math.max(...E.line)+1;return
 
 /* ===== Star Chimes: natural harmonics at frets 12, 7, 5 and 4. Touch the string over the fret, don't press ===== */
 const HARM_UP={12:12,7:19,5:24,4:28};
-function scNext(s){const lv=s.hits<6?[12]:s.hits<14?[12,7]:s.hits<24?[12,7,5]:[12,7,5,4],h=lv[Math.random()*lv.length|0];let st;do st=Math.random()*6|0;while(st==s.lst&&Math.random()<.7);s.lst=st;s.E={s:st,h,m:OPEN[st]+HARM_UP[h],b0:s.nb};s.nb+=2}
+function scNext(s){const lv=s.hits<6?[12]:s.hits<14?[12,7]:s.hits<24?[12,7,5]:[12,7,5,4],h=lv[Math.random()*lv.length|0];let st,g=0;do st=Math.random()*6|0;while(g++<40&&(OPEN[st]+HARM_UP[h]>88||st==s.lst&&Math.random()<.7));/* above E6 (1319 Hz) the note detector can't hear it */s.lst=st;s.E={s:st,h,m:OPEN[st]+HARM_UP[h],b0:s.nb};s.nb+=2}
 const SCH={id:'harm',name:'Star Chimes',c:'#7a8af0',skill:'Harmonics',how:'Lay a finger lightly on the string right over the fret, pick, and lift. Each harmonic lights a star.',
  make:()=>({nb:6,trail:[]}),
  bot(s){const E=s.E;if(E&&Math.abs(s.tb-E.b0)<.05&&!s.bp){s.bp=1;inp.onset=true;inp.note=E.m;inp.midi=E.m}},

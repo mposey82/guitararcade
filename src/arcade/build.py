@@ -166,4 +166,5 @@ r(".fb.tap .c{height:26px}.fb.tap .c b{width:24px;height:24px;font-size:11px}","
 r("#pads .fb.tap button.c{height:26px}","#pads .fb.tap button.c{height:24px}#pads.dv .fb.tap{gap:2px 0}#pads.dv{padding:4px 10px 6px}")
 r(".prev .fb .c{height:20px}.prev .fb .c b{width:19px;height:19px;font-size:10px}",".prev .fb .c{height:22px}.prev .fb .c b{width:21px;height:21px;font-size:12px}")
 r("#pads .fb button.c{min-height:0;font-size:inherit;padding:0;height:15px}","#pads .fb button.c{min-height:0;font-size:inherit;padding:0;height:18px}")
+r("function finish(){bandOff();","function finish(){bandOff();riffEnd();")
 open('../../arcade/index.html','w').write(o)
