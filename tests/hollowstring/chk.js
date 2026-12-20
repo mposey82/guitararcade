@@ -1,0 +1,6 @@
+const fs=require('fs');const v1=fs.readFileSync('/home/claude/rpg/index.html','utf8');const th=v1.slice(v1.indexOf('/* ---------- music theory'),v1.indexOf('const $=s=>'));
+const X=new Function(th+fs.readFileSync('world.js','utf8')+';return {famChord,FAM,PT,OPEN,Q,REG,FOE}')();const {famChord,PT,FAM,OPEN,Q,REG,FOE}=X;let bad=[];
+for(let f=0;f<12;f++){console.log(FAM[f].k,[1,2,3,4,5,6,7].map(d=>{const c=famChord(f,d),w=new Set(Q[c.q].d.map(x=>(c.p+x[1])%12)),g=new Set(c.fr.map((x,s)=>x==null?null:(OPEN[s]+x)%12).filter(x=>x!=null));if([...g].some(x=>!w.has(x))||g.size!=3)bad.push(c.nm);if(Math.max(...c.fr.filter(x=>x!=null))>c.to||c.to-c.from>6)bad.push('win'+c.nm);return c.nm+' '+c.fr.map(x=>x==null?'x':x).join('.')}).join(' | '))}
+for(const r of REG)for(const p of r.pat)for(let f=0;f<12;f++){const a=PT(p,f).a,fs=a.map(x=>x.f);if(Math.max(...fs)>17||Math.max(...fs)-Math.min(...fs)>6||a.length<6)bad.push(p+f+':'+Math.min(...fs)+'-'+Math.max(...fs)+' n'+a.length)}
+for(const r of REG)for(const m of r.rooms){if(m.f)for(const e of m.f)if(!FOE[e])bad.push(e);if(m.e&&!r.ev[m.e])bad.push(m.e)}
+console.log('bad',bad,'fights',REG.reduce((a,r)=>a+r.rooms.filter(x=>x.f).length,0),'hearts',JSON.stringify(REG).split('"h"').length-1)
