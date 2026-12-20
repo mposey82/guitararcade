@@ -47,10 +47,11 @@ let BM=null,NZ=null;const noise=()=>{if(NZ)return NZ;const n=AC.sampleRate,b=AC.
 const selfHits=[];window.selfHit=now=>selfHits.some(t=>Math.abs(now-t)<55);
 function bandOn(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){return}if(BM)bandOff();BM=AC.createGain();BM.gain.value=.0001;BM.gain.setTargetAtTime(.7,AC.currentTime,.05);BM.connect(AC.destination)}
 function bandOff(){if(!BM)return;const g=BM;g.gain.setTargetAtTime(.0001,AC.currentTime,.05);setTimeout(()=>g.disconnect(),400);BM=null}
-function bandTick(s){if(!BM||s!==S||!G||G.id!='blast'||!s.bt)return;const spb=60/s.bpm,md=bandMode(s),lat=AC.outputLatency||AC.baseLatency||0;BM.gain.setTargetAtTime(paused||md=='off'?.0001:.7,AC.currentTime,.05);if(paused||md=='off')return;const ahead=s.tb+.3/spb;
+function bandTick(s){leakCheck(s);if(!BM||s!==S||!G||G.id!='blast'||!s.bt)return;const spb=60/s.bpm,md=bandMode(s),lat=AC.outputLatency||AC.baseLatency||0;BM.gain.setTargetAtTime(paused||md=='off'?.0001:.7,AC.currentTime,.05);if(paused||md=='off')return;const ahead=s.tb+.3/spb;
  for(let h=Math.max(s.sch,Math.ceil(s.tb*2)/2);h<=ahead;h+=.5){const at=AC.currentTime+(h-s.tb)*spb-lat;if(at<AC.currentTime-.01){s.sch=h+.5;continue}const first=s.firstB??(s.firstB=s.L+4),bt=h-Math.floor(h/4)*4;
-  if(h>=first-4&&h<first&&h%1==0){click(at,h%4==first%4?1500:1000);selfHits.push(performance.now()+(h-s.tb)*spb*1000)}
-  if(h>=first){if(md=='shaker'){if(h%1==.5){shk(at,.05);selfHits.push(performance.now()+(h-s.tb)*spb*1000)}}
+  if(h>=first-4&&h<first&&h%1==0){click(at,h%4==first%4?1500:1000);selfHits.push(performance.now()+(h-s.tb)*spb*1000);clickAt.push(performance.now()+(h-s.tb)*spb*1000)}
+  if(md=='shaker'&&h>=first-4&&h<first)countInMusic(s,at,h-(first-4),spb);
+  if(h>=first){if(md=='shaker'){if(h%1==.5){shk(at,.05);selfHits.push(performance.now()+(h-s.tb)*spb*1000)}const e=s.chordAt(h);if(O.smus=='bells'&&!s.noBells&&e&&lightBell(at,e,h,spb))selfHits.push(performance.now()+(h-s.tb)*spb*1000)}
    else{if(bt==0||bt==2.5)kick(at);if(bt==1||bt==3)snare(at);if(h%1==.5||Math.random()<.3)shk(at,h%1?.05:.03);const e=s.chordAt(h);if(e&&h==e.b)playChord(at,e,spb);if(e&&(bt==2)&&h-e.b>=1)bassN(at,e.root+(Math.random()<.4?7:0),spb*1.6)}}
   s.sch=h+.5}while(selfHits.length&&selfHits[0]<performance.now()-200)selfHits.shift()}
 const tone2=(type,f,at,dur,v,dest=BM)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(v,at+.01);g.gain.exponentialRampToValueAtTime(.0001,at+dur);o.connect(g);g.connect(dest);o.start(at);o.stop(at+dur+.05);return o};
@@ -72,7 +73,7 @@ const jMax=j=>{const s={};const o0=[O.key,O.mode,O.stg];O.key=j.key;O.mode=j.mod
 function jDesc(j){const s={};const o0=[O.key,O.mode,O.stg];O.key=j.key;O.mode=j.mode;O.stg=j.st;beatGroups(s);const cs=s.ord.slice(0,j.n).map(i=>s.F[i]).sort((a,b)=>a.i-b.i);[O.key,O.mode,O.stg]=o0;return{pair:j.mode=='m'?`${relMaj(j.key,'m')} / ${j.key}m`:`${j.key} / ${relMin(j.key)}m`,home:j.mode=='m'?j.key+'m':j.key,st:STG.find(x=>x[0]==j.st)[1],cs}}
 function startJ(){JS.jn=JS.jn||jNew();const j=JS.jn;Object.assign(O,{key:j.key,mode:j.mode,stg:j.st,bpc:String(j.bpc)});put('ga-set',O);saveJ();JSTART=true;start(0,false)}
 let JSTART=false;
-function endJ(s){s.over=true;bandOff();mRun(s,'blast');const j=JS.jn,st=s.st,acc=st.n?st.h/st.n:0,ob=st.h?st.ob/st.h:0;let msg,cls='';const was=jDesc(j),mx=jMax(j);
+function endJ(s){s.over=true;bandOff();riffEnd();mRun(s,'blast');const j=JS.jn,st=s.st,acc=st.n?st.h/st.n:0,ob=st.h?st.ob/st.h:0;let msg,cls='';const was=jDesc(j),mx=jMax(j);
  if(acc>=.9&&ob>=.5){cls='up';if(j.n<mx){j.n++;j.bpm=Math.max(50,j.bpm-4);const d=jDesc(j),nw=d.cs.find(c=>!was.cs.some(x=>x.R==c.R&&x.q==c.q));msg=`Level up. New chord: ${nw?`${cname(nw.R,nw.q)}, the ${nw.rn}`:'one more'}. The tempo eases to ${j.bpm} BPM while you learn it.`}
   else if(j.bpm<j.tgt){j.bpm=Math.min(j.tgt,j.bpm+6);msg=`Level up. Every chord here is solid, so the tempo rises to ${j.bpm} BPM.`}
   else if(j.bpc==4){j.bpc=2;j.bpm=Math.max(50,Math.round(j.bpm*.7));msg=`You hit your ${j.tgt} BPM target. Now chords change every 2 beats, starting at ${j.bpm} BPM.`}
@@ -103,7 +104,7 @@ function hudB(){const w=$('#bpmw');if(!w)return;const on=G&&G.id=='blast'&&S&&!S
 function rhythmUI(){const sg=(k,l,opts)=>`<div class="seg" role="group" aria-label="${l}"><span class="sl">${l}</span>${opts.map(([v,t])=>`<button data-o="${k}" data-v="${v}" aria-pressed="${O[k]==v}">${t}</button>`).join('')}</div>`;
  return`<h2>Rhythm and sound</h2><div class="seg" role="group" aria-label="Target tempo"><span class="sl">Target tempo</span><button data-bpm="-5" aria-label="Slower">−</button><b class="bpv">${O.bpm} BPM</b><button data-bpm="5" aria-label="Faster">+</button></div>
 ${sg('tempo','Tempo',[['climb','Climbs as you land them'],['fix','Fixed at target']])}${sg('bpc','Chords change every',[['4','4 beats'],['2','2 beats']])}${sg('flow','Chords come as',[['prog','Progressions'],['mix','Mostly progressions'],['rand','Scattered']])}
-${sg('band','Backing band',[['on','On'],['off','Off']])}${sg('hp','Listening on',[['0','Speaker'],['1','Headphones']])}<p class="soft">${O.tap=='1'?'Tapping: the full band plays in the key.':O.hp=='1'?'Headphones: the full band plays in the key, and the mic only hears your guitar.':'Speaker: the mic would hear the band and mistake it for your chords, so only a soft off-beat shaker plays, plus a count-in. Wear headphones for the full band.'}</p>
+${sg('band','Backing band',[['on','On'],['off','Off']])}${sg('hp','Listening on',[['0','Speaker'],['1','Headphones']])}${O.tap=='1'||O.hp=='1'?'':sg('smus','Music on the speaker',[['between','Between rounds (safest)'],['bells','Light bells while you play'],['off','Off']])}<p class="soft">${O.tap=='1'?'Tapping: the full band plays in the key.':O.hp=='1'?'Headphones: the full band plays in the key, and the mic only hears your guitar.':(O.smus=='bells'?'Speaker: light bells play the key\'s chords high above the guitar, with a soft shaker. In the count-in the game checks the mic can\'t hear them; if it can, they switch off for that run.':O.smus=='off'?'Speaker: a soft shaker and the count-in only.':'Speaker: a short riff in the key plays in the count-in and on end screens, when the game isn\'t listening, with a soft shaker while you play.')+' Wear headphones for the full band.'}</p>
 ${sg('mgn','On-beat window',[['0','Forgiving'],['1','Normal'],['2','Strict']])}<div class="seg"><button data-sync="m">Sync my guitar</button><button data-sync="t">Sync my taps</button><span class="soft">${O.lat!==''?`Guitar ${O.lat} ms. `:''}${+O.latT?`Taps ${O.latT} ms.`:''}</span></div>`}
 function journeyUI(){const j=JS.jn,kc=j?KCOL[relMaj(j.key,j.mode)]:keyCol(),d=j&&jDesc(j),R=JS.runs.slice(0,8);return`<div class="jc" style="--k:${kc}"><div><b>Journey</b>${j?`<span><span class="pp">${d.pair}</span> home ${d.home}. ${d.st}, ${j.bpc} beats a chord, ${j.bpm} BPM toward ${j.tgt}.</span><span class="jcs">${d.cs.map(c=>`<i>${c.rn} ${cname(c.R,c.q)}</i>`).join('')}</span>`:`<span>Starts in the key you pick below, with three chords at 60 BPM, and moves you on as they land: a new chord, then more speed, then a new way to play them, then the next key.</span>`}${R.length?`<span class="jr">${R.map(r=>`<i class="${r.up}" title="${r.acc}% landed, ${r.ob}% on the beat">${r.acc}</i>`).join('')}</span>`:''}</div><div class="jb"><button class="go" id="pj">${j?'Continue':'Start'}</button>${j?'<button id="pjr">Restart in the key below</button>':''}</div></div><h2 class="or">Or choose your own</h2>`}
 function xtra(b,d){if(d.sync){syncTest(d.sync=='t');return true}if(b.id=='pj'){startJ();return true}if(b.id=='pjr'){JS.jn=null;saveJ();startJ();return true}if(d.bpm){O.bpm=String(Math.max(40,Math.min(220,+O.bpm+ +d.bpm)));if(JS.jn)JS.jn.tgt=+O.bpm,saveJ()}else if(d.o){O[d.o]=d.v}else return false;put('ga-set',O);const f=d.bpm?`[data-bpm="${d.bpm}"]`:`[data-o="${d.o}"][data-v="${d.v}"]`;pick();const n=$('#pick').querySelector(f);if(n)n.focus({preventScroll:true});return true}
@@ -123,3 +124,34 @@ function staffDraw(c,h,x,y,q,W){const N=staffNotes(h);if(!N.length)return;const 
  c.restore()}
 
 window.rimK=k=>{const p=document.getElementById('play');if(!p)return;p.classList.remove('good','part','bad');if(k){void p.offsetWidth;p.classList.add(k)}};
+
+/* Light music for the speaker (K-024): bells high above the guitar, D7 (2349 Hz) and up. The chord detector listens to 75-1100 Hz and the note
+   detector up to 1500 Hz, so these stay out of both. Measured: bells at the guitar's level and twice it changed nothing (right strum 6/6,
+   wrong strum accepted 0/30, bells alone 0/6), against a normal-range pad on the target chord that fired by itself 6/6. */
+const BELLPAT=[0,1,2,1,0,2,1,2];
+/* owner, 2026-12-20: "should be subtle - especially on minor keys. Goal is to augment learning and fun" */
+function minorHome(){try{if(G&&G.id=='blast')return O.mode=='m';const d=DSC[O.dsc];return d?['min','dim'].includes(DQ[d.c-1])&&O.dsc!='harm'||O.dsc=='harm':false}catch(e){return false}}
+function lightBell(at,e,h,spb){const mi=minorHome(),soft=mi?.6:.75;if(Math.random()<(mi?.45:.3)&&h-e.b>0)return false;const r=pc(e.R),tones=Q[e.q].d.map(x=>mod(r+x[1],12)),ms=[];for(const t of tones){let m=98+mod(t-98,12);ms.push(m)}ms.sort((a,b)=>a-b);
+ const k=Math.round((h-e.b)*2),m=ms[BELLPAT[k%8]%ms.length];bell(at,m,(h==e.b?.05:.032)*soft,spb*1.4);if(h==e.b&&ms.length>1&&!mi)bell(at,ms[0]+12,.022*soft,spb*2);return true}
+function bell(at,m,v,dur){const f=440*2**((m-69)/12),o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),g2=AC.createGain();o.type='sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2.01;
+ g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(v,at+.004);g.gain.exponentialRampToValueAtTime(.0001,at+Math.min(1.4,dur));g2.gain.setValueAtTime(.0001,at);g2.gain.linearRampToValueAtTime(v*.3,at+.003);g2.gain.exponentialRampToValueAtTime(.0001,at+.25);
+ o.connect(g);o2.connect(g2);g.connect(BM);g2.connect(BM);o.start(at);o2.start(at);o.stop(at+Math.min(1.5,dur+.1));o2.stop(at+.3)}
+
+/* ---------- speaker music settings (K-024) ----------
+   between (default): a short riff in the key during the count-in and on end screens, when nothing is being listened for.
+   bells: light high bells while you play, but only after a mic check in the count-in: the bells play alone, and if the mic picks up
+   anything (a note or a pick that isn't the count-in click), they stay off for this run. off: no extra music. */
+O={smus:'between',...O};const clickAt=[];
+function riffRoot(){try{return G&&G.id=='blast'?(O.mode=='M'?pc(O.key):pc(relMin(O.key))):dRootPc()}catch(e){return 7}}
+function pluck(at,m,v){const f=440*2**((m-69)/12),o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain();o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;
+ g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(v,at+.006);g.gain.exponentialRampToValueAtTime(.0001,at+.55);o.connect(g);o2.connect(g);g.connect(BM||AC.destination);o.start(at);o2.start(at);o.stop(at+.6);o2.stop(at+.6)}
+function riffNotes(steps){const r=riffRoot(),mi=minorHome(),sc=mi?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],b=57+mod(r-57,12);return steps.map(d=>d==null?null:b+sc[((d%7)+7)%7]+12*Math.floor(d/7))}
+function countInMusic(s,at,k,spb){if(O.smus=='off')return;const t=performance.now()+(at-AC.currentTime)*1000;
+ if(O.smus=='bells'){if(!s.leak&&k<2)s.leak={t0:performance.now()+150,t1:performance.now()+(2.6-k)*spb*1000,n:0};const e=s.chordAt?s.chordAt(s.firstB||0):null;if(e){lightBell(at,e,(s.firstB||0)+k,spb);selfHits.push(t)}return}
+ const N=riffNotes([0,2,4,7,4,2,0,null]),m=N[Math.round(k*2)%8];if(m!=null){pluck(at,m,minorHome()?.05:.065);selfHits.push(t)}}
+/* the mic check for the bells */
+function leakCheck(s){const L=s&&s.leak;if(!L||L.done)return;const now=performance.now();while(clickAt.length&&clickAt[0]<now-400)clickAt.shift();
+ if(now>=L.t0&&now<=L.t1&&!clickAt.some(t=>now-t>-20&&now-t<230)&&(inp.note!=null||inp.onset&&!selfHit(now)))L.n++;
+ if(now>L.t1){L.done=1;if(L.n){s.noBells=1;s.say='Bells off for this run: the mic heard them';s.pop&&s.pop.push({x:.5,y:.3,s:'Bells off: the mic heard them',t:2.2,d:2.2,z:18,c:'#fff6e0'})}}}
+/* a short cadence on end and level-up screens, when the game isn't listening */
+function riffEnd(){if(O.smus=='off'||!AC)return;try{const at=AC.currentTime+.15,N=riffNotes([4,3,2,1,0]);N.forEach((m,i)=>pluck(at+i*.16,m,.06));riffNotes([0,2,4]).forEach(m=>pluck(at+5*.16+.05,m,.045))}catch(e){}}
