@@ -193,7 +193,11 @@ function isChord(c,root,q){if(q=='5')return isPow(c,root);const R=rank(c),id=pc(
 const $=s=>document.querySelector(s),NN=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 let AC,an,af,str,tb,fb,gate=.006,top_=.12,auto=0,quiet=[];
 const inp={midi:null,clear:0,rms:0,level:0,note:null,onset:false,since:9,chroma:null};
-let cnt=0,cand=null,held=null,env=0,lastOn=0,silent=0,lost=0;
+let cnt=0,cand=null,held=null,env=0,lastOn=0,silent=0,lost=0,xd=0,xc=null,xn=0;
+/* K-030: the correlation at one note's period; a new note under a string still ringing shows up here when the plain detector hears a blur */
+function nsdfAt(b,sr,m){const n=b.length>>1,r=sr/2,T=r/(440*2**((m-69)/12));if(T>n*2/3||T<3)return 0;let mean=0;const x=new Float32Array(n);for(let i=0;i<n;i++)mean+=x[i]=(b[2*i]+b[2*i+1])/2;mean/=n;for(let i=0;i<n;i++)x[i]-=mean;let best=0;for(let t=Math.floor(T)-1;t<=Math.ceil(T)+1;t++){let a=0,q=0;for(let i=0;i<n-t;i++){a+=x[i]*x[i+t];q+=x[i]*x[i]+x[i+t]*x[i+t]}best=Math.max(best,q?2*a/q:0)}return best}
+function xHear(){const L=window.EXPECT&&EXPECT();if(!L||!L.length||(inp.note!=null&&L.includes(inp.note)))return;const sr=AC.sampleRate;let bm=null,bv=0,sv=0;for(const m of new Set(L)){const v=nsdfAt(tb,sr,m);if(v>bv){sv=bv;bv=v;bm=m}else if(v>sv)sv=v}
+ if(bm!=null&&bv>=.6&&bv-sv>=.25&&nsdfAt(tb,sr,bm+12)<bv-.15&&Math.max(nsdfAt(tb,sr,bm-1),nsdfAt(tb,sr,bm+1))<bv-.05){if(xc===bm)xn++;else{xc=bm;xn=1}if(xn>=2){xd=1;held=bm;inp.note=bm}}else{xc=null;xn=0}}
 async function mic(id){$('#err').textContent='';if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#err').textContent='This browser will not give this page the microphone. Open it from a secure (https) address in Safari or Chrome.';return}
  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();if(str)str.getTracks().forEach(t=>t.stop());str=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,...(id?{deviceId:{exact:id}}:{})}});await AC.resume();
  const s=AC.createMediaStreamSource(str);an=AC.createAnalyser();an.fftSize=2048;af=AC.createAnalyser();af.fftSize=16384;af.smoothingTimeConstant=0;/* K-024: the pitch, pick and loudness path hears only up to the guitar's range, so the high bells of the speaker music never reach it */let lp=s;for(let k=0;k<4;k++){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=1500;f.Q.value=.707;lp.connect(f);lp=f}lp.connect(an);s.connect(af);tb=new Float32Array(2048);fb=new Float32Array(8192);auto=performance.now()+900;quiet=[];
@@ -204,8 +208,8 @@ function micOff(m){if(str)str.getTracks().forEach(t=>{t.onended=null;t.stop()});
 function listen(now){inp.note=null;inp.onset=false;if(!an)return;an.getFloatTimeDomainData(tb);let e=0,h=0;for(let i=0;i<2048;i++){const v=tb[i]*tb[i];e+=v;if(i>=1536)h+=v}const rms=inp.rms=Math.sqrt(e/2048),sh=Math.sqrt(h/512);
  if(auto){quiet.push(rms);if(now>auto){auto=0;quiet.sort((a,b)=>a-b);gate=Math.min(.05,Math.max(.0025,quiet[quiet.length>>1]*3))}}
  top_=Math.max(gate*8,top_*.9997,rms);inp.level=rms<gate?0:Math.min(1,Math.log(rms/gate)/Math.log(top_/gate));
- if(sh>gate*1.3&&sh>env*1.7&&now-lastOn>90&&!(window.selfHit&&selfHit(now))){inp.onset=true;lastOn=now;cnt=0;held=null}env=env*.86+sh*.14;inp.since=(now-lastOn)/1000;
- const p=rms>gate?pitch(tb,AC.sampleRate):null;if(p&&p.clear>.82){lost=0;inp.midi=p.midi;inp.clear=p.clear;const r=Math.round(p.midi);if(r===cand)cnt++;else{cand=r;cnt=1}if(cnt>=3&&r!==held){held=r;inp.note=r}}else if(++lost>5){inp.midi=null;cand=null;cnt=0;if(rms<gate)held=null}
+ if(sh>gate*1.3&&sh>env*1.7&&now-lastOn>90&&!(window.selfHit&&selfHit(now))){inp.onset=true;lastOn=now;cnt=0;held=null;xd=0;xc=null;xn=0}env=env*.86+sh*.14;inp.since=(now-lastOn)/1000;
+ const p=rms>gate?pitch(tb,AC.sampleRate):null;if(p&&p.clear>.82){lost=0;inp.midi=p.midi;inp.clear=p.clear;const r=Math.round(p.midi);if(r===cand)cnt++;else{cand=r;cnt=1}if(cnt>=3&&r!==held){held=r;inp.note=r}}else if(++lost>5){inp.midi=null;cand=null;cnt=0;if(rms<gate)held=null}if(!xd&&inp.since<.6&&rms>gate&&window.EXPECT)xHear();
  if(rms>gate&&inp.since>.16&&inp.since<2.5){af.getFloatFrequencyData(fb);inp.chroma=chroma(fb,AC.sampleRate,16384)}else inp.chroma=null}
 /* ---------- settings and scores ---------- */
 let O={key:'G',mode:'M',stg:'open',tap:'0',pace:'1.4',chords:'first',shape:'1',neck:'3',root:'9',scale:'mpent',box:'0',bend:'half'},B={};try{O={...O,...JSON.parse(localStorage.getItem('ga-set')||'{}')};B=JSON.parse(localStorage.getItem('ga-best')||'{}')}catch(e){}
@@ -339,7 +343,7 @@ const GAMES=[
   const z=Math.max(15,15*q);for(const h of s.ships){const x=h.x*W,y=h.y*H+Math.sin(s.k*2.4+h.i)*2*q;const SH=O.shape,bare=SH=='3'||SH=='4',tl=SH=='2'?(h.rn||(s.tap?'?':cname(h.R,h.q))):bare?'':s.tap?(s.n2%2&&h.rn&&SH!='1'?h.rn:SH=='1'?'?':h.rn||'?'):cname(h.R,h.q);if(tl)tx(c,tl,x,y+q*2,z*(h.q=='maj'||h.q=='min'?1:.85),'#fffaf0');if(s.tap&&O.shape=='1'&&h.rn)tx(c,h.rn,x,y-q*21,z*.8,'#ffe27a');if(!s.tap&&SH=='1'&&h.rn&&n<3)tx(c,h.rn+(h.tag&&h.tag!='open'?' · '+h.tag:''),x,y-q*23,Math.max(13,z*.5),'#ffe27a');if(SH=='4')staffDraw(c,h,x,y+q*24,q,W);if(SH=='1'||SH=='3'){const u=Math.min(W*(n>2?.03:.036),H*.026,17);shape(c,h.fr,x-u*2.5,y+q*27+u*1.8,u)}}heard(c,W,H,s)}},
 {id:'lamp',name:'Lantern Catch',c:'#f0a03a',skill:'Finding frets',how:'Play the note on each lantern to light it before it drifts away.',make:()=>({L:[],next:.1}),
  bot(s){const t=[...s.L].sort((a,b)=>a.x-b.x)[0];if(t&&t.x<(t.go=t.go||.45+Math.random()*.25))inp.note=OPEN[t.s]+t.f},
- step(s,dt){s.next-=dt;const cap=s.hits<8?1:s.hits<20?2:3;if(s.next<=0&&s.L.length<cap){let a,g=0;do a={s:Math.random()*(O.neck=='3'?3:6)|0,f:Math.random()*(+O.neck+1)|0,x:1.06};while((s.L.some(b=>b.s==a.s||OPEN[b.s]+b.f==OPEN[a.s]+a.f)||s.last==OPEN[a.s]+a.f)&&g++<30);s.last=OPEN[a.s]+a.f;s.L.push(a);s.next=1.4}for(const a of s.L)a.x-=dt/pace(9,3.5,s);s.up=(s.up||[]).filter(a=>(a.t+=dt)<3.2);
+ step(s,dt){s.next-=dt;const cap=s.hits<5?1:s.hits<14?2:3;if(s.next<=0&&s.L.length<cap){let a,g=0;do a={s:Math.random()*(O.neck=='3'?3:6)|0,f:Math.random()*(+O.neck+1)|0,x:1.06};while((s.L.some(b=>b.s==a.s||OPEN[b.s]+b.f==OPEN[a.s]+a.f)||s.last==OPEN[a.s]+a.f)&&g++<30);s.last=OPEN[a.s]+a.f;s.L.push(a);s.next=Math.max(.55,1.3*.95**((s.dd||0)/3))}for(const a of s.L)a.x-=dt/(Math.max(2.4,6.5*.92**((s.dd||0)/3))*O.pace);s.up=(s.up||[]).filter(a=>(a.t+=dt)<3.2);
   if(inp.note!=null){const t=s.L.filter(a=>a.x<1.03&&OPEN[a.s]+a.f==inp.note).sort((a,b)=>a.x-b.x)[0];if(t){s.L=s.L.filter(a=>a!=t);s.up.push({...t,t:0});s.say=`Lit: ${name(inp.note)}`;s.next=Math.min(s.next,.3);boom(s,.09+t.x*.91,laneY(t.s,1),'#ffb03a',16,hit(s));if(s.on)s.on([inp.note])}else{s.good=false;s.say='That was '+name(inp.note)}}
   s.L=s.L.filter(a=>{if(a.x>.07)return true;miss(s);s.say=`Missed ${name(OPEN[a.s]+a.f)}`;return false})},
  draw(c,s,W,H){const q=low(c,W,H,s,(g,w,h)=>{g.drawImage(BG.lamp(w,h),0,0);const y0=h*.6;for(let i=0;i<60;i++){const y=y0+2+rs(i)*(h-y0),x=(rs(i+40)*w+Math.sin(s.k+i)*4),m=Math.abs(x-w*.76)<w*.08+(y-y0)*.1;if(Math.sin(s.k*2.2+i*1.9)>0)F(g,x,y,m?7:4,1,m?'#ffe9b8':'#5a8fae')}for(let i=0;i<10;i++){const x=rs(i+5)*w+Math.sin(s.k*.7+i*3)*12,y=h*(.45+rs(i+9)*.45)+Math.sin(s.k+i)*5;if(Math.sin(s.k*2.4+i*2.1)>0){F(g,x,y,1,1,'#f6ff9a');lite(g,'#c8e85a',x,y,4,.8)}}ropes(g,w,h,['#f4e2b8','#a8845a'],w*.08);F(g,w*.075,laneY(5,h)-9,4,laneY(0,h)-laneY(5,h)+20,'#150d2b');F(g,w*.075+1,laneY(5,h)-8,2,laneY(0,h)-laneY(5,h)+18,'#a8673a');
@@ -997,6 +1001,12 @@ function tpick(g){window.PICKER=()=>tpick(g);const st=$('#pick'),G2=GAMES.find(x
  <h2 class="or">Or play freely</h2><p class="soft">Free play uses your Settings on the home screen${TJBEAT[g]?' and climbs in tempo as you land notes':''}.</p>
  <div class="go2"><button class="go" id="tf">Free play</button><button id="tx">Back</button></div></div>`;
  st.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='tj')return tjStart(g);if(b.id=='tjr'){TJ[g]={lv:0,plus:0,runs:[]};saveTJ();return tjStart(g)}if(b.id=='tf')return start(GAMES.findIndex(x=>x.id==g));if(b.id=='tx'){st.hidden=true;$('#home').inert=false;window.PICKER=null;tiles()}}}
+
+/* ---------- K-030: which notes the game is waiting for, so the listener can find a new note under a string still ringing ---------- */
+window.EXPECT=()=>{if(!G||!S||S.tap||paused||S.over)return null;
+ if(G.id=='lamp')return(S.L||[]).filter(a=>a.x<1.03).map(a=>OPEN[a.s]+a.f);
+ if(/^(road|keep|gal|moon)$/.test(G.id)&&S.N){if(S.boss){const b=S.boss,e=b.ph=='resp'&&b.riff&&b.riff[b.got];return e?[e.m]:null}return S.N.filter(a=>!a.ok&&Math.abs(a.t)<.45).map(a=>a.m)}
+ return null};
 
 /* ---------- Moonfall Castle art (K-029): drawn, not blocks. Smooth inked shapes with gradient shading and a little
    hatching, a gothic hall in moonlight and fog. Drawn at the screen's own resolution; the hall is cached per size.
