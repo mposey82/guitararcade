@@ -152,7 +152,7 @@ for(const k in SC)SC[k]={n:SC[k][0],d:D(SC[k][1])};
 const IV=[['b2','minor 2nd'],['2','major 2nd'],['b3','minor 3rd'],['3','major 3rd'],['4','perfect 4th'],['b5','tritone (♭5)'],['5','perfect 5th'],['b6','minor 6th'],['6','major 6th'],['b7','minor 7th'],['7','major 7th'],['8','octave']].map(([d,n],i)=>({d:D(d)[0],n,s:i+1}));
 /* five major-scale positions, frets written in G, low E string first */
 const POS=[['E shape',[[2,3,5],[2,3,5],[2,4,5],[2,4,5],[3,5],[2,3,5]]],['D shape',[[5,7,8],[5,7],[4,5,7],[4,5,7],[5,7,8],[5,7,8]]],['C shape',[[7,8,10],[7,9,10],[7,9,10],[7,9],[7,8,10],[7,8,10]]],['A shape',[[10,12],[9,10,12],[9,10,12],[9,11,12],[10,12,13],[10,12]]],['G shape',[[12,14,15],[12,14,15],[12,14],[11,12,14],[12,13,15],[12,14,15]]]];
-const fit=a=>{const lo=Math.min(...a.map(x=>x.f)),k=lo<1?12:lo>12?-12:0;return a.map(x=>({s:x.s,f:x.f+k}))};
+const fit=a=>{const lo=Math.min(...a.map(x=>x.f)),k=lo<0?12:lo>12?-12:0;return a.map(x=>({s:x.s,f:x.f+k}))};
 const majPos=(i,r)=>fit(POS[i][1].flatMap((fs,s)=>fs.map(f=>({s,f:f+mod(r-7,12)-(mod(r-7,12)>5?12:0)}))));
 const PS=[0,3,5,7,10];
 const pentBox=(k,r)=>{const b=40+mod(r-4,12),o=[];for(let j=0;j<12;j++){const n=k+j,s=j>>1;o.push({s,f:b+PS[n%5]+12*Math.floor(n/5)-OPEN[s]})}return fit(o)};
