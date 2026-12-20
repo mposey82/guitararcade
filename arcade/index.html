@@ -62,12 +62,15 @@ label{font-size:15px;color:#cdbff0}label select{display:block;width:100%;margin-
 @media (prefers-reduced-motion:reduce){.fb .c.hit b{animation:none}}
 .prev .fb{width:100%}#bp::after{content:' bpm';font-size:10px;font-weight:600;opacity:.8}@media (max-width:480px){.hud #hd{font-size:16px}#bpmw b{min-width:3.2em}}
 #pads .fb button.c{min-height:0;font-size:inherit;padding:0;height:15px}#pads .fb.tap button.c{height:26px}
+.miss{margin:6px 0 22px}.miss h2{margin-bottom:4px}.ml{display:grid;gap:10px}.mi{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;background:#2a1b54;border-radius:12px;padding:10px 14px;border-left:5px solid var(--key,#ffe27a)}
+.mi .mg{grid-column:1/-1;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#cdbff0}.mi b{font-size:17px;line-height:1.3}.mi .mb{grid-column:1;height:8px;background:#ffffff1a;border-radius:4px;overflow:hidden}.mi .mb i{display:block;height:100%;background:var(--key,#ffe27a)}.mi .soft{grid-column:1;font-size:13px}.mi button{grid-column:2;grid-row:2/5;min-width:84px}
+#mtoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);z-index:50;background:#2a1b54;border:3px solid #ffe27a;border-radius:12px;padding:8px 16px;max-width:92vw;box-shadow:0 8px 30px #0008}#mtoast p{margin:4px 0}#mtoast b{color:#ffe27a;margin-right:6px}
 [hidden]{display:none!important}
 </style></head><body>
 <main class="w" id="home"><div id="hero"><canvas id="hc" aria-hidden="true"></canvas><h1>Guitar arcade</h1></div>
 <section class="mic"><div id="off"><h2>Turn on the microphone</h2><p>Your real guitar is the controller. Put the phone near your guitar or amp. Sound stays on this device and is never recorded or sent anywhere.</p><button class="go" id="on">Turn on mic</button></div>
 <div id="tuner" hidden><div class="tune"><div class="note" id="nt">–</div><div style="flex:1"><div class="cents"><i id="cp" style="left:50%"></i></div><p class="soft" id="hz">Play one open string to tune.</p></div></div><div class="lv" aria-hidden="true"><i id="lv"></i><b id="gt"></b></div><p class="soft">Chord heard: <b id="ch">none yet</b></p><div class="row"><button id="cal">Set quiet level</button><button id="stop">Turn off mic</button></div><label>Input<select id="dev"></select></label></div><p id="err" role="alert"></p></section>
-<div class="tiles" id="tiles"></div><h2 style="margin-top:38px">Settings</h2><section class="set" id="set"></section></main>
+<section class="miss" id="miss"></section><div class="tiles" id="tiles"></div><h2 style="margin-top:38px">Settings</h2><section class="set" id="set"></section></main>
 <div id="play" hidden><div class="hud"><b id="sc">0</b><span id="li"></span><span id="hd" class="soft"></span><span id="bpmw" hidden><button id="bm" aria-label="Slower">−</button><b id="bp"></b><button id="bpl" aria-label="Faster">+</button></span><button id="pz" aria-label="Pause">❚❚</button><button id="qt" aria-label="Quit">✕</button></div><canvas id="cv"></canvas><div id="pads" hidden></div><div id="end" hidden></div></div>
 <div id="pick" hidden></div>
 <script>
@@ -204,7 +207,7 @@ function tick(s,dt){s.k+=dt;s.shake=Math.max(0,s.shake-dt);for(const p of s.fx){
 function shape(c,fr,x,y,u){const p=fr.filter(f=>f),hi=Math.max(...p,0),o=hi>4?Math.min(...p)-1:0,w=u*5;c.fillStyle='#0d1a33d0';c.strokeStyle='#6fe3ff';c.lineWidth=2;c.beginPath();c.rect(x-u*(o?1.75:1.1),y-u*1.6,w+u*(o?2.85:2.2),u*6.7);c.fill();c.stroke();c.fillStyle='#9fe9ff';for(let i=0;i<6;i++)c.fillRect(x+i*u-.75,y,1.5+(5-i)*.2,u*4.4);for(let i=0;i<5;i++)c.fillRect(x-1,y+i*u*1.1-(i||o?.75:2),w+2,i||o?1.5:4);
  if(o)tx(c,o+1,x-u*1.05,y+u*.55,u*(o>8?1:1.2),'#ffffff','center',null);const lo=Math.min(...p),bar=p.length>3&&fr.filter(f=>f==lo).length>1&&!fr.includes(0)?fr.map((f,i)=>f==lo?i:-1).filter(i=>i>=0):0;if(bar){c.fillStyle='#ffe27a';c.beginPath();c.roundRect(x+bar[0]*u-u*.4,y+(lo-o-.5)*u*1.1-u*.36,(bar[bar.length-1]-bar[0])*u+u*.8,u*.72,u*.36);c.fill()}
  fr.forEach((f,i)=>{if(f){c.fillStyle='#ffe27a';c.beginPath();c.arc(x+i*u,y+(f-o-.5)*u*1.1,u*.44,0,7);c.fill()}else tx(c,f==null?'×':'○',x+i*u,y-u*.82,u*1.15,f==null?'#ff8a94':'#ffffff','center',null)})}
-const laneY=(s,H)=>H*.17+(5-s)*H*.125,name=m=>NN[mod(m,12)],pace=(a,b,s)=>Math.max(b,a*.94**(s.hits/5))*O.pace;
+const laneY=(s,H)=>H*.17+(5-s)*H*.125,name=m=>NN[mod(m,12)],pace=(a,b,s)=>Math.max(b,a*.94**((s.dd||0)/5))*O.pace;
 const heard=(c,W,H,s)=>{if(s.say==' ')return;const t=s.say||(inp.midi!=null?'Hearing '+name(Math.round(inp.midi)):s.tap?'Tap its name':'Listening');tx(c,t,W/2,H-20,19,'#fff6e0')};
 const ropes=(g,w,h,cols,x0)=>{for(let i=0;i<6;i++){const y=Math.round(laneY(i,h)),t=i<2?3:i<4?2:1;F(g,x0,y-1,w,t+1,'#150d2b');F(g,x0,y-1,w,t,cols[1]);F(g,x0,y-1,w,1,cols[0])}},lets=(c,W,H)=>{for(let i=0;i<6;i++)tx(c,'EADGBE'[i],15,laneY(i,H),18)};
 const BG={
@@ -255,7 +258,7 @@ const ORDKEY=x=>family(O.key,O.mode).findIndex(c=>c.R==x.R);
 function tapPad(x){if(!S||S.over||S.count>0||paused)return;const t=[...S.ships].filter(h=>h.y>0).sort((a,b)=>b.y-a.y),h=t.find(h=>h.R==x.R&&h.q==x.q);if(h){strum(h.fr);S.bt?zapB(S,h,performance.now()):zap(S,h)}else if(t.length){S.combo=0;S.good=false;const w=t[0];S.say=`That is ${cname(x.R,x.q)}${x.rn?', the '+x.rn:''}. Look again`;if(!S.drill){S.shake=.2}}}
 /* ---------- games ---------- */
 let G=null,S=null,raf=0,prevT=0,paused=false;
-const hit=(s,n=10)=>{s.hits++;s.combo++;const p=n*(1+Math.floor(s.combo/5));s.score+=p;s.good=true;rimK&&rimK('good');return'+'+p},miss=s=>{s.combo=0;s.lives--;s.shake=.35;s.good=false;rimK&&rimK('bad')};
+const hit=(s,n=10)=>{s.hits++;s.combo++;s.mc=Math.max(s.mc||0,s.combo);s.dd=(s.dd||0)+1;const p=n*(1+Math.floor(s.combo/5));s.score+=p;s.good=true;rimK&&rimK('good');return'+'+p},miss=s=>{s.dd=Math.max(0,(s.dd||0)-3);s.combo=0;s.lives--;s.shake=.35;s.good=false;rimK&&rimK('bad')};
 const POOL=()=>OPENC.filter(([R,q])=>O.chords=='sev'?['maj','min','d7','m7'].includes(q):['maj','min'].includes(q)&&(O.chords=='open'||!/[GC]/.test(R)));
 const zap=(s,t)=>{s.used=true;const y=t.y+.02;s.beams.push({x:t.x,y,t:.4,c:SHC[t.i]});s.ships=s.ships.filter(h=>h!=t);s.next=Math.min(s.next,.4);s.say=t.off?`Right chord. This shape has the ${t.tag.split(' ')[0]} lowest`:`${cname(t.R,t.q)}${t.rn?', the '+t.rn:''}`;boom(s,t.x,y,SHC[t.i],34,hit(s,20));s.shake=.12;s.kick=.25;if(s.on)s.on(t.fr.map((f,i)=>f==null?null:OPEN[i]+f))};
 const GAMES=[
@@ -309,13 +312,13 @@ function ctxOf(el){const r=Math.min(3,devicePixelRatio||1),W=el.clientWidth,H=el
 /* the cabinets play themselves */
 const KEEP=['note','midi','onset','chroma','since'];
 function botStep(g,s,dt){const o=KEEP.map(k=>inp[k]);inp.note=null;inp.onset=false;inp.chroma=null;inp.since=9;if(g.id!='bend')inp.midi=null;g.bot(s,dt);g.step(s,dt);tick(s,dt);KEEP.forEach((k,i)=>inp[k]=o[i])}
-let ATT=[];function tiles(){$('#tiles').innerHTML=GAMES.map((g,i)=>`<button class="cab" style="--c:${g.c}" data-g="${i}"><span class="mq">${g.name}</span><span class="scr"><canvas aria-hidden="true"></canvas></span><span class="deck"><b>${g.skill}</b><span>${g.how}</span><em>${B[g.id]?'Best: '+(+B[g.id]):'No score yet'}</em></span></button>`).join('');ATT=[...document.querySelectorAll('.cab canvas')].map((el,i)=>{const s=fresh(GAMES[i]);for(let k=0;k<(calm?260:170);k++)botStep(GAMES[i],s,.033);return{el,s}});attract(0)}
+let ATT=[];function tiles(){if(window.mUI)mUI();$('#tiles').innerHTML=GAMES.map((g,i)=>`<button class="cab" style="--c:${g.c}" data-g="${i}"><span class="mq">${g.name}</span><span class="scr"><canvas aria-hidden="true"></canvas></span><span class="deck"><b>${g.skill}</b><span>${g.how}</span><em>${B[g.id]?'Best: '+(+B[g.id]):'No score yet'}</em></span></button>`).join('');ATT=[...document.querySelectorAll('.cab canvas')].map((el,i)=>{const s=fresh(GAMES[i]);for(let k=0;k<(calm?260:170);k++)botStep(GAMES[i],s,.033);return{el,s}});attract(0)}
 function attract(dt){ATT.forEach(({el,s},i)=>{const b=el.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)return;if(dt)botStep(GAMES[i],s,dt);if(s.hits>30||s.lives<3)ATT[i].s=fresh(GAMES[i]);const[c,W,H]=ctxOf(el),say=s.say;s.say=' ';GAMES[i].draw(c,s,W,H);s.say=say})}
 let lock=null,LAST=false;const keepLv=()=>{if(S.drill)return;const k=lvk();if(S.hits>(+LV[k]||0)){LV[k]=S.hits;put('ga-fam',LV)}};const awake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch(e){}};
 async function start(i,drill){const tp=!i&&O.tap=='1'||/^(road|keep|gal)$/.test(GAMES[i].id)&&O.dtap=='1';if(!tp&&!an&&!await mic()){$('#pick').hidden=true;$('#home').inert=false;$('#off').scrollIntoView({block:'center'});return}$('#pick').hidden=true;if(!i)LAST=drill;G=GAMES[i];S=fresh(G);S.drill=!!drill;S.tap=tp;paused=false;rimK&&rimK(null);S.count=drill||!i||/^(road|keep|gal)$/.test(GAMES[i].id)?.01:3;$('#play').style.setProperty('--key',keyCol());$('#play').hidden=false;pads();$('#home').inert=true;$('#end').hidden=true;$('#pz').textContent='❚❚';$('#pz').setAttribute('aria-label','Pause');awake();hudB();$('#pz').focus()}
 function pause(v){paused=v;if(BM)BM.gain.setTargetAtTime(v?.0001:.7,AC.currentTime,.05);$('#pz').textContent=v?'▶':'❚❚';$('#pz').setAttribute('aria-label',v?'Resume':'Pause')}
-function leave(){bandOff();JSTART=false;const b=G&&G.id=='blast';if(b&&S.hits&&!S.over)keepLv();G=S=null;$('#pads').hidden=true;$('#play').hidden=true;$('#home').inert=false;if(lock){lock.release().catch(()=>{});lock=null}tiles();if(b)pick()}
-function finish(){bandOff();const b=+B[G.id]||0,n=S.score>b;if(n){B[G.id]=S.score;put('ga-best',B)}S.over=true;$('#pads').hidden=true;const fb2=G.id=='blast';if(fb2)keepLv();$('#end').innerHTML=`<h1>${n?'New best':'Game over'}</h1><p>${S.score} points, ${S.hits} hit${S.hits==1?'':'s'}.${n?'':` Your best is ${b}.`}${fb2&&O.stg!='mix'?(S.hits>=20?' Level cleared.':` Land 20 to clear this level.`):''}</p><div class="row"><button class="go" id="ag">Play again</button><button id="bk">${fb2?'Pick a level':'All games'}</button></div>`;$('#end').hidden=false;$('#ag').onclick=()=>start(GAMES.indexOf(G),false);$('#bk').onclick=leave;$('#ag').focus()}
+function leave(){bandOff();if(G&&S&&!S.over)mRun(S,G.id);JSTART=false;const b=G&&G.id=='blast';if(b&&S.hits&&!S.over)keepLv();G=S=null;$('#pads').hidden=true;$('#play').hidden=true;$('#home').inert=false;if(lock){lock.release().catch(()=>{});lock=null}tiles();if(b)pick()}
+function finish(){bandOff();if(G&&S)mRun(S,G.id);const b=+B[G.id]||0,n=S.score>b;if(n){B[G.id]=S.score;put('ga-best',B)}S.over=true;$('#pads').hidden=true;const fb2=G.id=='blast';if(fb2)keepLv();$('#end').innerHTML=`<h1>${n?'New best':'Game over'}</h1><p>${S.score} points, ${S.hits} hit${S.hits==1?'':'s'}.${n?'':` Your best is ${b}.`}${fb2&&O.stg!='mix'?(S.hits>=20?' Level cleared.':` Land 20 to clear this level.`):''}</p><div class="row"><button class="go" id="ag">Play again</button><button id="bk">${fb2?'Pick a level':'All games'}</button></div>`;$('#end').hidden=false;$('#ag').onclick=()=>start(GAMES.indexOf(G),false);$('#bk').onclick=leave;$('#ag').focus()}
 let fc=false,lastCh=0;
 function hero(k){const el=$('#hc');if(el.getBoundingClientRect().bottom<0)return;const[c,W,H]=ctxOf(el),s={fx:[],pop:[],shake:0,k};low(c,W,H,s,(g,w,h)=>{const b=memo('hr'+w+'x'+h,()=>{const c=mkc(w,h),g=c.getContext('2d');wash(g,w,h,['#150d3a','#4a2380','#c24a8a','#ff9a6a'],0,h*.86);stars(g,w,h*.6,Math.round(w*h/300),2);town(g,w,h*.84,h*.3,'#5a2f7c',4,['#ffd98a','#ff9ac0']);town(g,w,h*.88,h*.2,'#33205a',11,['#7df0ff','#ffe27a','#ff8ac0']);F(g,0,h*.86,w,h,'#1b1236');F(g,0,h*.86,w,2,'#6a4fb0');for(let i=0;i<w;i++)F(g,rs(i)*w,h*(.88+rs(i+9)*.12),4,1,i%3?'#2c1c54':'#7a3a86');return c});g.drawImage(b,0,0);const cx=w/2;[0,2,1,3].forEach((i,j)=>{const x=((j+.5)/4)*Math.min(w,300)+cx-Math.min(w,300)/2,y=h*.56+Math.sin(k*1.6+j*1.3)*4;lite(g,SHC[i],x,y,30,.6);if(j%2==0||w>150)g.drawImage(ship(i,Math.floor(k*6)%4),Math.round(x-36),Math.round(y-25))});const x=((k*46)%(w+120))-90;for(let i=0;i<40;i++)F(g,x+68+i,h*.9-2-i*.12,1,5+i*.24,i%2?'#fff2b83c':'#fff2b820');g.drawImage(carS(Math.floor(k*12)&1),Math.round(x),Math.round(h*.9-16));lite(g,'#ff4a5a',x+3,h*.9+1,9,.8)})}
 function frame(t){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(t-prevT)/1000||0);prevT=t;listen(t);
@@ -361,7 +364,7 @@ function beatStep(s,dt){if(!s.bt)beatInit(s);s.kick=Math.max(0,s.kick-dt);const 
  if(inp.chroma&&!s.used){const t=[...s.ships].sort((a,b)=>b.y-a.y).find(h=>isChord(inp.chroma,h.R,h.q));if(t&&t===s.ok)s.n++;else{s.ok=t||null;s.n=t?1:0}if(t&&s.n>=4){if(t.bass){const b=bass();t.off=b!=null&&Math.abs(b-t.bass)>.6}zapB(s,t,s.onT||performance.now())}else if(inp.since>.9&&s.ships.length){s.used=true;s.combo=0;s.good=false;rimK('bad');const b=rank(inp.chroma)[0].t;s.say='Sounded closest to '+cname(NN[b.r],b.q)}}
  s.ships=s.ships.filter(h=>{if(h.y<YB)return true;s.st.n++;s.pst.n++;cstat(h,0);if(s.jn){s.combo=0;rimK('bad')}else miss(s);boom(s,h.x,.8,SHC[h.i],18);s.say=`${h.rn}, ${cname(h.R,h.q)} got through`;endPhrase(s,h);return false});
  if(s.songEnd&&s.tb>s.songEnd+2&&!s.ships.length&&!s.over)endJ(s)}
-const cstat=(h,ok,ob,late)=>{const k=h.R+h.q,c=JS.cs[k]=JS.cs[k]||{n:0,h:0,ob:0,late:0};c.n++;if(ok){c.h++;if(ob)c.ob++;c.late+=late||0}};
+const cstat=(h,ok,ob,late)=>{mItem(h.R+h.q,ok);const k=h.R+h.q,c=JS.cs[k]=JS.cs[k]||{n:0,h:0,ob:0,late:0};c.n++;if(ok){c.h++;if(ob)c.ob++;c.late+=late||0}};
 function zapB(s,t,onT){s.used=true;const y=t.y+.02,spb=60/s.bpm,lat=s.tap?+O.latT/1000:(O.lat===''?.07:+O.lat/1000),tOn=s.tb-((performance.now()-onT)/1000+lat)/spb,k=Math.round(tOn),off=(tOn-k)*spb,win=Math.min(.11,spb*.22)*[1.45,1,.7][+O.mgn],one=k==Math.round(t.b)&&Math.abs(off)<win,beatOk=Math.abs(off)<win,near=Math.abs(tOn-t.b)<1.5;
  s.beams.push({x:t.x,y,t:.4,c:keyCol()});s.ships=s.ships.filter(h=>h!=t);const late=Math.max(0,tOn-t.b)*spb;s.st.n++;s.st.h++;s.pst.n++;s.pst.h++;if(beatOk){s.st.ob++;s.pst.ob++}cstat(t,1,beatOk,late);
  const p=hit(s,one?40:beatOk?30:20);rimK(beatOk?'good':'part');boom(s,t.x,y,one?keyCol():SHC[t.i],one?44:34,p);s.shake=.12;s.kick=.25;
@@ -399,7 +402,7 @@ const jMax=j=>{const s={};const o0=[O.key,O.mode,O.stg];O.key=j.key;O.mode=j.mod
 function jDesc(j){const s={};const o0=[O.key,O.mode,O.stg];O.key=j.key;O.mode=j.mode;O.stg=j.st;beatGroups(s);const cs=s.ord.slice(0,j.n).map(i=>s.F[i]).sort((a,b)=>a.i-b.i);[O.key,O.mode,O.stg]=o0;return{pair:j.mode=='m'?`${relMaj(j.key,'m')} / ${j.key}m`:`${j.key} / ${relMin(j.key)}m`,home:j.mode=='m'?j.key+'m':j.key,st:STG.find(x=>x[0]==j.st)[1],cs}}
 function startJ(){JS.jn=JS.jn||jNew();const j=JS.jn;Object.assign(O,{key:j.key,mode:j.mode,stg:j.st,bpc:String(j.bpc)});put('ga-set',O);saveJ();JSTART=true;start(0,false)}
 let JSTART=false;
-function endJ(s){s.over=true;bandOff();const j=JS.jn,st=s.st,acc=st.n?st.h/st.n:0,ob=st.h?st.ob/st.h:0;let msg,cls='';const was=jDesc(j),mx=jMax(j);
+function endJ(s){s.over=true;bandOff();mRun(s,'blast');const j=JS.jn,st=s.st,acc=st.n?st.h/st.n:0,ob=st.h?st.ob/st.h:0;let msg,cls='';const was=jDesc(j),mx=jMax(j);
  if(acc>=.9&&ob>=.5){cls='up';if(j.n<mx){j.n++;j.bpm=Math.max(50,j.bpm-4);const d=jDesc(j),nw=d.cs.find(c=>!was.cs.some(x=>x.R==c.R&&x.q==c.q));msg=`Level up. New chord: ${nw?`${cname(nw.R,nw.q)}, the ${nw.rn}`:'one more'}. The tempo eases to ${j.bpm} BPM while you learn it.`}
   else if(j.bpm<j.tgt){j.bpm=Math.min(j.tgt,j.bpm+6);msg=`Level up. Every chord here is solid, so the tempo rises to ${j.bpm} BPM.`}
   else if(j.bpc==4){j.bpc=2;j.bpm=Math.max(50,Math.round(j.bpm*.7));msg=`You hit your ${j.tgt} BPM target. Now chords change every 2 beats, starting at ${j.bpm} BPM.`}
@@ -525,7 +528,7 @@ function dPlay(s,m,onT){const spb=60/s.bpm,ni=spb/s.sub,lat=s.tap?+O.latT/1000:(
  s.say=(ob?'On the beat':off<0?'A little early':'A little late')+(c.ct?', and a chord tone':'');if(s.on)s.on([m]);dFlash(c);if(c.pe)dPass(s)}
 /* climbing tempo after each full pass of the pattern */
 function dPass(s){const P=s.pst;s.pst={n:0,h:0,ob:0};if(s.jn||O.tempo!='climb'||!P.n)return;let d=0;if(P.h==P.n&&P.ob/P.n>=.5)d=3;else if(P.h/P.n<.75)d=-4;if(!d)return;s.bpm=Math.max(40,Math.min(240,s.bpm+d));s.pop.push({x:.5,y:.12,s:`${d>0?'↑':'↓'} ${s.bpm} BPM`,t:1.6,d:1.6,z:22,c:DK()});hudB()}
-const dStat=(a,ok,ob)=>{const k=O.dsc+':'+a.s+':'+dDeg(a.m),c=JD.ns[k]=JD.ns[k]||{n:0,h:0,ob:0};c.n++;if(ok){c.h++;if(ob)c.ob++}};
+const dStat=(a,ok,ob)=>{const k=O.dsc+':'+a.s+':'+dDeg(a.m);mItem(k,ok);const c=JD.ns[k]=JD.ns[k]||{n:0,h:0,ob:0};c.n++;if(ok){c.h++;if(ob)c.ob++}};
 /* ---------- the board: the whole position, under the road. Tap it when playing without a guitar ---------- */
 function boardHTML(notes,opt={}){const fs=notes.map(x=>x.f),lo=Math.min(...fs),hi=Math.max(...fs),cols=[];for(let f=lo;f<=hi;f++)cols.push(f);const rp=dRootPc();
  return`<div class="fb${opt.tap?' tap':''}" style="--n:${cols.length}">${[5,4,3,2,1,0].map(s=>cols.map(f=>{const x=notes.find(a=>a.s==s&&a.f==f);if(!x)return`<span class="c"></span>`;const m=OPEN[s]+f,r=mod(m-rp,12)==0,l=O.dlab=='dots'?'':O.dlab=='fret'?f:O.dlab=='note'?dName(m):dDeg(m),dot=`<b class="${r?'r':''}">${l}</b>`;return opt.tap?`<button class="c" data-n="${s},${f}" aria-label="${STR[s]} string, fret ${f}, ${dName(m)}">${dot}</button>`:`<span class="c" data-n="${s},${f}">${dot}</span>`}).join('')).join('')}${cols.map(f=>`<em>${f}</em>`).join('')}</div>`}
@@ -537,7 +540,7 @@ function dFlash(a){const c=$('#pads').querySelector(`[data-n="${a.s},${a.f}"]`);
 function dNew(g){return{key:O.dkey,sc:'mpent',box:0,walk:false,pat:g=='gal'?'skip':'up',bpm:60,tgt:+O.dbpm||90}}
 const dDesc=j=>`${DSC[j.sc].n}, ${j.rt=='diag'?'diagonal runs':j.rt=='str'?'along each string':j.walk?'all five positions':PN(j.sc,j.box)}, ${ALLP[j.pat].toLowerCase()}, ${j.bpm} BPM toward ${j.tgt}`;
 function startD(id='road'){useJ(id);JD.jn=JD.jn||dNew(id);saveD();DSTART=true;start(GAMES.findIndex(g=>g.id==id))}
-function dEnd(s){s.over=true;const gid=G?G.id:'road';bandOff();const j=JD.jn,st=s.st,acc=st.n?st.h/st.n:0,ob=st.h?st.ob/st.h:0;let msg,cls='';const was=dDesc(j),PL=Object.keys(gid=='gal'?PSK:PATS),PN2=gid=='gal'?PSK:PATS;
+function dEnd(s){s.over=true;const gid=G?G.id:'road';mRun(s,gid);bandOff();const j=JD.jn,st=s.st,acc=st.n?st.h/st.n:0,ob=st.h?st.ob/st.h:0;let msg,cls='';const was=dDesc(j),PL=Object.keys(gid=='gal'?PSK:PATS),PN2=gid=='gal'?PSK:PATS;
  if(acc>=.9&&ob>=.5){cls='up';if(j.bpm<j.tgt){j.bpm=Math.min(j.tgt,j.bpm+6);msg=`Level up. The tempo rises to ${j.bpm} BPM.`}
   else if(PL.indexOf(j.pat)<PL.length-1){j.pat=PL[PL.indexOf(j.pat)+1];j.bpm=Math.max(55,Math.round(j.tgt*.75));msg=`You hit ${j.tgt} BPM. Same notes, new order: ${PN2[j.pat].toLowerCase()}, from ${j.bpm} BPM.`}
   else if(!j.walk&&j.box<4){j.box++;j.pat=PL[0];j.bpm=60;msg=`This position is yours. Next: ${PN(j.sc,j.box)}, one step up the neck.`}
@@ -687,6 +690,41 @@ GAMES.push(GL);
 document.addEventListener('pointerdown',e=>{if(!G||G.id!='gal'||!S||!S.tap||!S.dr||paused||e.target.id!='cv')return;const r=e.target.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let best=null,bd=1e9;
  for(const a of[...dPos(S.box),...S.N.filter(a=>!a.ok&&a.t<1.5)]){const x=(a.f-S.cam)*(r.width/S.vw),y=gY(a.s,r.height)-r.height*.03,d=Math.hypot(px-x,(py-y)*1.4);if(d<bd){bd=d;best=a}}
  if(best&&bd<Math.max(36,r.width/S.vw*.6)){e.preventDefault();dPlay(S,OPEN[best.s]+best.f,performance.now())}},{passive:false});
+
+/* ---------- Missions: three at a time, written from your own play. One works a weak spot, one tries something new, one stretches a skill ---------- */
+const GNAME={blast:'Chord Blaster',lamp:'Lantern Catch',road:'Night Drive',keep:'Fret Keep',gal:'Neon Gallery',bend:'Bell Tower'};
+let MS={act:[],done:[],n:0};try{MS={...MS,...JSON.parse(localStorage.getItem('ga-miss')||'{}')}}catch(e){}const saveM=()=>put('ga-miss',MS);
+const MDEG=k=>{const[sc,st,dg]=k.split(':');return`the ${dg} on the ${STR[st]} string (${DSC[sc]?DSC[sc].n.toLowerCase():sc})`};
+function mWeak(){const o=[];for(const[k,c]of Object.entries(JS.cs||{}))if(c.n>=4)o.push({g:'blast',k,r:c.h/c.n+.3*(c.ob/Math.max(1,c.h)),txt:`Land ${k.replace(/(maj|min|dim)$/,m=>({maj:'',min:'m',dim:'°'})[m])} 12 times in Chord Blaster`});
+ for(const[nm,J]of[['road',JDN],['gal',JDS]])for(const[k,c]of Object.entries(J.ns||{}))if(c.n>=4)o.push({g:nm,k,r:c.h/c.n+.3*(c.ob/Math.max(1,c.h)),txt:`Land ${MDEG(k)} 12 times in ${GNAME[nm]}`});
+ return o.sort((a,b)=>a.r-b.r).filter(x=>!MS.act.some(m=>m.k==x.k))[0]}
+const TRY=[{g:'road',set:{dpat:'p3'},txt:'Play Night Drive in 3s'},{g:'road',set:{dpat:'th'},txt:'Play Night Drive in thirds'},{g:'keep',set:{droute:'walk'},txt:'Walk all five positions in Fret Keep'},{g:'keep',set:{droute:'diag'},txt:'Climb a diagonal run in Fret Keep'},{g:'road',set:{droute:'str'},txt:'Travel along one string in Night Drive'},
+ {g:'gal',set:{gpat:'oct'},txt:'Shoot octaves in Neon Gallery'},{g:'gal',set:{gpat:'arp'},txt:'Arpeggiate the band\'s chords in Neon Gallery'},{g:'blast',set:{shape:'2'},txt:'Play Chord Blaster by numbers only (I, IV, V)'},{g:'blast',set:{shape:'4'},txt:'Read Chord Blaster\'s chords from the staff'},{g:'blast',set:{bpc:'2'},txt:'Change chords every 2 beats in Chord Blaster'},
+ {g:'road',set:{dsc:'dor'},txt:'Hear Dorian in Night Drive'},{g:'road',set:{dsc:'mix'},txt:'Hear Mixolydian in Night Drive'},{g:'keep',set:{dsc:'blues'},txt:'Find the blue note in Fret Keep'},{g:'lamp',set:{},txt:'Score 150 in Lantern Catch'},{g:'bend',set:{},txt:'Land 8 bends in Bell Tower'}];
+function mNew(kind){const lv=1+Math.floor(MS.n/3);
+ if(kind=='weak'){const w=mWeak();if(w)return{t:'weak',g:w.g,k:w.k,goal:12,p:0,txt:w.txt}}
+ if(kind=='try'){const c=TRY.filter(x=>!MS.act.some(m=>m.txt==x.txt)&&!MS.done.slice(0,6).includes(x.txt));const x=c[Math.random()*c.length|0];if(x)return{t:'try',g:x.g,set:x.set,goal:x.g=='lamp'?150:x.g=='bend'?8:1,p:0,txt:x.txt}}
+ const g=['blast','road','keep','gal'][Math.random()*4|0],r=Math.random();
+ if(r<.4)return{t:'beat',g,goal:8+lv*4,p:0,txt:`Land ${8+lv*4} on the beat in one ${GNAME[g]} run`};
+ if(r<.7)return{t:'combo',g,goal:6+lv*3,p:0,txt:`Reach a ${6+lv*3} combo in ${GNAME[g]}`};
+ if(g=='gal')return{t:'clean',g,goal:1,p:0,txt:'Finish a Neon Gallery run of 24 notes with no strings left ringing'};
+ const bpm=Math.round((g=='blast'?+O.bpm:+O.dbpm)/5)*5+5;return{t:'tempo',g,goal:bpm,p:0,txt:`Finish a ${GNAME[g]} run at ${bpm} BPM or faster, with 80% landed`}}
+function mFill(){let g=0;const no=new Set();while(MS.act.length<3&&g++<12){const have=MS.act.map(m=>m.t=='weak'?'weak':m.t=='try'?'try':'skill'),k=['weak','try','skill'].find(x=>!have.includes(x)&&!no.has(x))||'skill';if(k=='weak'&&!mWeak()){no.add('weak');continue}const m=mNew(k);if(!m)continue;if(MS.act.some(x=>x.txt==m.txt))continue;MS.act.push(m)}saveM()}
+/* live: a hit on a weak spot counts at once */
+function mItem(k,ok){if(!ok)return;for(const m of MS.act)if(m.t=='weak'&&m.k==k&&m.p<m.goal)m.p++}
+/* at the end of a run, check the rest */
+function mRun(s,gid){if(!s||s.mDone)return[];s.mDone=1;const st=s.st||{n:s.hits,h:s.hits,ob:0},acc=st.n?st.h/st.n:0,run=st.n||s.hits||0;if(run<6)return[];const got=[];
+ for(const m of MS.act){if(m.p>=m.goal||m.g!=gid)continue;
+  if(m.t=='beat')m.p=Math.max(m.p,st.ob||0);else if(m.t=='combo')m.p=Math.max(m.p,s.mc||0);
+  else if(m.t=='tempo'){if(acc>=.8&&run>=16&&(s.bpm||0)>=m.goal)m.p=m.goal}
+  else if(m.t=='clean'){if(run>=24&&!(st.rg>0)&&acc>=.7)m.p=1}
+  else if(m.t=='try'){if(gid=='lamp'){m.p=Math.max(m.p,s.score)}else if(gid=='bend'){m.p=Math.max(m.p,s.hits)}else if(Object.entries(m.set).every(([k,v])=>String(O[k])==String(v)||k=='dpat'&&s.pat==v||k=='gpat'&&s.pat==v||k=='droute'&&s.route==v)&&acc>=.6)m.p=1}}
+ for(const m of[...MS.act])if(m.p>=m.goal){got.push(m.txt);MS.act=MS.act.filter(x=>x!==m);MS.done=[m.txt,...MS.done].slice(0,40);MS.n++}
+ mFill();if(got.length)mToast(got);return got}
+function mToast(L){let el=$('#mtoast');if(!el){el=document.createElement('div');el.id='mtoast';el.setAttribute('role','status');document.body.appendChild(el)}el.innerHTML=L.map(t=>`<p><b>Mission done</b> ${t}</p>`).join('');el.hidden=false;clearTimeout(el.tm);el.tm=setTimeout(()=>el.hidden=true,4200)}
+/* open the right game with the mission's settings ready */
+function mGo(i){const m=MS.act[i];if(!m)return;if(m.set)Object.assign(O,m.set);put('ga-set',O);const gi=GAMES.findIndex(g=>g.id==m.g);if(m.g=='blast')pick();else if(/^(road|keep|gal)$/.test(m.g))dpick(m.g);else start(gi)}
+function mUI(){mFill();const el=$('#miss');if(!el)return;el.innerHTML=`<h2>Missions</h2><p class="soft">Written from how you play: one works your weakest spot, one tries something new, one stretches a skill. ${MS.n?`${MS.n} done so far.`:''}</p><div class="ml">${MS.act.map((m,i)=>`<div class="mi"><span class="mg">${GNAME[m.g]}</span><b>${m.txt}</b><span class="mb"><i style="width:${Math.round(100*Math.min(1,m.p/m.goal))}%"></i></span><span class="soft">${m.t=='try'&&m.goal==1||m.t=='tempo'||m.t=='clean'?(m.p>=m.goal?'Done':'Not yet'):`${Math.min(m.p,m.goal)} of ${m.goal}`}</span><button data-mi="${i}">Play</button></div>`).join('')}</div>`;el.onclick=e=>{const b=e.target.closest('[data-mi]');if(b)mGo(+b.dataset.mi)}}
 
 tiles();hero(1);if(document.fonts&&document.fonts.load)document.fonts.load('700 20px "Silkscreen"').then(()=>attract(0));raf=requestAnimationFrame(frame);
 </script></body></html>
