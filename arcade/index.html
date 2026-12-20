@@ -148,7 +148,7 @@ function listen(now){inp.note=null;inp.onset=false;if(!an)return;an.getFloatTime
 let O={key:'G',mode:'M',stg:'open',tap:'0',pace:'1.4',chords:'first',shape:'1',neck:'3',root:'9',scale:'mpent',box:'0',bend:'half'},B={};try{O={...O,...JSON.parse(localStorage.getItem('ga-set')||'{}')};B=JSON.parse(localStorage.getItem('ga-best')||'{}')}catch(e){}
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const SETS=[['pace','Speed',{'2':'Very relaxed','1.4':'Relaxed','1':'Normal','.7':'Fast'}],['chords','Free mix chords',{first:'First six: Em Am E A D Dm',open:'Add G and C',sev:'Add 7ths'}],['shape','Chord shapes',{'1':'Name, number and shape','0':'Name only','2':'Number in the key only (I, ii, V)','3':'Shape only','4':'Notes on a staff'}],['neck','Frets up to',{'3':'Fret 3, low strings','5':'Fret 5','12':'Fret 12'}],['root','Scale root',Object.fromEntries(NN.map((n,i)=>[i,n]))],['scale','Scale',{mpent:'Minor pentatonic',Mpent:'Major pentatonic',blues:'Minor blues',major:'Major',minor:'Natural minor',harm:'Harmonic minor'}],['box','Position',{0:'1',1:'2',2:'3',3:'4',4:'5'}],['bend','Bends',{half:'Half steps',full:'Whole steps',mix:'Both'}]];
-$('#set').innerHTML=SETS.map(([k,l,o])=>`<label>${l}<select id="o-${k}">${Object.entries(o).sort((a,b)=>k=='pace'?b[0]-a[0]:0).map(([v,t])=>`<option value="${v}" ${O[k]==v?'selected':''}>${t}</option>`).join('')}</select></label>`).join('');
+$('#set').innerHTML=SETS.filter(x=>!['root','scale','box'].includes(x[0])).map(([k,l,o])=>`<label>${l}<select id="o-${k}">${Object.entries(o).sort((a,b)=>k=='pace'?b[0]-a[0]:0).map(([v,t])=>`<option value="${v}" ${O[k]==v?'selected':''}>${t}</option>`).join('')}</select></label>`).join('');
 $('#set').onchange=e=>{O[e.target.id.slice(2)]=e.target.value;put('ga-set',O)};
 /* ---------- pixel art engine: shapes are lit, dithered to a 5-step ramp and outlined at low resolution ---------- */
 const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),RC={};
@@ -250,7 +250,7 @@ ${mix?'':rhythmUI()}<div class="go2"><button class="go" id="pb">Blast</button><b
  if(sc)st.scrollTop=sc;st.querySelectorAll('.shb').forEach(b=>drawShape(b.firstChild,b.dataset.f.split(',').map(f=>f=='x'?null:+f)));
  st.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(xtra(b,d))return;if(d.f)return strum(d.f.split(',').map(f=>f=='x'?null:+f));if(d.m){if(O.mode!=d.m){const i=(O.mode=='m'?MINK2:MAJK).indexOf(O.key);O.mode=d.m;O.key=(d.m=='m'?MINK2:MAJK)[i]}}else if(d.t)O.tap=d.t;else if(d.k)O.key=d.k;else if(d.s)O.stg=d.s;else if(b.id=='px'){st.hidden=true;$('#home').inert=false;tiles();return}else if(b.id=='pb'||b.id=='pd'){put('ga-set',O);return start(0,b.id=='pd')}put('ga-set',O);const f=d.t?`[data-t="${d.t}"]`:d.m?`[data-m="${d.m}"]`:d.k?`[data-k="${d.k}"]`:`[data-s="${d.s}"]`;pick();const n=st.querySelector(f);if(n)n.focus({preventScroll:true})}}
 /* tapping: answer with the chord's name, or its number when ships show names */
-function pads(){const el=$('#pads');if(G&&G.id=='road'){el.hidden=true;return}el.classList.remove('dv');el.hidden=!(G&&G.id=='blast'&&S.tap);if(el.hidden)return;const a=[];S.grp.forEach(g=>{if(!a.some(x=>x.R==g[0].R&&x.q==g[0].q))a.push(g[0])});a.sort((x,y)=>S.grp.length>7?0:ORDKEY(x)-ORDKEY(y));el.innerHTML=a.map((x,i)=>`<button data-p="${i}">${cname(x.R,x.q)}</button>`).join('');el.onpointerdown=e=>{const b=e.target.closest('[data-p]');if(b){e.preventDefault();tapPad(a[b.dataset.p])}};el.onclick=e=>{const b=e.target.closest('[data-p]');if(b&&!e.detail)tapPad(a[b.dataset.p])}}
+function pads(){const el=$('#pads');if(G&&/^(road|keep)$/.test(G.id)){el.hidden=true;return}el.classList.remove('dv');el.hidden=!(G&&G.id=='blast'&&S.tap);if(el.hidden)return;const a=[];S.grp.forEach(g=>{if(!a.some(x=>x.R==g[0].R&&x.q==g[0].q))a.push(g[0])});a.sort((x,y)=>S.grp.length>7?0:ORDKEY(x)-ORDKEY(y));el.innerHTML=a.map((x,i)=>`<button data-p="${i}">${cname(x.R,x.q)}</button>`).join('');el.onpointerdown=e=>{const b=e.target.closest('[data-p]');if(b){e.preventDefault();tapPad(a[b.dataset.p])}};el.onclick=e=>{const b=e.target.closest('[data-p]');if(b&&!e.detail)tapPad(a[b.dataset.p])}}
 const ORDKEY=x=>family(O.key,O.mode).findIndex(c=>c.R==x.R);
 function tapPad(x){if(!S||S.over||S.count>0||paused)return;const t=[...S.ships].filter(h=>h.y>0).sort((a,b)=>b.y-a.y),h=t.find(h=>h.R==x.R&&h.q==x.q);if(h){strum(h.fr);S.bt?zapB(S,h,performance.now()):zap(S,h)}else if(t.length){S.combo=0;S.good=false;const w=t[0];S.say=`That is ${cname(x.R,x.q)}${x.rn?', the '+x.rn:''}. Look again`;if(!S.drill){S.shake=.2}}}
 /* ---------- games ---------- */
@@ -312,7 +312,7 @@ function botStep(g,s,dt){const o=KEEP.map(k=>inp[k]);inp.note=null;inp.onset=fal
 let ATT=[];function tiles(){$('#tiles').innerHTML=GAMES.map((g,i)=>`<button class="cab" style="--c:${g.c}" data-g="${i}"><span class="mq">${g.name}</span><span class="scr"><canvas aria-hidden="true"></canvas></span><span class="deck"><b>${g.skill}</b><span>${g.how}</span><em>${B[g.id]?'Best: '+(+B[g.id]):'No score yet'}</em></span></button>`).join('');ATT=[...document.querySelectorAll('.cab canvas')].map((el,i)=>{const s=fresh(GAMES[i]);for(let k=0;k<(calm?260:170);k++)botStep(GAMES[i],s,.033);return{el,s}});attract(0)}
 function attract(dt){ATT.forEach(({el,s},i)=>{const b=el.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)return;if(dt)botStep(GAMES[i],s,dt);if(s.hits>30||s.lives<3)ATT[i].s=fresh(GAMES[i]);const[c,W,H]=ctxOf(el),say=s.say;s.say=' ';GAMES[i].draw(c,s,W,H);s.say=say})}
 let lock=null,LAST=false;const keepLv=()=>{if(S.drill)return;const k=lvk();if(S.hits>(+LV[k]||0)){LV[k]=S.hits;put('ga-fam',LV)}};const awake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch(e){}};
-async function start(i,drill){const tp=!i&&O.tap=='1'||GAMES[i].id=='road'&&O.dtap=='1';if(!tp&&!an&&!await mic()){$('#pick').hidden=true;$('#home').inert=false;$('#off').scrollIntoView({block:'center'});return}$('#pick').hidden=true;if(!i)LAST=drill;G=GAMES[i];S=fresh(G);S.drill=!!drill;S.tap=tp;paused=false;rimK&&rimK(null);S.count=drill||!i||GAMES[i].id=='road'?.01:3;$('#play').style.setProperty('--key',keyCol());$('#play').hidden=false;pads();$('#home').inert=true;$('#end').hidden=true;$('#pz').textContent='❚❚';$('#pz').setAttribute('aria-label','Pause');awake();hudB();$('#pz').focus()}
+async function start(i,drill){const tp=!i&&O.tap=='1'||/^(road|keep)$/.test(GAMES[i].id)&&O.dtap=='1';if(!tp&&!an&&!await mic()){$('#pick').hidden=true;$('#home').inert=false;$('#off').scrollIntoView({block:'center'});return}$('#pick').hidden=true;if(!i)LAST=drill;G=GAMES[i];S=fresh(G);S.drill=!!drill;S.tap=tp;paused=false;rimK&&rimK(null);S.count=drill||!i||/^(road|keep)$/.test(GAMES[i].id)?.01:3;$('#play').style.setProperty('--key',keyCol());$('#play').hidden=false;pads();$('#home').inert=true;$('#end').hidden=true;$('#pz').textContent='❚❚';$('#pz').setAttribute('aria-label','Pause');awake();hudB();$('#pz').focus()}
 function pause(v){paused=v;if(BM)BM.gain.setTargetAtTime(v?.0001:.7,AC.currentTime,.05);$('#pz').textContent=v?'▶':'❚❚';$('#pz').setAttribute('aria-label',v?'Resume':'Pause')}
 function leave(){bandOff();JSTART=false;const b=G&&G.id=='blast';if(b&&S.hits&&!S.over)keepLv();G=S=null;$('#pads').hidden=true;$('#play').hidden=true;$('#home').inert=false;if(lock){lock.release().catch(()=>{});lock=null}tiles();if(b)pick()}
 function finish(){bandOff();const b=+B[G.id]||0,n=S.score>b;if(n){B[G.id]=S.score;put('ga-best',B)}S.over=true;$('#pads').hidden=true;const fb2=G.id=='blast';if(fb2)keepLv();$('#end').innerHTML=`<h1>${n?'New best':'Game over'}</h1><p>${S.score} points, ${S.hits} hit${S.hits==1?'':'s'}.${n?'':` Your best is ${b}.`}${fb2&&O.stg!='mix'?(S.hits>=20?' Level cleared.':` Land 20 to clear this level.`):''}</p><div class="row"><button class="go" id="ag">Play again</button><button id="bk">${fb2?'Pick a level':'All games'}</button></div>`;$('#end').hidden=false;$('#ag').onclick=()=>start(GAMES.indexOf(G),false);$('#bk').onclick=leave;$('#ag').focus()}
@@ -323,7 +323,7 @@ function frame(t){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(t-prev
  if(S.over)return;if(!paused){if(S.count>0)S.count-=dt;else{if(window.AUTO)botStep(G,S,dt);else{G.step(S,dt);tick(S,dt)}}}const[c,W,H]=ctxOf(cv);G.draw(c,S,W,H);if(S.count>0)tx(c,Math.ceil(S.count),W/2,H*.45,130,'#ffe27a');if(paused)tx(c,'Paused',W/2,H*.45,64,'#ffe27a');
  $('#sc').textContent=S.score;if(S.lv!=S.lives){S.lv=S.lives;$('#li').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<S.lives?'':'x'}"></i>`).join('');$('#li').setAttribute('role','img');$('#li').ariaLabel=S.lives+' picks left'}$('#hd').textContent=S.combo>4?'×'+(1+Math.floor(S.combo/5)):'';if(S.lives<=0)finish()}
 $('#on').onclick=()=>mic();$('#stop').onclick=()=>micOff();$('#cal').onclick=()=>{auto=performance.now()+1200;quiet=[];top_=.02;$('#hz').textContent='Stay quiet for a second…'};$('#dev').onchange=e=>mic(e.target.value);
-$('#tiles').onclick=e=>{const b=e.target.closest('[data-g]');if(b){const gi=+b.dataset.g;gi==0?pick():GAMES[gi].id=='road'?dpick():start(gi)}};$('#pz').onclick=()=>{if(paused&&!an&&!S.tap){mic().then(ok=>ok&&pause(false));return}if(AC)AC.resume();pause(!paused)};$('#qt').onclick=leave;$('#bm').onclick=()=>{if(S&&S.bt){S.bpm=Math.max(40,S.bpm-5);if(!S.jn){O.bpm=String(S.bpm);put('ga-set',O)}hudB()}};$('#bpl').onclick=()=>{if(S&&S.bt){S.bpm=Math.min(220,S.bpm+5);if(!S.jn){O.bpm=String(S.bpm);put('ga-set',O)}hudB()}};
+$('#tiles').onclick=e=>{const b=e.target.closest('[data-g]');if(b){const gi=+b.dataset.g;gi==0?pick():/^(road|keep)$/.test(GAMES[gi].id)?dpick(GAMES[gi].id):start(gi)}};$('#pz').onclick=()=>{if(paused&&!an&&!S.tap){mic().then(ok=>ok&&pause(false));return}if(AC)AC.resume();pause(!paused)};$('#qt').onclick=leave;$('#bm').onclick=()=>{if(S&&S.bt){S.bpm=Math.max(40,S.bpm-5);if(!S.jn){O.bpm=String(S.bpm);put('ga-set',O)}hudB()}};$('#bpl').onclick=()=>{if(S&&S.bt){S.bpm=Math.min(220,S.bpm+5);if(!S.jn){O.bpm=String(S.bpm);put('ga-set',O)}hudB()}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G&&!S.over)pause(true)}else{if(AC)AC.resume();if(G)awake()}});addEventListener('keydown',e=>{if(e.key=='Escape'){if(G)leave();else if(!$('#pick').hidden)$('#px').click()}});addEventListener('resize',()=>{if(!G){attract(0);hero(1)}});
 /* ---------- Chord Blaster on the beat: a band in the key, progressions that sound like songs, a journey that learns ---------- */
 const KCOL={C:'#ffd98a',G:'#8fd066',D:'#8ab4ff',A:'#ff8a4a',E:'#cbb8b0',B:'#d8c8ff','F♯':'#a898ff','D♭':'#ff8ac0','A♭':'#b8e8ff','E♭':'#e8dcff','B♭':'#f0b850',F:'#7ad8e8'};
@@ -374,7 +374,7 @@ let BM=null,NZ=null;const noise=()=>{if(NZ)return NZ;const n=AC.sampleRate,b=AC.
 const selfHits=[];window.selfHit=now=>selfHits.some(t=>Math.abs(now-t)<55);
 function bandOn(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){return}if(BM)bandOff();BM=AC.createGain();BM.gain.value=.0001;BM.gain.setTargetAtTime(.7,AC.currentTime,.05);BM.connect(AC.destination)}
 function bandOff(){if(!BM)return;const g=BM;g.gain.setTargetAtTime(.0001,AC.currentTime,.05);setTimeout(()=>g.disconnect(),400);BM=null}
-function bandTick(s){if(!BM||s!==S||!G||(G.id!='blast'&&G.id!='road')||!s.bt)return;const spb=60/s.bpm,md=bandMode(s),lat=AC.outputLatency||AC.baseLatency||0;BM.gain.setTargetAtTime(paused||md=='off'?.0001:.7,AC.currentTime,.05);if(paused||md=='off')return;const ahead=s.tb+.3/spb;
+function bandTick(s){if(!BM||s!==S||!G||(G.id!='blast'&&G.id!='road'&&G.id!='keep')||!s.bt)return;const spb=60/s.bpm,md=bandMode(s),lat=AC.outputLatency||AC.baseLatency||0;BM.gain.setTargetAtTime(paused||md=='off'?.0001:.7,AC.currentTime,.05);if(paused||md=='off')return;const ahead=s.tb+.3/spb;
  for(let h=Math.max(s.sch,Math.ceil(s.tb*2)/2);h<=ahead;h+=.5){const at=AC.currentTime+(h-s.tb)*spb-lat;if(at<AC.currentTime-.01){s.sch=h+.5;continue}const first=s.firstB??(s.firstB=s.L+4),bt=h-Math.floor(h/4)*4;
   if(h>=first-4&&h<first&&h%1==0){click(at,h%4==first%4?1500:1000);selfHits.push(performance.now()+(h-s.tb)*spb*1000)}
   if(h>=first){if(md=='shaker'){if(h%1==.5){shk(at,.05);selfHits.push(performance.now()+(h-s.tb)*spb*1000)}}
@@ -425,7 +425,7 @@ BL.draw=function(c,s,W,H){oldDraw(c,s,W,H);if(s.drill||!s.bt)return;const kc=key
  const first=s.L+4;if(s.tb<first&&s.tb>=first-4)tx(c,String(Math.floor(s.tb-(first-4))+1),W/2,H*.5,110,kc);
  tx(c,(s.jn?jDesc(s.jn).pair:(O.mode=='m'?`${relMaj(O.key,'m')} / ${O.key}m`:`${O.key} / ${relMin(O.key)}m`)),W-12,y-14,14,kc,'right');
  if(s.songEnd){const p=Math.max(0,Math.min(1,(s.tb-first)/(s.songEnd-first)));c.fillStyle='#ffffff22';c.fillRect(0,0,W,4);c.fillStyle=kc;c.fillRect(0,0,W*p,4)}c.restore()};
-function hudB(){const w=$('#bpmw');if(!w)return;const on=G&&S&&(G.id=='blast'&&!S.drill||G.id=='road'&&S.dr);w.hidden=!on;if(on)$('#bp').textContent=(S.bpm||+O.bpm);$('#li').style.visibility=S&&S.jn?'hidden':''}
+function hudB(){const w=$('#bpmw');if(!w)return;const on=G&&S&&(G.id=='blast'&&!S.drill||/^(road|keep)$/.test(G.id)&&S.dr);w.hidden=!on;if(on)$('#bp').textContent=(S.bpm||+O.bpm);$('#li').style.visibility=S&&S.jn?'hidden':''}
 
 function rhythmUI(){const sg=(k,l,opts)=>`<div class="seg" role="group" aria-label="${l}"><span class="sl">${l}</span>${opts.map(([v,t])=>`<button data-o="${k}" data-v="${v}" aria-pressed="${O[k]==v}">${t}</button>`).join('')}</div>`;
  return`<h2>Rhythm and sound</h2><div class="seg" role="group" aria-label="Target tempo"><span class="sl">Target tempo</span><button data-bpm="-5" aria-label="Slower">−</button><b class="bpv">${O.bpm} BPM</b><button data-bpm="5" aria-label="Faster">+</button></div>
@@ -507,7 +507,7 @@ function dPlay(s,m,onT){const spb=60/s.bpm,ni=spb/s.sub,lat=s.tap?+O.latT/1000:(
  const c=s.N.filter(a=>!a.ok&&a.m==m&&Math.abs((tNow-a.b)*spb)<acc).sort((x,y)=>Math.abs(x.b-tNow)-Math.abs(y.b-tNow))[0];
  if(!c){const n=s.N.find(a=>!a.ok&&a.t>-acc);if(n&&Math.abs(n.t)<acc*1.5){s.good=false;s.combo=0;rimK('bad');s.say=mod(m-n.m,12)==0?`Right note, other octave. This ${dName(n.m)} is ${STR[n.s]} string, fret ${n.f}`:`That was ${dName(m)}. Wanted ${dName(n.m)}`}return}
  const off=(tNow-c.b)*spb,win=Math.min(.11,ni*.3)*[1.45,1,.7][+O.mgn],ob=Math.abs(off)<win;c.ok=1;s.lane=c.s;s.st.n++;s.st.h++;s.pst.n++;s.pst.h++;if(ob){s.st.ob++;s.pst.ob++}dStat(c,1,ob);
- const p=hit(s,(ob?15:10)+(c.ct?5:0));rimK(ob?'good':'part');boom(s,.3,laneY(c.s,1),c.ct?DK():'#cfe6ff',ob?16:11,p);
+ const p=hit(s,(ob?15:10)+(c.ct?5:0));rimK(ob?'good':'part');if(s.kind=='keep'){s.wh=.22;s.wt=c;boom(s,(c.f-s.cam)/s.vw,.2+(5-c.s)*.13-.06,c.ct?DK():'#ffd08a',ob?16:11,p)}else boom(s,.3,laneY(c.s,1),c.ct?DK():'#cfe6ff',ob?16:11,p);
  s.say=(ob?'On the beat':off<0?'A little early':'A little late')+(c.ct?', and a chord tone':'');if(s.on)s.on([m]);dFlash(c);if(c.pe)dPass(s)}
 /* climbing tempo after each full pass of the pattern */
 function dPass(s){const P=s.pst;s.pst={n:0,h:0,ob:0};if(s.jn||O.tempo!='climb'||!P.n)return;let d=0;if(P.h==P.n&&P.ob/P.n>=.5)d=3;else if(P.h/P.n<.75)d=-4;if(!d)return;s.bpm=Math.max(40,Math.min(240,s.bpm+d));s.pop.push({x:.5,y:.12,s:`${d>0?'↑':'↓'} ${s.bpm} BPM`,t:1.6,d:1.6,z:22,c:DK()});hudB()}
@@ -515,15 +515,15 @@ const dStat=(a,ok,ob)=>{const k=O.dsc+':'+a.s+':'+dDeg(a.m),c=JD.ns[k]=JD.ns[k]|
 /* ---------- the board: the whole position, under the road. Tap it when playing without a guitar ---------- */
 function boardHTML(notes,opt={}){const fs=notes.map(x=>x.f),lo=Math.min(...fs),hi=Math.max(...fs),cols=[];for(let f=lo;f<=hi;f++)cols.push(f);const rp=dRootPc();
  return`<div class="fb${opt.tap?' tap':''}" style="--n:${cols.length}">${[5,4,3,2,1,0].map(s=>cols.map(f=>{const x=notes.find(a=>a.s==s&&a.f==f);if(!x)return`<span class="c"></span>`;const m=OPEN[s]+f,r=mod(m-rp,12)==0,l=O.dlab=='dots'?'':O.dlab=='fret'?f:O.dlab=='note'?dName(m):dDeg(m),dot=`<b class="${r?'r':''}">${l}</b>`;return opt.tap?`<button class="c" data-n="${s},${f}" aria-label="${STR[s]} string, fret ${f}, ${dName(m)}">${dot}</button>`:`<span class="c" data-n="${s},${f}">${dot}</span>`}).join('')).join('')}${cols.map(f=>`<em>${f}</em>`).join('')}</div>`}
-function dpads(){const el=$('#pads');if(!G||G.id!='road'||!S||!S.dr){return}el.hidden=false;el.classList.add('dv');el.innerHTML=boardHTML(dPos(S.box),{tap:S.tap});
+function dpads(){const el=$('#pads');if(G&&G.id=='keep'){el.hidden=true;return}if(!G||G.id!='road'||!S||!S.dr){return}el.hidden=false;el.classList.add('dv');el.innerHTML=boardHTML(dPos(S.box),{tap:S.tap});
  el.onpointerdown=e=>{const b=e.target.closest('[data-n]');if(b&&S.tap){e.preventDefault();const[s,f]=b.dataset.n.split(',').map(Number);dPlay(S,OPEN[s]+f,performance.now())}};el.onclick=null;dMark(S)}
 function dMark(s){if(s!==S)return;const el=$('#pads');el.querySelectorAll('.nx').forEach(x=>x.classList.remove('nx'));const n=s.nx;if(!n||n.box!=s.box)return;const c=el.querySelector(`[data-n="${n.s},${n.f}"]`);if(c)c.classList.add('nx')}
 function dFlash(a){const c=$('#pads').querySelector(`[data-n="${a.s},${a.f}"]`);if(!c)return;c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit')}
 /* ---------- journey: one step at a time ---------- */
 function dNew(){return{key:O.dkey,sc:'mpent',box:0,walk:false,pat:'up',bpm:60,tgt:+O.dbpm||90}}
 const dDesc=j=>`${DSC[j.sc].n}, ${j.walk?'all five positions':PN(j.sc,j.box)}, ${PATS[j.pat].toLowerCase()}, ${j.bpm} BPM toward ${j.tgt}`;
-function startD(){JD.jn=JD.jn||dNew();saveD();DSTART=true;start(GAMES.findIndex(g=>g.id=='road'))}
-function dEnd(s){s.over=true;bandOff();const j=JD.jn,st=s.st,acc=st.n?st.h/st.n:0,ob=st.h?st.ob/st.h:0;let msg,cls='';const was=dDesc(j),PL=Object.keys(PATS);
+function startD(id='road'){JD.jn=JD.jn||dNew();saveD();DSTART=true;start(GAMES.findIndex(g=>g.id==id))}
+function dEnd(s){s.over=true;const gid=G?G.id:'road';bandOff();const j=JD.jn,st=s.st,acc=st.n?st.h/st.n:0,ob=st.h?st.ob/st.h:0;let msg,cls='';const was=dDesc(j),PL=Object.keys(PATS);
  if(acc>=.9&&ob>=.5){cls='up';if(j.bpm<j.tgt){j.bpm=Math.min(j.tgt,j.bpm+6);msg=`Level up. The tempo rises to ${j.bpm} BPM.`}
   else if(PL.indexOf(j.pat)<PL.length-1){j.pat=PL[PL.indexOf(j.pat)+1];j.bpm=Math.max(55,Math.round(j.tgt*.75));msg=`You hit ${j.tgt} BPM. Same notes, new order: ${PATS[j.pat].toLowerCase()}, from ${j.bpm} BPM.`}
   else if(!j.walk&&j.box<4){j.box++;j.pat='up';j.bpm=60;msg=`This position is yours. Next: ${PN(j.sc,j.box)}, one step up the neck.`}
@@ -533,13 +533,13 @@ function dEnd(s){s.over=true;bandOff();const j=JD.jn,st=s.st,acc=st.n?st.h/st.n:
  else msg='Close. Land 90% of the notes, with half of them on the beat, to move on.';
  const run={t:Date.now(),d:was,bpm:s.bpm,acc:Math.round(acc*100),ob:Math.round(ob*100),sc:s.score,up:cls};JD.runs=[run,...JD.runs].slice(0,40);saveD();
  const weak=Object.entries(JD.ns).filter(([k,c])=>k.startsWith(O.dsc+':')&&c.n>=4&&(c.h/c.n<.95||c.ob/Math.max(1,c.h)<.5)).map(([k,c])=>{const[,st,dg]=k.split(':');return[`the ${dg} on the ${STR[st]} string`,c.h/c.n]}).sort((a,b)=>a[1]-b[1]).slice(0,3);
- $('#pads').hidden=true;$('#end').innerHTML=`<h1>${cls=='up'?'Level up':'Run over'}</h1><div class="jg"><div><b>${run.acc}%</b><span>notes landed</span></div><div><b>${run.ob}%</b><span>on the beat</span></div><div><b>${s.bpm}</b><span>BPM</span></div><div><b>${s.score}</b><span>points</span></div></div><p>${msg}</p>${weak.length?`<p class="soft">Hardest for you lately: ${weak.map(([t,h])=>`${t} ${Math.round(h*100)}%`).join(', ')}.</p>`:''}<div class="row"><button class="go" id="ag">Next run</button><button id="bk">Night Drive menu</button></div>`;$('#end').hidden=false;$('#ag').onclick=startD;$('#bk').onclick=()=>{leave();dpick()};$('#ag').focus()}
+ $('#pads').hidden=true;$('#end').innerHTML=`<h1>${cls=='up'?'Level up':'Run over'}</h1><div class="jg"><div><b>${run.acc}%</b><span>notes landed</span></div><div><b>${run.ob}%</b><span>on the beat</span></div><div><b>${s.bpm}</b><span>BPM</span></div><div><b>${s.score}</b><span>points</span></div></div><p>${msg}</p>${weak.length?`<p class="soft">Hardest for you lately: ${weak.map(([t,h])=>`${t} ${Math.round(h*100)}%`).join(', ')}.</p>`:''}<div class="row"><button class="go" id="ag">Next run</button><button id="bk">${gid=='keep'?'Fret Keep':'Night Drive'} menu</button></div>`;$('#end').hidden=false;$('#ag').onclick=()=>startD(gid);$('#bk').onclick=()=>{leave();dpick(gid)};$('#ag').focus()}
 /* ---------- the menu ---------- */
 function dJourneyUI(){const j=JD.jn,R=JD.runs.slice(0,8);return`<div class="jc" style="--k:${j?KCOL[j.key]:DK()}"><div><b>Journey</b>${j?`<span><span class="pp">${j.key} / ${relMin(j.key)}m</span> ${dDesc(j)}.</span>`:`<span>Starts with the minor pentatonic, first position, at 60 BPM, in the key you pick below. As notes land it raises the tempo, then changes the order you play them in, then moves you up the neck, joins the positions, and opens new scales and modes.</span>`}${R.length?`<span class="jr">${R.map(r=>`<i class="${r.up}" title="${r.acc}% landed, ${r.ob}% on the beat">${r.acc}</i>`).join('')}</span>`:''}</div><div class="jb"><button class="go" id="dj">${j?'Continue':'Start'}</button>${j?'<button id="djr">Restart in the key below</button>':''}</div></div><h2 class="or">Or choose your own</h2>`}
-function dpick(){window.PICKER=dpick;const st=$('#pick'),sc=st.hidden?0:st.scrollTop,sg=(k,l,opts)=>`<div class="seg" role="group" aria-label="${l}"><span class="sl">${l}</span>${opts.map(([v,t])=>`<button data-o="${k}" data-v="${v}" aria-pressed="${O[k]==v}">${t}</button>`).join('')}</div>`;
+function dpick(gid='road'){window.PICKER=()=>dpick(gid);const KEEP=gid=='keep';const st=$('#pick'),sc=st.hidden?0:st.scrollTop,sg=(k,l,opts)=>`<div class="seg" role="group" aria-label="${l}"><span class="sl">${l}</span>${opts.map(([v,t])=>`<button data-o="${k}" data-v="${v}" aria-pressed="${O[k]==v}">${t}</button>`).join('')}</div>`;
  O.root=String(dRootPc());const box=O.droute=='walk'?0:+O.droute,rel=relMin(O.dkey),grp=g=>Object.entries(DSC).filter(([k,v])=>v.g==g).map(([k,v])=>[k,v.n+(v.g=='x'?`, home ${spell(O.dkey,[v.c,MAJ7[v.c-1]])}`:'')]);
- st.hidden=false;$('#home').inert=true;st.style.setProperty('--key',DK());st.innerHTML=`<div class="w"><h1>Night Drive</h1><p class="soft">Scales live in a key pair, like chords do. A band plays the key's progressions under you, chord tones glow, and the whole position stays in view below the road.</p>${dJourneyUI()}
-${sg('dtap','Play with',[['0','My guitar'],['1','Tap the fretboard']])}
+ st.hidden=false;$('#home').inert=true;st.style.setProperty('--key',DK());st.innerHTML=`<div class="w"><h1>${KEEP?'Fret Keep':'Night Drive'}</h1><p class="soft">${KEEP?'The castle is your fretboard. Each floor is a string, high E on top, and the candles are the scale, so a position is a room you can see whole. Bats fly in on the beat; play the note and the whip finds its candle. Chord tones burn in the key colour as the band changes chords.':'Scales live in a key pair, like chords do. A band plays the key\'s progressions under you, chord tones glow, and the whole position stays in view below the road.'} The journey is shared between Night Drive and Fret Keep.</p>${dJourneyUI()}
+${sg('dtap','Play with',[['0','My guitar'],['1',KEEP?'Tap the candles':'Tap the fretboard']])}
 <h2>Key pair</h2><div class="keys" role="group" aria-label="Key pair">${CIRC.map(k=>`<button data-dk="${k}" style="--kc:${KCOL[k]}" aria-pressed="${k==O.dkey}">${k} / ${relMin(k)}m</button>`).join('')}</div>
 <h2><span class="pp">${dPair()}</span> voices</h2>${sg('dsc',`Major home, ${O.dkey}`,grp('M'))}${sg('dsc',`Minor home, ${rel}m`,grp('m'))}${sg('dsc','Modes: same notes, another home',grp('x'))}
 <p class="soft">${DSC[O.dsc].n} from ${dRootName()}. ${DSC[O.dsc].g=='x'?`Same notes as ${O.dkey} major. The band centres on ${dRootName()}, so you hear the mode's colour.`:''}</p>
@@ -550,13 +550,13 @@ ${sg('dpat','Pattern',Object.entries(PATS))}${sg('dlab','Notes show',[['fret','F
 ${sg('dsub','Notes per beat',[['1','One'],['2','Two (eighth notes)']])}${sg('tempo','Tempo',[['climb','Climbs as you land them'],['fix','Fixed at target']])}${sg('band','Backing band',[['on','On'],['off','Off']])}${O.dtap=='1'?'':sg('hp','Listening on',[['0','Speaker'],['1','Headphones']])}
 <p class="soft">${O.dtap=='1'?'Tapping: the full band plays in the key.':O.hp=='1'?'Headphones: the full band plays, and the mic only hears your guitar.':'Speaker: the mic would hear the band, so only a soft shaker and a count-in play. Wear headphones for the full band.'}</p>
 ${sg('mgn','On-beat window',[['0','Forgiving'],['1','Normal'],['2','Strict']])}<div class="seg"><button data-sync="m">Sync my guitar</button><button data-sync="t">Sync my taps</button></div>
-<div class="go2"><button class="go" id="db">Drive</button><button id="px">Back</button></div></div>`;
+<div class="go2"><button class="go" id="db">${KEEP?'Enter the keep':'Drive'}</button><button id="px">Back</button></div></div>`;
  if(sc)st.scrollTop=sc;
  st.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.sync){syncTest(d.sync=='t');return}
-  if(b.id=='dj')return startD();if(b.id=='djr'){JD.jn=null;saveD();return startD()}if(b.id=='px'){st.hidden=true;$('#home').inert=false;window.PICKER=null;tiles();return}
-  if(b.id=='db'){put('ga-set',O);return start(GAMES.findIndex(g=>g.id=='road'))}
+  if(b.id=='dj')return startD(gid);if(b.id=='djr'){JD.jn=null;saveD();return startD(gid)}if(b.id=='px'){st.hidden=true;$('#home').inert=false;window.PICKER=null;tiles();return}
+  if(b.id=='db'){put('ga-set',O);return start(GAMES.findIndex(g=>g.id==gid))}
   if(d.dk){O.dkey=d.dk;if(JD.jn){JD.jn.key=d.dk;saveD()}}else if(d.dbpm){O.dbpm=String(Math.max(40,Math.min(240,+O.dbpm+ +d.dbpm)));if(JD.jn){JD.jn.tgt=+O.dbpm;saveD()}}else if(d.o)O[d.o]=d.v;else return;
-  put('ga-set',O);const f=d.dk?`[data-dk="${d.dk}"]`:d.dbpm?`[data-dbpm="${d.dbpm}"]`:`[data-o="${d.o}"][data-v="${d.v}"]`;dpick();const n=st.querySelector(f);if(n)n.focus({preventScroll:true})}}
+  put('ga-set',O);const f=d.dk?`[data-dk="${d.dk}"]`:d.dbpm?`[data-dbpm="${d.dbpm}"]`:`[data-o="${d.o}"][data-v="${d.v}"]`;dpick(gid);const n=st.querySelector(f);if(n)n.focus({preventScroll:true})}}
 /* ---------- hook into the existing game ---------- */
 const RD=GAMES.find(g=>g.id=='road'),rdDraw=RD.draw;RD.how='Play each note as it reaches your car, on the beat. The band plays the key under you.';
 RD.make=()=>({N:[],lane:0,d:0,lead:0});
@@ -568,6 +568,63 @@ RD.draw=function(c,s,W,H){if(!s.dr){rdDraw(c,s,W,H);return}rdDraw(c,s,W,H);const
  if(s.tb<s.firstB&&s.tb>=0)tx(c,String(Math.floor(s.tb)+1),W/2,H*.5,110,kc);
  const e=s.chordAt&&s.chordAt(s.tb);tx(c,dPair()+(e&&s.tb>=s.firstB?`   ${cname(e.R,e.q)}`:''),W-12,y,14,kc,'right');tx(c,`${DSC[O.dsc].n}, ${posName(s.box)}`,W-12,y+18,12,'#cdbff0','right');
  if(s.endN){const p=Math.max(0,Math.min(1,s.si/s.endN));c.fillStyle='#ffffff22';c.fillRect(0,0,W,4);c.fillStyle=kc;c.fillRect(0,0,W*p,4)}c.restore()};
+
+/* ---------- Fret Keep: the castle is the fretboard. Six floors are six strings, candles are the scale, bats arrive on the beat ---------- */
+const kY=(s,h)=>h*(.2+(5-s)*.13);/* high e on the top floor, like tab and like Night Drive */
+const kGa=[4,4,3,3,2,2];
+function kView(s){const a=dPos(s.box),fs=a.map(x=>x.f),lo=Math.min(...fs),hi=Math.max(...fs);return{lo,hi,vw:Math.max(4.6,hi-lo+1.9),cam:lo-.95}}
+function kStep(s,dt){if(!s.dr)return;const v=kView(s);s.cam=s.cam==null?v.cam:s.cam+(v.cam-s.cam)*Math.min(1,dt*2.6);s.vw=s.vw==null?v.vw:s.vw+(v.vw-s.vw)*Math.min(1,dt*2.6);
+ const n=s.nx;if(n){const tx=n.f-.48;if(s.hx==null){s.hx=tx;s.hs=n.s;s.hy=n.s}s.walk=Math.abs(tx-s.hx)>.05;s.hx+=(tx-s.hx)*Math.min(1,dt*7);if(n.s!=s.hs){s.hs=n.s;s.jt=0;s.jf=s.hy}}
+ if(s.jt!=null){s.jt+=dt/.16;s.hy=s.jf+(s.hs-s.jf)*Math.min(1,s.jt);if(s.jt>=1)s.jt=null}
+ s.wh=Math.max(0,(s.wh||0)-dt)}
+/* when a note lands, the whip cracks to its candle */
+const kHit=(s,a)=>{s.wh=.22;s.wt=a};
+function kX(s,f,w){return(f-s.cam)*(w/s.vw)}
+function kWall(w,h){return memo('kw'+w+'x'+h,()=>{const c=mkc(w*2,h),g=c.getContext('2d');F(g,0,0,w*2,h,'#1a1233');
+ for(let y=0;y<h;y+=5){const o=(y/5)%2?4:0;for(let x=-8;x<w*2;x+=9){const k=rs(x*.37+y*1.13);F(g,x+o,y,8,4,k>.8?'#2a1f4c':k>.45?'#231a42':'#1f173c');if(k>.93)F(g,x+o+2,y+1,2,1,'#3a2e62')}}
+ for(let i=0;i<4;i++){const x=Math.round(w*2*(i+.5)/4),y=Math.round(h*.04),ww=Math.round(w*.11),hh=Math.round(h*.1);F(g,x-ww/2,y+ww/2,ww,hh,'#0d0820');for(let k=0;k<ww/2;k++){const r=Math.round(Math.sqrt(Math.max(0,(ww/2)**2-(ww/2-k)**2)));F(g,x-r,y+ww/2-k,r*2,1,'#0d0820')}F(g,x-ww/2+2,y+ww/2+2,ww-4,hh-2,'#2c2470');for(let k=0;k<6;k++)F(g,x-ww/2+2+rs(k+i*9)*(ww-4),y+ww/2+3+rs(k+i*7)*(hh-6),1,1,'#e8e0ff');if(i%2==0){F(g,x+ww*.12,y+ww/2+3,3,3,'#fff2c0');F(g,x+ww*.12+1,y+ww/2+3,2,2,'#fffbe6')}F(g,x-.5,y+ww/2,1,hh,'#0d0820')}
+ return c})}
+function kDraw(c,s,W,H){const kc=DK();let fx0=null;const q=low(c,W,H,s,(g,w,h)=>{
+  if(!s.dr){F(g,0,0,w,h,'#1a1233');return}
+  const z=Math.max(1,Math.round((kY(0,h)-kY(1,h))/22)),P=(ox,oy,x,y,ww,hh,col)=>F(g,ox+x*z,oy+y*z,ww*z,hh*z,col),pf=w/s.vw,X=f=>(f-s.cam)*pf,wall=kWall(w,h),off=((s.cam*pf*.45)%w+w)%w;g.drawImage(wall,-Math.round(off),0);
+  const top=kY(5,h)-14,bot=kY(0,h)+6;
+  /* inlays as moons on the wall, between the third and fourth floors */
+  for(const f of[3,5,7,9,12,15,17,19,21]){const x=X(f);if(x<-8||x>w+8)continue;const y=(kY(2,h)+kY(3,h))/2;for(const dy of f==12?[-.05,.05]:[0]){const yy=y+dy*h;P(x,yy,-2,-1,5,3,'#d8c8ff');P(x,yy,-1,-2,3,5,'#d8c8ff');P(x,yy,0,-2,2,4,'#3a2e62');P(x,yy,1,-1,1,3,'#3a2e62');lite(g,'#b8a8ff',x,yy,8*z,.3)}}
+  /* fret pillars; the nut is bone */
+  for(let f=Math.floor(s.cam)-1;f<s.cam+s.vw+1;f++){const x=X(f+.5);if(x<-4||x>w+4||f<0)continue;const nut=f==0;F(g,x-1,top,nut?4:3,bot-top,nut?'#e8dcc0':'#3d3266');if(!nut){F(g,x-1,top,1,bot-top,'#5a4e8c');F(g,x-2,top-2,5,2,'#4a3e7a');F(g,x-2,bot,5,2,'#4a3e7a')}}
+  /* the floors: one stone ledge per string, thicker for the low strings */
+  for(let st=0;st<6;st++){const y=Math.round(kY(st,h)),t=kGa[st];F(g,0,y,w,t,'#4a3e6e');F(g,0,y,w,1,'#9a8cd0');for(let x=(-Math.round(s.cam*pf)%7+7)%7;x<w;x+=7)F(g,x,y+t-1,1,1,'#2a2050')}
+  F(g,0,bot+4,w,h-bot-4,'#120c26');F(g,0,bot+4,w,1,'#3a2e62');
+  /* candles: the whole position, root holders in the key colour, chord tones burn brighter */
+  const e=s.chordAt&&s.chordAt(s.tb),cpc=e?Q[e.q].d.map(x=>mod(pc(e.R)+x[1],12)):[],rp=dRootPc();s.kc=[];
+  for(const b of new Set([s.box,...(s.nx?[s.nx.box]:[])]))for(const a of dPos(b)){const x=X(a.f),y=Math.round(kY(a.s,h));if(x<-6||x>w+6)continue;const m=OPEN[a.s]+a.f,root=mod(m-rp,12)==0,ct=cpc.includes(mod(m,12)),nx=s.nx&&s.nx.s==a.s&&s.nx.f==a.f,fl=Math.floor(s.k*10+a.f*3+a.s)%3;
+   s.kc.push({x,y,a});P(x,y,-3,-2,7,2,root?kc:'#7a6c56');if(root)P(x,y,-2,-3,5,1,kc);P(x,y,-1,-8,3,6,'#efe6d0');P(x,y,-1,-8,1,6,'#fffaf0');
+   if(ct){P(x,y,-2,-12-(fl==1?1:0),5,4,kc);P(x,y,-1,-14-(fl==2?1:0),3,3,kc);P(x,y,0,-12,1,2,'#fffbe6');lite(g,kc,x,y-11*z,13*z,.95)}else{P(x,y,-1,-11-(fl==1?1:0),3,3,'#ffe0a0');P(x,y,0,-12-(fl==2?1:0),1,2,'#fffaf0');lite(g,'#ffe6b0',x,y-10*z,5*z,.35)}
+   if(nx)lite(g,'#ffffff',x,y-8*z,12*z,.25+.35*s.pulse)}
+  /* bats fly in from the right and reach their candle on the beat */
+  const spb=60/s.bpm,LA=Math.max(1.2,Math.min(2.4,spb*3));
+  for(const a of s.N){if(a.ok||a.t>LA)continue;const cx=X(a.f),cy=kY(a.s,h)-16*z,p=Math.max(0,Math.min(1,1-a.t/LA)),ep=1-(1-p)*(1-p),sx=w+12,sy=cy-h*.12*Math.sin(p*3.14),x=sx+(cx+5-sx)*ep,y=a.t>0?sy+(cy-sy)*ep:cy+Math.sin(s.k*14)*1.5,fl=Math.floor(s.k*12+a.b*3)%2;
+   P(x,y,-1,-1,3,3,'#2a1238');P(x,y,-1,-1,1,1,'#ff6a8a');P(x,y,1,-1,1,1,'#ff6a8a');for(const d of[-1,1]){P(x,y,d<0?-3:2,-1-(fl?1:0),2,1,'#6a3a82');P(x,y,d<0?-5:4,-(fl?2:0),2,1,'#6a3a82');P(x,y,d<0?-6:6,fl?-1:1,1,1,'#6a3a82')}}
+  /* the hunter */
+  if(s.hx!=null){const x=Math.round(X(s.hx)),fy=kY(s.hy,h),y=Math.round(fy-(s.jt!=null?Math.sin(s.jt*3.14)*6*z:0)),st=s.walk?Math.floor(s.k*10)%2:0;
+   P(x,y,-2,-3,2,3,'#3a2418');P(x,y,1,-3,2,3,'#3a2418');if(st)P(x,y,-3,-2,2,2,'#3a2418');P(x,y,-3,-9,1,6,'#6a1a30');P(x,y,-2,-9,5,6,'#a8304a');P(x,y,-2,-9,5,1,'#e8c070');P(x,y,-1,-6,3,1,'#5a2418');P(x,y,-2,-13,5,4,'#f0c8a0');P(x,y,-2,-14,5,2,'#6a3a1a');P(x,y,-3,-13,1,3,'#6a3a1a');P(x,y,1,-12,1,1,'#1a1233');P(x,y,3,-8,1,2,'#f0c8a0');
+   if(s.wh>0&&s.wt){const tx2=X(s.wt.f),ty=kY(s.wt.s,h)-12*z,u=1-s.wh/.22,hx=x+3*z,hy=y-8*z;g.strokeStyle='#e8c070';g.lineWidth=z;g.beginPath();g.moveTo(hx,hy);g.quadraticCurveTo((hx+tx2)/2,Math.min(hy,ty)-8*z+u*10*z,hx+(tx2-hx)*Math.min(1,u*2.2),ty);g.stroke()}else P(x,y,3,-7,1,4,'#d8b070')}
+ });
+ if(!s.dr)return;const pf=W/s.vw,X=f=>(f-s.cam)*pf,lz=Math.max(10,Math.min(15,pf*.28));
+ /* labels under the candles, fret numbers on the floor */
+ for(const k of s.kc||[]){const l=dLab(k.a);if(l!=='')tx(c,l,k.x*q,k.y*q+lz*.95,lz,'#fffaf0','center','#120c26')}
+ for(let f=Math.max(0,Math.floor(s.cam));f<s.cam+s.vw;f++)tx(c,String(f),X(f),H-14,12,'#9a8fc8','center',null);
+ const y=H*.05,b=Math.floor(s.tb)%4;c.save();for(let i=0;i<4;i++){c.beginPath();c.arc(16+i*16,y,i==b?6:4,0,7);c.fillStyle=i==b?kc:'#ffffff55';c.fill()}
+ const e=s.chordAt&&s.chordAt(s.tb);tx(c,dPair()+(e&&s.tb>=s.firstB?`   ${cname(e.R,e.q)}`:''),W-12,y,14,kc,'right');tx(c,`${DSC[O.dsc].n}, ${posName(s.box)}`,W-12,y+18,12,'#cdbff0','right');
+ if(s.tb<s.firstB&&s.tb>=0)tx(c,String(Math.floor(s.tb)+1),W/2,H*.5,110,kc);
+ if(s.endN){const p=Math.max(0,Math.min(1,s.si/s.endN));c.fillStyle='#ffffff22';c.fillRect(0,0,W,4);c.fillStyle=kc;c.fillRect(0,0,W*p,4)}c.restore();heard(c,W,H-22,s)}
+const KP={id:'keep',name:'Fret Keep',c:'#b0406a',skill:'Scale shapes',how:'The castle is your fretboard: floors are strings, candles are the scale. Play each note as its bat reaches the candle.',
+ make:()=>({N:[],lane:0,d:0,kind:'keep'}),bot:RD.bot,step(s,dt){dStep(s,dt);kStep(s,dt)},draw:kDraw};
+GAMES.push(KP);
+/* tap a candle when playing without a guitar */
+document.addEventListener('pointerdown',e=>{if(!G||G.id!='keep'||!S||!S.tap||!S.dr||paused||e.target.id!='cv')return;const r=e.target.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let best=null,bd=1e9;
+ for(const a of dPos(S.box)){const x=(a.f-S.cam)*(r.width/S.vw),y=r.height*(.2+(5-a.s)*.13)-r.height*.03,d=Math.hypot(px-x,(py-y)*1.4);if(d<bd){bd=d;best=a}}
+ if(best&&bd<Math.max(36,r.width/S.vw*.6)){e.preventDefault();dPlay(S,OPEN[best.s]+best.f,performance.now())}},{passive:false});
 
 tiles();hero(1);if(document.fonts&&document.fonts.load)document.fonts.load('700 20px "Silkscreen"').then(()=>attract(0));raf=requestAnimationFrame(frame);
 </script></body></html>
