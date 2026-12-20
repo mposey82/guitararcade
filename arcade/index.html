@@ -42,13 +42,20 @@ label{font-size:15px;color:#cdbff0}label select{display:block;width:100%;margin-
 .sync{background:#2a1b54;border:3px solid var(--key);border-radius:12px;padding:12px 16px;margin:12px 0}.sync .go{min-width:200px;min-height:80px;font-size:24px}
 #bpmw{display:flex;align-items:center;gap:4px}#bpmw b{font-size:16px;color:var(--key,#ffe27a);min-width:4.6em;text-align:center}#bpmw button{min-width:42px;padding:2px 8px;font-size:20px}
 .jg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.jg div{display:grid;background:#2a1b54;border-radius:10px;padding:8px;text-align:center}.jg b{font-size:28px;color:var(--key,#ffe27a)}.jg span{font-size:14px;color:#cdbff0}
+#play.good{--rc:#5fe08f}#play.part{--rc:#ffd04a}#play.bad{--rc:#ff5a4a}
+#play.good .hud,#play.part .hud,#play.bad .hud{border-bottom-color:var(--rc);box-shadow:0 3px 0 0 var(--rc),0 8px 22px -4px var(--rc);animation:rimT .3s ease-out}
+#play.good #pads,#play.part #pads,#play.bad #pads{border-top-color:var(--rc);box-shadow:0 -3px 0 0 var(--rc),0 -8px 22px -4px var(--rc);animation:rimB .3s ease-out}
+@keyframes rimT{from{box-shadow:0 8px 0 0 var(--rc),0 14px 36px 4px var(--rc)}}@keyframes rimB{from{box-shadow:0 -8px 0 0 var(--rc),0 -14px 36px 4px var(--rc)}}
+@media (prefers-reduced-motion:reduce){#play .hud,#play #pads{animation:none!important}}
+#pz,#qt{min-width:44px;font-size:18px}#pads{gap:6px;padding:8px}#pads button{min-height:48px;font-size:19px}#bpmw b{white-space:nowrap}
+@media (max-width:480px){.hud{gap:6px;padding:5px 8px}.hud b{font-size:24px}#li{gap:2px}#li i{width:12px;height:14px}#bpmw{gap:2px}#bpmw b{font-size:14px;min-width:3.7em}#bpmw button{min-width:36px;padding:2px 4px}.hud button{padding:4px 8px}}
 [hidden]{display:none!important}
 </style></head><body>
 <main class="w" id="home"><div id="hero"><canvas id="hc" aria-hidden="true"></canvas><h1>Guitar arcade</h1></div>
 <section class="mic"><div id="off"><h2>Turn on the microphone</h2><p>Your real guitar is the controller. Put the phone near your guitar or amp. Sound stays on this device and is never recorded or sent anywhere.</p><button class="go" id="on">Turn on mic</button></div>
 <div id="tuner" hidden><div class="tune"><div class="note" id="nt">–</div><div style="flex:1"><div class="cents"><i id="cp" style="left:50%"></i></div><p class="soft" id="hz">Play one open string to tune.</p></div></div><div class="lv" aria-hidden="true"><i id="lv"></i><b id="gt"></b></div><p class="soft">Chord heard: <b id="ch">none yet</b></p><div class="row"><button id="cal">Set quiet level</button><button id="stop">Turn off mic</button></div><label>Input<select id="dev"></select></label></div><p id="err" role="alert"></p></section>
 <div class="tiles" id="tiles"></div><h2 style="margin-top:38px">Settings</h2><section class="set" id="set"></section></main>
-<div id="play" hidden><div class="hud"><b id="sc">0</b><span id="li"></span><span id="hd" class="soft"></span><span id="bpmw" hidden><button id="bm" aria-label="Slower">−</button><b id="bp"></b><button id="bpl" aria-label="Faster">+</button></span><button id="pz">Pause</button><button id="qt">Quit</button></div><canvas id="cv"></canvas><div id="pads" hidden></div><div id="end" hidden></div></div>
+<div id="play" hidden><div class="hud"><b id="sc">0</b><span id="li"></span><span id="hd" class="soft"></span><span id="bpmw" hidden><button id="bm" aria-label="Slower">−</button><b id="bp"></b><button id="bpl" aria-label="Faster">+</button></span><button id="pz" aria-label="Pause">❚❚</button><button id="qt" aria-label="Quit">✕</button></div><canvas id="cv"></canvas><div id="pads" hidden></div><div id="end" hidden></div></div>
 <div id="pick" hidden></div>
 <script>
 /* ---------- music theory ---------- */
@@ -185,7 +192,7 @@ function shape(c,fr,x,y,u){const p=fr.filter(f=>f),hi=Math.max(...p,0),o=hi>4?Ma
  if(o)tx(c,o+1,x-u*1.05,y+u*.55,u*(o>8?1:1.2),'#ffffff','center',null);const lo=Math.min(...p),bar=p.length>3&&fr.filter(f=>f==lo).length>1&&!fr.includes(0)?fr.map((f,i)=>f==lo?i:-1).filter(i=>i>=0):0;if(bar){c.fillStyle='#ffe27a';c.beginPath();c.roundRect(x+bar[0]*u-u*.4,y+(lo-o-.5)*u*1.1-u*.36,(bar[bar.length-1]-bar[0])*u+u*.8,u*.72,u*.36);c.fill()}
  fr.forEach((f,i)=>{if(f){c.fillStyle='#ffe27a';c.beginPath();c.arc(x+i*u,y+(f-o-.5)*u*1.1,u*.44,0,7);c.fill()}else tx(c,f==null?'×':'○',x+i*u,y-u*.82,u*1.15,f==null?'#ff8a94':'#ffffff','center',null)})}
 const laneY=(s,H)=>H*.17+(5-s)*H*.125,name=m=>NN[mod(m,12)],pace=(a,b,s)=>Math.max(b,a*.94**(s.hits/5))*O.pace;
-const heard=(c,W,H,s)=>{if(s.say==' ')return;const t=s.say||(inp.midi!=null?'Hearing '+name(Math.round(inp.midi)):s.tap?'Tap its name':'Listening');tx(c,t,W/2,H-20,19,s.good?'#8ff0b8':'#fff6e0')};
+const heard=(c,W,H,s)=>{if(s.say==' ')return;const t=s.say||(inp.midi!=null?'Hearing '+name(Math.round(inp.midi)):s.tap?'Tap its name':'Listening');tx(c,t,W/2,H-20,19,'#fff6e0')};
 const ropes=(g,w,h,cols,x0)=>{for(let i=0;i<6;i++){const y=Math.round(laneY(i,h)),t=i<2?3:i<4?2:1;F(g,x0,y-1,w,t+1,'#150d2b');F(g,x0,y-1,w,t,cols[1]);F(g,x0,y-1,w,1,cols[0])}},lets=(c,W,H)=>{for(let i=0;i<6;i++)tx(c,'EADGBE'[i],15,laneY(i,H),18)};
 const BG={
  blast:(w,h)=>memo('bb'+w+'x'+h,()=>{const c=mkc(w,h),g=c.getContext('2d');wash(g,w,h,['#0d0a26','#241450','#5b2a78','#b34a7e'],0,h*.92);for(let i=0;i<9;i++)lite(g,i%2?'#6a3aa8':'#2a5aa0',rs(i+2)*w,h*(.15+rs(i+7)*.5),Math.round(h*(.1+rs(i)*.12)),.5);stars(g,w,h*.75,Math.round(w*h/210),4);const p=planet(),k=Math.min(1.15,h/150);g.drawImage(p,Math.round(w*.8-42*k),Math.round(h*.13-20*k),Math.round(84*k),Math.round(60*k));hill(g,w,h,h*.86,h*.13,'#5a3470',1,.1);town(g,w,h*.88,h*.1,'#4a3a78',3,['#ffd98a','#8fe6ff','#ff9ac0']);hill(g,w,h,h*.93,h*.06,'#33264f',4,.3);for(let i=0;i<w/2;i++)F(g,rs(i+3)*w,h*(.92+rs(i+90)*.08),2,1,i%2?'#57427e':'#241a3c');return c}),
@@ -235,7 +242,7 @@ const ORDKEY=x=>family(O.key,O.mode).findIndex(c=>c.R==x.R);
 function tapPad(x){if(!S||S.over||S.count>0||paused)return;const t=[...S.ships].filter(h=>h.y>0).sort((a,b)=>b.y-a.y),h=t.find(h=>h.R==x.R&&h.q==x.q);if(h){strum(h.fr);S.bt?zapB(S,h,performance.now()):zap(S,h)}else if(t.length){S.combo=0;S.good=false;const w=t[0];S.say=`That is ${cname(x.R,x.q)}${x.rn?', the '+x.rn:''}. Look again`;if(!S.drill){S.shake=.2}}}
 /* ---------- games ---------- */
 let G=null,S=null,raf=0,prevT=0,paused=false;
-const hit=(s,n=10)=>{s.hits++;s.combo++;const p=n*(1+Math.floor(s.combo/5));s.score+=p;s.good=true;return'+'+p},miss=s=>{s.combo=0;s.lives--;s.shake=.35;s.good=false};
+const hit=(s,n=10)=>{s.hits++;s.combo++;const p=n*(1+Math.floor(s.combo/5));s.score+=p;s.good=true;rimK&&rimK('good');return'+'+p},miss=s=>{s.combo=0;s.lives--;s.shake=.35;s.good=false;rimK&&rimK('bad')};
 const POOL=()=>OPENC.filter(([R,q])=>O.chords=='sev'?['maj','min','d7','m7'].includes(q):['maj','min'].includes(q)&&(O.chords=='open'||!/[GC]/.test(R)));
 const zap=(s,t)=>{s.used=true;const y=t.y+.02;s.beams.push({x:t.x,y,t:.4,c:SHC[t.i]});s.ships=s.ships.filter(h=>h!=t);s.next=Math.min(s.next,.4);s.say=t.off?`Right chord. This shape has the ${t.tag.split(' ')[0]} lowest`:`${cname(t.R,t.q)}${t.rn?', the '+t.rn:''}`;boom(s,t.x,y,SHC[t.i],34,hit(s,20));s.shake=.12;s.kick=.25;if(s.on)s.on(t.fr.map((f,i)=>f==null?null:OPEN[i]+f))};
 const GAMES=[
@@ -243,7 +250,7 @@ const GAMES=[
  bot(s,dt){const t=[...s.ships].sort((a,b)=>b.y-a.y)[0];if(t&&t.y>(t.go=t.go||.24+Math.random()*.14))zap(s,t)},
  step(s,dt){s.kick=Math.max(0,s.kick-dt);s.next-=dt;const cap=s.drill||walks(O.stg)?1:s.hits<6?1:s.hits<16?2:3;if(s.next<=0&&s.ships.length<cap){const C=nextShip(s),xs=(cap==1?[.36,.5,.64]:cap==2?[.27,.73]:[.2,.5,.8]).filter(x=>!s.ships.some(h=>h.x==x));s.last=C.R+C.q;s.ships.push({...C,x:xs[Math.random()*xs.length|0],y:-.08,i:s.n2=((s.n2||0)+1)%4});s.next=1.2}
   for(const h of s.ships)if(s.drill)h.y+=(.3-h.y)*Math.min(1,dt*2.5);else h.y+=dt*.8/pace(s.tap?9:13,s.tap?3.5:5,s);s.beams=s.beams.filter(b=>(b.t-=dt)>0);
-  if(inp.onset){s.used=false;s.ok=null;s.n=0}if(inp.chroma&&!s.used){const t=[...s.ships].sort((a,b)=>b.y-a.y).find(h=>isChord(inp.chroma,h.R,h.q));if(t&&t===s.ok)s.n++;else{s.ok=t||null;s.n=t?1:0}if(t&&s.n>=4){if(t.bass){const b=bass();t.off=b!=null&&Math.abs(b-t.bass)>.6}zap(s,t)}else if(inp.since>.9&&s.ships.length){s.used=true;s.combo=0;s.good=false;const b=rank(inp.chroma)[0].t;s.say='Sounded closest to '+cname(NN[b.r],b.q)}}
+  if(inp.onset){s.used=false;s.ok=null;s.n=0}if(inp.chroma&&!s.used){const t=[...s.ships].sort((a,b)=>b.y-a.y).find(h=>isChord(inp.chroma,h.R,h.q));if(t&&t===s.ok)s.n++;else{s.ok=t||null;s.n=t?1:0}if(t&&s.n>=4){if(t.bass){const b=bass();t.off=b!=null&&Math.abs(b-t.bass)>.6}zap(s,t)}else if(inp.since>.9&&s.ships.length){s.used=true;s.combo=0;s.good=false;rimK&&rimK('bad');const b=rank(inp.chroma)[0].t;s.say='Sounded closest to '+cname(NN[b.r],b.q)}}
   s.ships=s.ships.filter(h=>{if(h.y<.66)return true;miss(s);boom(s,h.x,.82,'#ff5a4a',18);s.say=(h.rn?h.rn+', ':'')+cname(h.R,h.q)+' got through';return false})},
  draw(c,s,W,H){const f=Math.floor(s.k*6)%4,n=s.ships.length;const q=low(c,W,H,s,(g,w,h)=>{g.drawImage(BG.blast(w,h),0,0);for(let i=0;i<14;i++){const x=(rs(i+60)*w+s.k*(2+i%3*2))%w,y=rs(i+80)*h*.7;if(Math.sin(s.k*3+i*2)>0)F(g,x,y,1,1,'#ffffff')}const t=s.beams[0]||[...s.ships].sort((a,b)=>b.y-a.y)[0],bx=w/2,by=h*.94,an=t?Math.max(-.75,Math.min(.75,Math.atan2(t.x*w-bx,by-30-t.y*h)*.9)):0;s.an=(s.an||0)+(an-(s.an||0))*.2;
    for(const h2 of s.ships){const x=h2.x*w,y=h2.y*h+Math.sin(s.k*2.4+h2.i)*2,p=ship(h2.i,f);lite(g,SHC[h2.i],x,y,34,.55);g.drawImage(p,Math.round(x-36),Math.round(y-25))}
@@ -292,8 +299,8 @@ function botStep(g,s,dt){const o=KEEP.map(k=>inp[k]);inp.note=null;inp.onset=fal
 let ATT=[];function tiles(){$('#tiles').innerHTML=GAMES.map((g,i)=>`<button class="cab" style="--c:${g.c}" data-g="${i}"><span class="mq">${g.name}</span><span class="scr"><canvas aria-hidden="true"></canvas></span><span class="deck"><b>${g.skill}</b><span>${g.how}</span><em>${B[g.id]?'Best: '+(+B[g.id]):'No score yet'}</em></span></button>`).join('');ATT=[...document.querySelectorAll('.cab canvas')].map((el,i)=>{const s=fresh(GAMES[i]);for(let k=0;k<(calm?260:170);k++)botStep(GAMES[i],s,.033);return{el,s}});attract(0)}
 function attract(dt){ATT.forEach(({el,s},i)=>{const b=el.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)return;if(dt)botStep(GAMES[i],s,dt);if(s.hits>30||s.lives<3)ATT[i].s=fresh(GAMES[i]);const[c,W,H]=ctxOf(el),say=s.say;s.say=' ';GAMES[i].draw(c,s,W,H);s.say=say})}
 let lock=null,LAST=false;const keepLv=()=>{if(S.drill)return;const k=lvk();if(S.hits>(+LV[k]||0)){LV[k]=S.hits;put('ga-fam',LV)}};const awake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch(e){}};
-async function start(i,drill){const tp=!i&&O.tap=='1';if(!tp&&!an&&!await mic()){$('#pick').hidden=true;$('#home').inert=false;$('#off').scrollIntoView({block:'center'});return}$('#pick').hidden=true;if(!i)LAST=drill;G=GAMES[i];S=fresh(G);S.drill=!!drill;S.tap=tp;paused=false;S.count=drill||!i?.01:3;$('#play').style.setProperty('--key',keyCol());$('#play').hidden=false;pads();$('#home').inert=true;$('#end').hidden=true;$('#pz').textContent='Pause';awake();hudB();$('#pz').focus()}
-function pause(v){paused=v;if(BM)BM.gain.setTargetAtTime(v?.0001:.7,AC.currentTime,.05);$('#pz').textContent=v?'Resume':'Pause'}
+async function start(i,drill){const tp=!i&&O.tap=='1';if(!tp&&!an&&!await mic()){$('#pick').hidden=true;$('#home').inert=false;$('#off').scrollIntoView({block:'center'});return}$('#pick').hidden=true;if(!i)LAST=drill;G=GAMES[i];S=fresh(G);S.drill=!!drill;S.tap=tp;paused=false;rimK&&rimK(null);S.count=drill||!i?.01:3;$('#play').style.setProperty('--key',keyCol());$('#play').hidden=false;pads();$('#home').inert=true;$('#end').hidden=true;$('#pz').textContent='❚❚';$('#pz').setAttribute('aria-label','Pause');awake();hudB();$('#pz').focus()}
+function pause(v){paused=v;if(BM)BM.gain.setTargetAtTime(v?.0001:.7,AC.currentTime,.05);$('#pz').textContent=v?'▶':'❚❚';$('#pz').setAttribute('aria-label',v?'Resume':'Pause')}
 function leave(){bandOff();JSTART=false;const b=G&&G.id=='blast';if(b&&S.hits&&!S.over)keepLv();G=S=null;$('#pads').hidden=true;$('#play').hidden=true;$('#home').inert=false;if(lock){lock.release().catch(()=>{});lock=null}tiles();if(b)pick()}
 function finish(){bandOff();const b=+B[G.id]||0,n=S.score>b;if(n){B[G.id]=S.score;put('ga-best',B)}S.over=true;$('#pads').hidden=true;const fb2=G.id=='blast';if(fb2)keepLv();$('#end').innerHTML=`<h1>${n?'New best':'Game over'}</h1><p>${S.score} points, ${S.hits} hit${S.hits==1?'':'s'}.${n?'':` Your best is ${b}.`}${fb2&&O.stg!='mix'?(S.hits>=20?' Level cleared.':` Land 20 to clear this level.`):''}</p><div class="row"><button class="go" id="ag">Play again</button><button id="bk">${fb2?'Pick a level':'All games'}</button></div>`;$('#end').hidden=false;$('#ag').onclick=()=>start(GAMES.indexOf(G),false);$('#bk').onclick=leave;$('#ag').focus()}
 let fc=false,lastCh=0;
@@ -330,7 +337,7 @@ function writePhrase(s){const A=unlocked(s).map(i=>O.mode=='m'?mod(i+5,7)+1:i+1)
 /* hands move less: walks and barres pick the shape nearest the last one */
 function shapeFor(s,i){const g=s.by[i];if(g.length==1)return g[0];const near=[...g].sort((a,b)=>Math.abs(a.o-s.lastO)-Math.abs(b.o-s.lastO));const c=near[Math.random()<.75?0:Math.min(1,near.length-1)];s.lastO=c.o;return c}
 /* ---------- the run ---------- */
-const YL=.36,YB=.74,Y0=-.07;
+const YL=.48,YB=.86,Y0=-.07;
 function beatInit(s){beatGroups(s);s.bt=1;s.bpm=s.jn?s.jn.bpm:+O.bpm;s.tb=0;s.Q=[];s.ph=0;s.lastO=0;s.L=Math.max(4,Math.min(8,Math.round(3.6*s.bpm/60)));s.nb=s.L+4;s.sch=0;s.ev=0;s.st={n:0,h:0,ob:0};s.pst={n:0,h:0,ob:0};s.pulse=0;s.lv0=s.lives;if(s.jn){s.lives=99;s.songEnd=s.nb+64*(+O.bpc==2?1:1)}while(s.Q.length<6)writePhrase(s)}
 function beatStep(s,dt){if(!s.bt)beatInit(s);s.kick=Math.max(0,s.kick-dt);const spb=60/s.bpm,tb0=s.tb;s.tb+=dt/spb;if(Math.floor(s.tb)>Math.floor(tb0))s.pulse=1;s.pulse=Math.max(0,s.pulse-dt*4);s.beams=s.beams.filter(b=>(b.t-=dt)>0);
  while(s.Q.length<6&&!(s.songEnd&&s.nb>=s.songEnd))writePhrase(s);
@@ -338,17 +345,17 @@ function beatStep(s,dt){if(!s.bt)beatInit(s);s.kick=Math.max(0,s.kick-dt);const 
  while(s.Q.length&&s.Q[0].b-s.tb<=s.L){const e=s.Q.shift(),c=shapeFor(s,e.i),f=s.F[e.i];s.ships.push({...c,R:f.R,q:f.q,rn:f.rn,b:e.b,len:e.len,end:e.end,home:e.d==homeD(),x:[.24,.5,.76][s.ev%3],i:s.ev%4,y:Y0});s.ev++}
  for(const h of s.ships)h.y=YL-(h.b-s.tb)/s.L*(YL-Y0);
  if(inp.onset&&!s.tap){s.used=false;s.ok=null;s.n=0;s.onT=performance.now()}
- if(inp.chroma&&!s.used){const t=[...s.ships].sort((a,b)=>b.y-a.y).find(h=>isChord(inp.chroma,h.R,h.q));if(t&&t===s.ok)s.n++;else{s.ok=t||null;s.n=t?1:0}if(t&&s.n>=4){if(t.bass){const b=bass();t.off=b!=null&&Math.abs(b-t.bass)>.6}zapB(s,t,s.onT||performance.now())}else if(inp.since>.9&&s.ships.length){s.used=true;s.combo=0;s.good=false;const b=rank(inp.chroma)[0].t;s.say='Sounded closest to '+cname(NN[b.r],b.q)}}
- s.ships=s.ships.filter(h=>{if(h.y<YB)return true;s.st.n++;s.pst.n++;cstat(h,0);if(s.jn)s.combo=0;else miss(s);boom(s,h.x,.8,'#ff5a4a',18);s.say=`${h.rn}, ${cname(h.R,h.q)} got through`;endPhrase(s,h);return false});
+ if(inp.chroma&&!s.used){const t=[...s.ships].sort((a,b)=>b.y-a.y).find(h=>isChord(inp.chroma,h.R,h.q));if(t&&t===s.ok)s.n++;else{s.ok=t||null;s.n=t?1:0}if(t&&s.n>=4){if(t.bass){const b=bass();t.off=b!=null&&Math.abs(b-t.bass)>.6}zapB(s,t,s.onT||performance.now())}else if(inp.since>.9&&s.ships.length){s.used=true;s.combo=0;s.good=false;rimK('bad');const b=rank(inp.chroma)[0].t;s.say='Sounded closest to '+cname(NN[b.r],b.q)}}
+ s.ships=s.ships.filter(h=>{if(h.y<YB)return true;s.st.n++;s.pst.n++;cstat(h,0);if(s.jn){s.combo=0;rimK('bad')}else miss(s);boom(s,h.x,.8,SHC[h.i],18);s.say=`${h.rn}, ${cname(h.R,h.q)} got through`;endPhrase(s,h);return false});
  if(s.songEnd&&s.tb>s.songEnd+2&&!s.ships.length&&!s.over)endJ(s)}
 const cstat=(h,ok,ob,late)=>{const k=h.R+h.q,c=JS.cs[k]=JS.cs[k]||{n:0,h:0,ob:0,late:0};c.n++;if(ok){c.h++;if(ob)c.ob++;c.late+=late||0}};
 function zapB(s,t,onT){s.used=true;const y=t.y+.02,spb=60/s.bpm,lat=s.tap?+O.latT/1000:(O.lat===''?.07:+O.lat/1000),tOn=s.tb-((performance.now()-onT)/1000+lat)/spb,k=Math.round(tOn),off=(tOn-k)*spb,win=Math.min(.11,spb*.22)*[1.45,1,.7][+O.mgn],one=k==Math.round(t.b)&&Math.abs(off)<win,beatOk=Math.abs(off)<win,near=Math.abs(tOn-t.b)<1.5;
  s.beams.push({x:t.x,y,t:.4,c:keyCol()});s.ships=s.ships.filter(h=>h!=t);const late=Math.max(0,tOn-t.b)*spb;s.st.n++;s.st.h++;s.pst.n++;s.pst.h++;if(beatOk){s.st.ob++;s.pst.ob++}cstat(t,1,beatOk,late);
- const p=hit(s,one?40:beatOk?30:20);boom(s,t.x,y,one?keyCol():SHC[t.i],one?44:34,p);s.shake=.12;s.kick=.25;
+ const p=hit(s,one?40:beatOk?30:20);rimK(beatOk?'good':'part');boom(s,t.x,y,one?keyCol():SHC[t.i],one?44:34,p);s.shake=.12;s.kick=.25;
  s.say=t.off?`Right chord. This shape has the ${t.tag.split(' ')[0]} lowest`:one?`On the beat! ${t.rn}, ${cname(t.R,t.q)}`:beatOk?`On a beat. ${t.rn}, ${cname(t.R,t.q)}`:near?`${t.rn}, ${cname(t.R,t.q)}, a little ${tOn<t.b?'early':'late'}`:`${t.rn}, ${cname(t.R,t.q)}`;s.good=true;
  if(s.on)s.on(t.fr.map((f,i)=>f==null?null:OPEN[i]+f));endPhrase(s,t)}
 /* climbing: at the end of each phrase, the tempo follows how you played it */
-function endPhrase(s,h){if(!h.end)return;const P=s.pst;s.pst={n:0,h:0,ob:0};if(s.jn||O.tempo!='climb'||!P.n)return;let d=0;if(P.h==P.n&&P.ob/P.n>=.5)d=3;else if(P.h/P.n<.75)d=-4;if(!d)return;s.bpm=Math.max(40,Math.min(220,s.bpm+d));s.pop.push({x:.5,y:.2,s:`${d>0?'↑':'↓'} ${s.bpm} BPM`,t:1.6,d:1.6,z:22,c:d>0?'#8ff0b8':'#ffb08a'});hudB()}
+function endPhrase(s,h){if(!h.end)return;const P=s.pst;s.pst={n:0,h:0,ob:0};if(s.jn||O.tempo!='climb'||!P.n)return;let d=0;if(P.h==P.n&&P.ob/P.n>=.5)d=3;else if(P.h/P.n<.75)d=-4;if(!d)return;s.bpm=Math.max(40,Math.min(220,s.bpm+d));s.pop.push({x:.5,y:.2,s:`${d>0?'↑':'↓'} ${s.bpm} BPM`,t:1.6,d:1.6,z:22,c:keyCol()});hudB()}
 /* ---------- the band: drums, bass and pads in the key, scheduled to land on the beat ---------- */
 let BM=null,NZ=null;const noise=()=>{if(NZ)return NZ;const n=AC.sampleRate,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return NZ=b};
 const selfHits=[];window.selfHit=now=>selfHits.some(t=>Math.abs(now-t)<55);
@@ -428,6 +435,8 @@ function staffDraw(c,h,x,y,q,W){const N=staffNotes(h);if(!N.length)return;const 
   c.fillStyle='#fffaf0';c.beginPath();c.ellipse(xx,yy,sp*.62,sp*.44,-.35,0,7);c.fill();
   if(n.a){c.font=`${Math.round(sp*1.5)}px serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#ffe27a';c.fillText(n.a>1?'𝄪':n.a<-1?'♭♭':n.a>0?'♯':'♭',hx-sp*(1.45+(ac++%2)*1.05),yy+(n.a<0?-sp*.15:0))}}
  c.restore()}
+
+window.rimK=k=>{const p=document.getElementById('play');if(!p)return;p.classList.remove('good','part','bad');if(k){void p.offsetWidth;p.classList.add(k)}};
 
 tiles();hero(1);if(document.fonts&&document.fonts.load)document.fonts.load('700 20px "Silkscreen"').then(()=>attract(0));raf=requestAnimationFrame(frame);
 </script></body></html>
