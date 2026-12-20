@@ -1,0 +1,11 @@
+#!/bin/sh
+# Every commit message starts with an existing Kanban card, e.g. "[K-009] ...". Merge commits are exempt.
+# Enable once per clone:  git config core.hooksPath tools/hooks
+first=$(head -n1 "$1")
+case "$first" in Merge*) exit 0 ;; esac
+id=$(printf '%s' "$first" | sed -n 's/^\[\(K-[0-9][0-9][0-9]\)\].*/\1/p')
+[ -z "$id" ] && { echo "commit-msg: start the message with a card, e.g. [K-009] ... (AGENTS.md section 3)" >&2; exit 1; }
+root=$(git rev-parse --show-toplevel)
+[ -f "$root/kanban/cards/$id.md" ] || { echo "commit-msg: card $id is not in kanban/cards" >&2; exit 1; }
+python3 "$root/kanban/kanban.py" check >/dev/null || { echo "commit-msg: kanban check failed; run python3 kanban/kanban.py check" >&2; exit 1; }
+exit 0

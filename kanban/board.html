@@ -1,0 +1,147 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Guitar Kanban</title>
+<style>:root{--bg:#f6f4fb;--fg:#1d1733;--card:#fff;--soft:#5e5680;--line:#ddd6ee;--key:#6a4fd0;--warn:#b2541a}
+@media (prefers-color-scheme:dark){:root{--bg:#141022;--fg:#f1ecff;--card:#211a38;--soft:#b3a8d8;--line:#3a3060;--key:#a58cff;--warn:#ffa66a}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:16px 18px 6px}h1{margin:0 0 4px;font-size:24px}p.s{margin:0;color:var(--soft);font-size:14px}
+.counts{display:flex;flex-wrap:wrap;gap:8px;padding:8px 18px}.counts span{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:3px 12px;font-size:14px}
+.wait{margin:10px 18px;padding:12px 14px;border-radius:12px;border:2px solid var(--warn);background:var(--card)}.wait h2{margin:0 0 6px;font-size:17px}.wait li{margin:4px 0}
+.cols{display:grid;grid-template-columns:repeat(6,minmax(220px,1fr));gap:12px;padding:12px 18px 30px;overflow-x:auto}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.col h2{font-size:15px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
+details{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--key);border-radius:10px;margin:0 0 8px;padding:8px 10px}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}.id{font-weight:700;color:var(--key)}.meta{display:block;font-size:13px;color:var(--soft);margin-top:2px}
+.b{color:var(--warn);font-weight:600}.body{font-size:14px;white-space:pre-wrap;margin-top:8px;border-top:1px solid var(--line);padding-top:6px}a{color:var(--key)}</style></head><body>
+<header><h1>Guitar Kanban</h1><p class="s">Updated 2026-12-20, commit c575d23 · <a href="https://github.com/mposey82/guitararcade">repo</a></p></header><div class="counts"><span>Backlog <b>6</b></span><span>Ready <b>3</b></span><span>In progress <b>0</b></span><span>Review <b>0</b></span><span>Verify <b>0</b></span><span>Done <b>13</b></span></div><main class="cols"><section class="col"><h2>Backlog (6)</h2><details><summary><span class="id">K-017</span> Tune mic detection with a real guitar: mute check, harmonics, tremolo, power chords<span class="meta">You · test · 0 d here</span></summary><div class="body">## Goal
+Everything was tested with bots and generated audio only.
+
+## Done when
+Owner has played each and reported; thresholds adjusted where needed.
+
+## Notes</div></details><details><summary><span class="id">K-018</span> Decide: allow open positions in scales games (now moved up 12 frets)<span class="meta">You · decision · 0 d here</span></summary><div class="body">## Goal
+E minor Box 1 shows at frets 12-15 because the old position code avoids open strings.
+
+## Done when
+
+
+## Notes</div></details><details><summary><span class="id">K-019</span> Journeys for Lantern Catch, Bell Tower and the technique games<span class="meta">Lead · feature · 0 d here</span></summary><div class="body">## Goal
+They keep only a best score today.
+
+## Done when
+
+
+## Notes</div></details><details><summary><span class="id">K-020</span> Update the pinned Guitar games hub artifact to match the GitHub hub<span class="meta">Lead · chore · 0 d here</span></summary><div class="body">## Goal
+
+
+## Done when
+
+
+## Notes</div></details><details><summary><span class="id">K-021</span> Port the test scripts into tests/ (bots and fake-mic WAVs)<span class="meta">Lead · test · 0 d here</span></summary><div class="body">## Goal
+Playwright scripts so far live in a scratchpad; move them into the repo so every PR can run them.
+
+## Done when
+
+
+## Notes</div></details><details><summary><span class="id">K-022</span> Fuller Castlevania-style game: levels, bosses, whip for chords too<span class="meta">Lead · feature · 0 d here</span></summary><div class="body">## Goal
+Owner&#x27;s earlier wish; Fret Keep covers scales only.
+
+## Done when
+
+
+## Notes</div></details></section><section class="col"><h2>Ready (3)</h2><details><summary><span class="id">K-002</span> Move all game sources and builds into the repo<span class="meta">Lead · chore · 0 d here</span></summary><div class="body">## Goal
+Sources for arcade, Hollowstring, hub, guide and theory cards live in src/ with relative-path build scripts, so PRs show real code and nothing depends on a temporary workspace.
+
+## Done when
+python3 tools/build_all.py rebuilds every served page byte-identical to main; no build script reads /home/claude/...; vendored dependencies noted.
+
+## Notes</div></details><details><summary><span class="id">K-015</span> Gameplay preview in the arcade: watch each game play itself<span class="meta">Lead · feature · 0 d here</span></summary><div class="body">## Goal
+Owner asked (2026-12-20) for a preview in the arcade: a way to see how each game plays before picking it up.
+
+## Done when
+Each game card has a Watch button that runs a short demo with the bot, no mic needed; works at 390 and 360 px; tested.
+
+## Notes</div></details><details><summary><span class="id">K-016</span> UI consistency scan and fixes across all arcade games and menus<span class="meta">Lead · design · 0 d here</span></summary><div class="body">## Goal
+Owner asked (2026-12-20) for a scan for UI consistency and improvements against the AGENTS.md design rules.
+
+## Done when
+Screenshots of every game, menu and end screen at 390 and 360; a findings list on the card; fixes merged; before/after shown to the owner.
+
+## Notes</div></details></section><section class="col"><h2>In progress (0)</h2></section><section class="col"><h2>Review (0)</h2></section><section class="col"><h2>Verify (0)</h2></section><section class="col"><h2>Done (13)</h2><details><summary><span class="id">K-001</span> Board, rules and roles adopted from RFDesignTools and Quest Giver<span class="meta">Lead · process · <a href="https://github.com/mposey82/guitararcade/pull/1">PR #1</a></span></summary><div class="body">## Goal
+A Kanban board in the repo, AGENTS.md/CLAUDE.md rules, roles, commit hook, PR and merge flow, and the game design rules learned so far.
+
+## Done when
+kanban.py check passes; AGENTS.md covers roles, board, PRs/merging, owner communication and design rules; hook enabled; board page pinned; owner told what was adopted and what was left out.
+
+## Notes
+- 2026-12-20: PR #1 merged by the lead. Adopted: RFDesignTools board format, columns, commands, WIP, commit hook, kanban skill; Quest Giver short rules, roles, branch per card, draft PRs, lead merges after checks, Waiting on you block, accuracy rules. Left out: multi-team lanes, nightly/weekly reports, report boards, owner actions db, release QA gate per model, art pipeline, credits rules, repo map.</div></details><details><summary><span class="id">K-003</span> Chord Blaster: target BPM, on-beat bonus, naturalistic progressions, band in key, Journey<span class="meta">Lead · feature</span></summary><div class="body">## Goal
+Shipped 2026-12-20 before the board existed; details in git history and the chat.
+
+## Done when
+
+
+## Notes</div></details><details><summary><span class="id">K-004</span> Chord Blaster: Show modes (name, number, shape, staff)<span class="meta">Lead · feature</span></summary><div class="body">## Goal
+Shipped 2026-12-20 before the board existed; details in git history and the chat.
+
+## Done when
+
+
+## Notes</div></details><details><summary><span class="id">K-005</span> Arcade: result rims on UI, compact HUD, key colours<span class="meta">Lead · feature</span></summary><div class="body">## Goal
+Shipped 2026-12-20 before the board existed; details in git history and the chat.
+
+## Done when
+
+
+## Notes</div></details><details><summary><span class="id">K-006</span> Night Drive: beat, band, modes, patterns, positions, fretboard view, Journey<span class="meta">Lead · feature</span></summary><div class="body">## Goal
+Shipped 2026-12-20 before the board existed; details in git history and the chat.
+
+## Done when
+
+
+## Notes</div></details><details><summary><span class="id">K-007</span> Fret Keep: castle-fretboard scales side-scroller<span class="meta">Lead · feature</span></summary><div class="body">## Goal
+Shipped 2026-12-20 before the board existed; details in git history and the chat.
+
+## Done when
+
+
+## Notes</div></details><details><summary><span class="id">K-008</span> Neon Gallery: string skipping with mute check<span class="meta">Lead · feature</span></summary><div class="body">## Goal
+Shipped 2026-12-20 before the board existed; details in git history and the chat.
+
+## Done when
+
+
+## Notes</div></details><details><summary><span class="id">K-009</span> Scales games: diagonal and one-string routes<span class="meta">Lead · feature</span></summary><div class="body">## Goal
+Shipped 2026-12-20 before the board existed; details in git history and the chat.
+
+## Done when
+
+
+## Notes</div></details><details><summary><span class="id">K-010</span> Missions across games and two-way dynamic difficulty<span class="meta">Lead · feature</span></summary><div class="body">## Goal
+Shipped 2026-12-20 before the board existed; details in git history and the chat.
+
+## Done when
+
+
+## Notes</div></details><details><summary><span class="id">K-011</span> Chord Blaster: power chords<span class="meta">Lead · feature</span></summary><div class="body">## Goal
+Shipped 2026-12-20 before the board existed; details in git history and the chat.
+
+## Done when
+
+
+## Notes</div></details><details><summary><span class="id">K-012</span> Technique games: Cable Line, Star Chimes, Rooftop Runner, Kite Night<span class="meta">Lead · feature</span></summary><div class="body">## Goal
+Shipped 2026-12-20 before the board existed; details in git history and the chat.
+
+## Done when
+
+
+## Notes</div></details><details><summary><span class="id">K-013</span> Cloud save to a private GitHub repo (arcade and Hollowstring)<span class="meta">Lead · feature</span></summary><div class="body">## Goal
+Shipped 2026-12-20 before the board existed; details in git history and the chat.
+
+## Done when
+
+
+## Notes</div></details><details><summary><span class="id">K-014</span> Hollowstring: guitar mode fixed (mic switch everywhere, remembered)<span class="meta">Lead · feature</span></summary><div class="body">## Goal
+Shipped 2026-12-20 before the board existed; details in git history and the chat.
+
+## Done when
+
+
+## Notes</div></details></section></main></body></html>
