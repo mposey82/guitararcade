@@ -31,7 +31,7 @@ const CL={id:'slide',name:'Cable Line',c:'#3aa8d8',skill:'Slides',how:'Pick the 
    for(const f of E.line){const x=clX(f,E)*w;F(g,x-1,y-4,3,h*.93-y+4,'#3a2e62');F(g,x-3,y-6,7,3,f==E.a?kc:f==E.b?'#fff2d8':'#5a4e8c')}
    const p=Math.max(0,Math.min(1,(s.tb-(E.b0-2))/2));if(E.ph==0){g.strokeStyle=kc;g.globalAlpha=p;g.beginPath();g.arc(clX(E.a,E)*w,y-3,4+(1-p)*16,0,7);g.stroke();g.globalAlpha=1}
    const z=Math.max(1,Math.round(h/150)),P=(x,y,a,b,ww,hh,col)=>F(g,x+a*z,y+b*z,ww*z,hh*z,col),cf=s.car??E.a,x=Math.round(clX(cf,E)*w),cy=y;P(x,cy,0,-6,1,7,'#cfe6ff');P(x,cy,-7,1,15,10,'#e8405a');P(x,cy,-6,2,13,4,'#ffe6b0');P(x,cy,-5,3,3,2,'#3a2048');P(x,cy,2,3,3,2,'#3a2048');P(x,cy,-7,10,15,1,'#8a2038');lite(g,'#ffe6b0',x,cy+5*z,10*z,.4)});
-  if(E&&s.ti){const y=H*.42;for(const f of E.line)tx(c,String(f),clX(f,E)*W,y-24,f==E.a||f==E.b?15:12,f==E.a?kc:f==E.b?'#fff2d8':'#9a8fc8');tx(c,`${STR[E.s]} string: fret ${E.a} → ${E.b}`,W/2,H*.62,18,'#fff6e0');tx(c,E.ph?'Slide, keep pressing':'Pick it on the beat',W/2,H*.62+24,14,'#cdbff0')}
+  if(E&&s.ti){const y=H*.42;for(const f of E.line)tx(c,String(f),clX(f,E)*W,y-24,f==E.a||f==E.b?16:14,f==E.a?kc:f==E.b?'#fff2d8':'#9a8fc8');tx(c,`${STR[E.s]} string: fret ${E.a} → ${E.b}`,W/2,H*.62,18,'#fff6e0');tx(c,E.ph?'Slide, keep pressing':'Pick it on the beat',W/2,H*.62+24,14,'#cdbff0')}
   tTop(c,s,W,H,'Pick once, then slide');heard(c,W,H,s)}};
 function clX(f,E){const lo=Math.min(...E.line)-1,hi=Math.max(...E.line)+1;return .06+.88*(f-lo)/(hi-lo)}
 
@@ -48,11 +48,11 @@ const SCH={id:'harm',name:'Star Chimes',c:'#7a8af0',skill:'Harmonics',how:'Lay a
   if(s.tb>E.b0+1.4){tRes(s,0);miss(s);s.say=`Missed: ${STR[E.s]} string over fret ${E.h}`;s.E=null;s.bp=0}},
  draw(c,s,W,H){const kc=DK(),E=s.E;const q=low(c,W,H,s,(g,w,h)=>{g.drawImage(memo('scb'+w+'x'+h,()=>{const c=mkc(w,h),g=c.getContext('2d');wash(g,w,h,['#05061a','#141a48','#2a2a6a'],0,h);stars(g,w,h*.85,Math.round(w*h/120),21);
     const cx=w*.5,cy=h*.98;for(let r=0;r<Math.round(w*.32);r++){const yy=Math.round(Math.sqrt(Math.max(0,(w*.32)**2-r*r))*.55);F(g,cx-r,cy-yy,1,yy,'#1a1636');F(g,cx+r,cy-yy,1,yy,'#1a1636')}F(g,cx-2,cy-w*.2,4,w*.03,'#3a3270');return c}),0,0);
-   if(!s.ti)return;for(let st=0;st<6;st++){const y=scXY(st,12)[1]*h;for(let x=Math.round(w*.08);x<w*.94;x+=3)F(g,x,y,1,1,'#3a3a7a');for(const f of[12,7,5,4]){const[xx]=scXY(st,f);F(g,xx*w-1,y-1,3,3,'#6a6aa8')}}
+   if(!s.ti)return;for(let st=0;st<6;st++){const y=scXY(st,12)[1]*h;for(let x=Math.round(w*.08);x<w*.94;x+=3)F(g,x,y,1,1,'#5a5aa8');for(const f of[12,7,5,4]){const[xx]=scXY(st,f);F(g,xx*w-1,y-1,3,3,'#9a9ad8')}}
    for(let i=1;i<s.trail.length;i++){const[a,b]=[scXY(...s.trail[i-1]),scXY(...s.trail[i])];g.strokeStyle=kc;g.globalAlpha=.35+.1*i;g.beginPath();g.moveTo(a[0]*w,a[1]*h);g.lineTo(b[0]*w,b[1]*h);g.stroke()}g.globalAlpha=1;
    for(const[st,f]of s.trail){const[x,y]=scXY(st,f);F(g,x*w-1,y*h-1,3,3,'#fff6d0');lite(g,kc,x*w,y*h,6,.6)}
    if(E){const[x,y]=scXY(E.s,E.h),p=Math.max(0,Math.min(1,1-(E.b0-s.tb)/2));g.strokeStyle=kc;g.globalAlpha=.4+.6*p;g.beginPath();g.arc(x*w,y*h,4+(1-p)*18,0,7);g.stroke();g.globalAlpha=1;F(g,x*w-2,y*h-2,5,5,'#ffffff');lite(g,'#ffffff',x*w,y*h,10,.5+.4*s.pulse)}});
-  if(s.ti){for(let st=0;st<6;st++)tx(c,'EADGBE'[st],14,scXY(st,12)[1]*H,15,E&&E.s==st?DK():'#8a8ac8');for(const f of[12,7,5,4])tx(c,String(f),scXY(0,f)[0]*W,H*.84,12,'#8a8ac8','center',null);
+  if(s.ti){for(let st=0;st<6;st++)tx(c,'EADGBE'[st],14,scXY(st,12)[1]*H,16,E&&E.s==st?DK():'#c0c0f0');for(const f of[12,7,5,4])tx(c,String(f),scXY(0,f)[0]*W,H*.84,14,'#c0c0f0','center',null);
    if(E)tx(c,`${STR[E.s]} string, over fret ${E.h}`,W/2,H*.16,18,'#fff6e0')}
   tTop(c,s,W,H,'Touch, pick, let it ring');heard(c,W,H,s)}};
 function scXY(st,f){return[.12+.8*((f-4)/8),.25+(5-st)*.105]}
@@ -74,7 +74,7 @@ const RR={id:'run',name:'Rooftop Runner',c:'#f08a3a',skill:'Tremolo and muting',
    for(const r of s.R)if(r.jump){const x=X(r.b);g.strokeStyle=r.done&&!s.trip?kc:'#ffe6b0';g.globalAlpha=.5+.5*s.pulse;g.setLineDash([2,2]);g.beginPath();g.moveTo(x,gy-20);g.lineTo(x,h);g.stroke();g.setLineDash([]);g.globalAlpha=1}
    const z=Math.max(1,Math.round(h/150)),P=(x,y,a,b,ww,hh,col)=>F(g,x+a*z,y+b*z,ww*z,hh*z,col),rx=Math.round(w*.3),ry=Math.round(gy-Math.sin(Math.min(1,s.jy)*3.14)*h*.12),fr=Math.floor(s.x*6)%2;if(s.trip)g.globalAlpha=.6;P(rx,ry,-2,-14,5,5,'#f0c8a0');P(rx,ry,-3,-15,6,2,'#2a1a3a');P(rx,ry,-3,-9,7,6,kc);P(rx,ry,-2+(fr?1:-1),-3,2,3,'#2a1a3a');P(rx,ry,1+(fr?-1:1),-3,2,3,'#2a1a3a');P(rx,ry,4,-8,3,1,'#f0c8a0');g.globalAlpha=1;
    const mw=Math.round(w*.4),mx=Math.round(w*.55),my=Math.round(h*.2),fl=Math.min(1,(s.rate||0)/(s.need||6)/1.3);F(g,mx,my,mw,5,'#2a1a40');F(g,mx,my,Math.round(mw*fl),5,fl>=1/1.3?kc:'#cdbff0');F(g,mx+Math.round(mw/1.3),my-2,1,9,'#ffffff')});
-  if(s.ti){const seg=s.R.find(r=>!r.jump&&s.tb<r.b+r.len&&r.b<s.tb+3);if(seg)tx(c,`${STR[seg.s]} string, fret ${seg.f}${seg.b>s.tb?' next':''}`,W/2,H*.3,18,'#fff6e0');tx(c,'pick speed',W*.55,H*.2-12,11,'#cdbff0','left',null)}
+  if(s.ti){const seg=s.R.find(r=>!r.jump&&s.tb<r.b+r.len&&r.b<s.tb+3);if(seg)tx(c,`${STR[seg.s]} string, fret ${seg.f}${seg.b>s.tb?' next':''}`,W/2,H*.3,18,'#fff6e0');tx(c,'pick speed',W*.55,H*.2-13,13,'#e0d6ff','left',null)}
   tTop(c,s,W,H,'Pick fast to run, mute to jump');heard(c,W,H,s)}};
 
 /* ===== Kite Night: loudness flies the kite. It first learns your own soft and loud, then soft, medium and loud lanterns come on the beat; hush means mute ===== */
@@ -101,7 +101,7 @@ const KN={id:'dyn',name:'Kite Night',c:'#d0a03a',skill:'Dynamics',how:'First str
    for(const k of s.K){const x=X(k.b);if(x<-10||x>w+10)continue;if(k.k=='h'){g.globalAlpha=.5;F(g,x-1,Y(.9),3,Y(.15)-Y(.9),'#ffe6b0');g.globalAlpha=1;continue}const y=Y(KLV[k.k]);F(g,x-3,y-5,7,10,k.done?'#5a4a7a':'#ff8a4a');F(g,x-2,y-4,5,8,k.done?'#7a6a9a':'#ffd08a');lite(g,'#ffb06a',x,y,9,k.done?.1:.6);F(g,x,y-8,1,3,'#cdbff0')}
    const kx=Math.round(w*.32),ky=Math.round(Y(s.tb<12?(s.tb<8?.3:.85)*(inp.rms>0?1:0):s.ky));g.strokeStyle='#cdbff0';g.lineWidth=1;g.beginPath();g.moveTo(kx,ky+6);g.quadraticCurveTo(kx-20,(ky+h)/2,kx-30,h*.9);g.stroke();
    const z=Math.max(1,Math.round(h/150)),P=(x,y,a,b,ww,hh,col)=>F(g,x+a*z,y+b*z,ww*z,hh*z,col);P(kx,ky,-1,-7,3,15,kc);P(kx,ky,-4,-2,9,3,kc);P(kx,ky,-3,-5,7,9,kc);P(kx,ky,-2,-4,5,7,'#fff2d8');for(let i=0;i<5;i++)P(kx,ky,-1-i*2,8+i*2+Math.round(Math.sin(s.k*8+i)*1.5),2,1,'#ff8ac0')});
-  if(s.ti){const Y=v=>H*(.85-v*.7);tx(c,'loud',W-10,Y(.85),12,'#8a8ac8','right',null);tx(c,'medium',W-10,Y(.575),12,'#8a8ac8','right',null);tx(c,'soft',W-10,Y(.3),12,'#8a8ac8','right',null);
+  if(s.ti){const Y=v=>H*(.85-v*.7);tx(c,'loud',W-10,Y(.85),14,'#c8c8f0','right',null);tx(c,'medium',W-10,Y(.575),14,'#c8c8f0','right',null);tx(c,'soft',W-10,Y(.3),14,'#c8c8f0','right',null);
    if(s.tb>=4&&s.tb<12)tx(c,s.tb<8?'Strum SOFTLY on each beat':'Now strum LOUDLY',W/2,H*.16,20,DK());else{const k=s.K.find(x=>!x.done);if(k)tx(c,k.k=='h'?'Next: hush, mute':`Next: ${({s:'soft',m:'medium',l:'loud'})[k.k]}`,W/2,H*.16,18,'#fff6e0')}}
   tTop(c,s,W,H,s.tb<12?'Learning your soft and loud':'Strum louder to climb, softer to sink');heard(c,W,H,s)}};
 

@@ -16,7 +16,7 @@ function mNew(kind){const lv=1+Math.floor(MS.n/3);
  if(r<.7)return{t:'combo',g,goal:6+lv*3,p:0,txt:`Reach a ${6+lv*3} combo in ${GNAME[g]}`};
  if(g=='gal')return{t:'clean',g,goal:1,p:0,txt:'Finish a Neon Gallery run of 24 notes with no strings left ringing'};
  const bpm=Math.round((g=='blast'?+O.bpm:+O.dbpm)/5)*5+5;return{t:'tempo',g,goal:bpm,p:0,txt:`Finish a ${GNAME[g]} run at ${bpm} BPM or faster, with 80% landed`}}
-function mFill(){let g=0;const no=new Set();while(MS.act.length<3&&g++<12){const have=MS.act.map(m=>m.t=='weak'?'weak':m.t=='try'?'try':'skill'),k=['weak','try','skill'].find(x=>!have.includes(x)&&!no.has(x))||'skill';if(k=='weak'&&!mWeak()){no.add('weak');continue}const m=mNew(k);if(!m)continue;if(MS.act.some(x=>x.txt==m.txt))continue;MS.act.push(m)}saveM()}
+function mFill(){let g=0;const no=new Set();while(MS.act.length<3&&g++<12){const have=MS.act.map(m=>m.t=='weak'?'weak':m.t=='try'?'try':'skill'),k=['weak','try','skill'].find(x=>!have.includes(x)&&!no.has(x))||'skill';if(k=='weak'&&!mWeak()){no.add('weak');continue}const m=mNew(k);if(!m)continue;if(MS.act.some(x=>x.txt==m.txt||(m.t!='weak'&&m.t!='try'&&x.t==m.t)))continue;MS.act.push(m)}saveM()}
 /* live: a hit on a weak spot counts at once */
 function mItem(k,ok){if(S&&S.demo)return;if(!ok)return;for(const m of MS.act)if(m.t=='weak'&&m.k==k&&m.p<m.goal)m.p++}
 /* at the end of a run, check the rest */
