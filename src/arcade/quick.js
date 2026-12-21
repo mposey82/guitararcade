@@ -21,16 +21,46 @@ function dSurprise(gid){const GAL=gid=='gal',w=Math.random(),has=k=>DSC[k],E=['m
 /* technique games and Lantern Catch: free play at a random level you have reached (or the next one up); nothing is recorded as a Journey round */
 function tSurprise(g){const j=tjGet(g),L=TJL[g],top=Math.min(L.length-1,(j.lv||0)+1),l=L[Math.random()*(top+1)|0],saved={};if(g=='harm'){saved.hpat=O.hpat;O.hpat=rpick(['mix','along','across','both'])}for(const k in l.o){saved[k]=O[k];O[k]=l.o[k]}TJRUN={g,saved,l};$('#pick').hidden=true;
  start(GAMES.findIndex(x=>x.id==g)).then(()=>{if(!S||G.id!=g){tjRestore();return}surpriseSay(l.d+(g=='harm'?', '+{mix:'mixed',along:'along one string',across:'across the strings',both:'along and across'}[O.hpat]:''))})}
-/* reshape a menu after it is drawn: the quick row first, the details folded */
-function quickMenu(){const st=$('#pick'),w=st&&st.querySelector('.w');if(!w||w.dataset.q)return;w.dataset.q=1;const t=(w.querySelector('h1')||{}).textContent||'',G2=GAMES.find(x=>x.name==t);if(!G2||!SURP[G2.id])return;const id=G2.id;
- const row=document.createElement('div');row.className='qk';row.innerHTML=`<button class="sur" id="sur"><b>Surprise me</b><span>${id=='blast'?'A random key and a way to play its chords, at your level':id=='moon'?'A random key, voice and stage you have opened':TJL[id]?'A random level you have reached, or the next one':'A random key, scale, position and pattern'}</span></button>`;
- row.querySelector('#sur').onclick=e=>{e.stopPropagation();SURP[id](id)};
- const or=w.querySelector('h2.or'),play=[...w.querySelectorAll('.seg')].find(s=>s.querySelector('[data-t],[data-o="dtap"],[data-mo="dtap"]'));
- if(TJL[id]){if(or)or.before(row);return}
- const anchor=or||[...w.querySelectorAll('h2')].find(h=>/Key pair/.test(h.textContent));if(!anchor)return;anchor.before(row);if(play)row.after(play);/* K-039: where on the neck stays in view on the scales games */const wh=[...w.querySelectorAll('.seg')].find(s=>s.querySelector('[data-o="droute"]'));if(wh)(play||row).after(wh);
- const det=document.createElement('details');det.className='more';if(MORE[id])det.open=true;det.innerHTML='<summary>Choose everything yourself</summary>';det.addEventListener('toggle',()=>{MORE[id]=det.open});
- const go=w.querySelector('.go2'),stop=id=='moon'?[...w.querySelectorAll('h2')].find(h=>/Stage/.test(h.textContent)):go,move=[];let n=id=='moon'?anchor:anchor.nextSibling;while(n&&n!==stop&&n!==go){move.push(n);n=n.nextSibling}
- if(id=='moon')anchor.before(det);else anchor.after(det);for(const m of move)det.append(m);if(id!='moon')anchor.remove()}
+/* K-047: ONE MENU TEMPLATE for all 11 games (owner 2026-12-21: "Should at least attempt to use a template", "Yes shorter just enough to use").
+   Whatever a game's own picker draws, this reshapes it into the same order:
+   title, short intro (what you do with the guitar), Journey card, Surprise me, Play with, the one choice that matters,
+   "Choose everything yourself" fold (Key pair, Voice/Scale, Pattern, Tempo, the rest), "How it works" fold, sticky button row.
+   The intro text of each game lives here (MENU); the long rules that used to be the intro live in its How it works. */
+const JSCALE='Journey: starts with the minor pentatonic, first position, at 60 BPM, in the key you choose. As notes land it raises the tempo, then changes the pattern, then moves you up the neck, joins the positions, and opens new scales and modes.';
+const MENU={
+ blast:{i:'Learn a key\'s chords as a family. Play each chord as it arrives, on the beat.',h:['Chords in a key belong together, so learn them as a family. A band plays along in the key, and the chords come as real progressions. Tap a shape in the key\'s list to hear it.','Journey: starts in the key you choose, with three chords at 60 BPM, and moves you on as they land: a new chord, then more speed, then a new way to play them, then the next key.']},
+ road:{i:'Play each note as it reaches your car, on the beat, with the band.',h:['Play each note as it reaches your car, on the beat. The band plays the key under you. Scales live in a key pair, like chords do. A band plays the key\'s progressions under you, chord tones glow, and the whole position stays in view below the road. The journey is shared between Night Drive and Fret Keep.',JSCALE]},
+ keep:{i:'Floors are strings, candles are the scale. Play each bat\'s note on the beat.',h:['The castle is your fretboard: floors are strings, candles are the scale. Play each note as its bat reaches the candle. Each floor is a string, high E on top, and the candles are the scale, so a position is a room you can see whole. Bats fly in on the beat; play the note and the whip finds its candle. Chord tones burn in the key colour as the band changes chords. The journey is shared between Night Drive and Fret Keep.',JSCALE]},
+ gal:{i:'Play each target on its string. Mute the string you just played.',h:['Targets pop up on their string. Jump over the strings between, and mute the one you just played. String skipping. The booth is your fretboard: six rails are six strings, high E on top. A target pops up on its string, ringed to show when to hit it. Jump over the strings between and mute the one you just played, or it keeps ringing and costs you. Patterns skip a string, play octaves, or arpeggiate the chord the band is on. This game keeps its own journey.',JSCALE]},
+ moon:{i:'Play each monster\'s note, strum a knight\'s chord, answer the boss\'s riff.',h:['Walk the castle in your key. Play each monster\'s note as it reaches your whip, strum the chord on a knight\'s shield, and answer the boss\'s riff. Low strings walk in as skeletons, high strings fly in as bats. Every stage is one scale position; the last climbs through all five.']},
+ slide:{i:'Pick the first station, then slide to the next without picking again.',h:['Pick the first station, then slide to the next without picking again. The car rides your pitch.']},
+ harm:{i:'Touch the string lightly over the fret, pick, lift. Each harmonic lights a star.',h:['Lay a finger lightly on the string right over the fret, pick, and lift. Each harmonic lights a star.']},
+ run:{i:'Pick the note as fast as you can to run. Mute the strings to jump the gap.',h:['Pick the note as fast as you can to run. When the gap comes, mute the strings to jump.']},
+ dyn:{i:'Strum soft, then loud, to teach the kite your range. Then fly it through the lanterns.',h:['First strum soft, then loud, so the kite learns your range. Then fly it through soft, medium and loud lanterns. Hush means mute.']}};
+/* the six technique games keep the game's own one-line text (G.how) as the intro when it is short enough */
+function menuHow(id){const m=MENU[id]||{},G2=GAMES.find(x=>x.id==id),own=G2&&G2.how||'',h=(m.h||[]).slice();
+ if(TJL[id])h.push(`Journey: rounds of ${TJN} notes. Land 90%${TJBEAT[id]?', with half on the beat,':''} to move up a level.`);return{i:m.i||own,h}}
+/* reshape a menu after it is drawn */
+function quickMenu(){const st=$('#pick'),w=st&&st.querySelector('.w');if(!w||w.dataset.q)return;w.dataset.q=1;const t=(w.querySelector('h1')||{}).textContent||'',G2=GAMES.find(x=>x.name==t);if(!G2||!SURP[G2.id])return;const id=G2.id,M=menuHow(id),el=(h,c,tag='div')=>{const n=document.createElement(tag);if(c)n.className=c;n.innerHTML=h;return n};
+ const kids=[...w.children],h1=kids.find(n=>n.tagName=='H1'),intro=kids.find(n=>n.matches('p.soft')),jc=kids.find(n=>n.classList.contains('jc')),go=kids.find(n=>n.classList.contains('go2')),fp=kids.find(n=>n.classList.contains('fp'));
+ intro.textContent=M.i;intro.classList.add('intro');
+ const by=l=>kids.find(n=>n.getAttribute&&n.getAttribute('aria-label')==l);
+ /* Surprise me */
+ const row=el(`<button class="sur" id="sur"><b>Surprise me</b><span>${id=='blast'?'A random key and a way to play its chords, at your level':id=='moon'?'A random key, voice and stage you have opened':TJL[id]?'A random level you have reached, or the next one':'A random key, scale, position and pattern'}</span></button>`,'qk');row.querySelector('#sur').onclick=e=>{e.stopPropagation();SURP[id](id)};
+ /* Play with: same label and same two words everywhere */
+ let play=kids.find(n=>n.classList.contains('seg')&&n.querySelector('[data-t],[data-o="dtap"],[data-mo="dtap"]'));
+ if(play){if(!play.querySelector('.sl')){play.setAttribute('aria-label','Play with');play.prepend(el('Play with','sl','span'))}const b=play.querySelectorAll('button');if(b[1])b[1].textContent='Tap, no mic'}
+ /* the one choice that matters most */
+ const sec=[];const add=n=>{if(n)sec.push(n)};
+ if(id=='moon'){const h=kids.find(n=>n.tagName=='H2'&&/Stage/.test(n.textContent));let n=h;while(n&&n!==go){add(n);n=n.nextElementSibling}}
+ else if(id=='blast'){const s=kids.find(n=>n.classList.contains('stg'));add(el('How to play it','','h2'));add(s)}
+ else if(id=='harm')add(by('Pattern'));
+ else if(/^(road|keep|gal|run)$/.test(id)){add(by('Where on the neck'));add(kids.find(n=>n.classList.contains('prev')))}
+ /* everything else goes in the fold, in the order the game drew it (key pair, voice/scale, pattern, tempo, the rest) */
+ const front=new Set([h1,intro,jc,play,go,fp,...sec]),rest=kids.filter(n=>!front.has(n)&&!n.classList.contains('or'));
+ const fold=el('<summary>Choose everything yourself</summary>','more','details');if(MORE[id])fold.open=true;fold.addEventListener('toggle',()=>{MORE[id]=fold.open});fold.append(...rest);
+ const how=el('<summary>How it works</summary>'+M.h.concat(fp?[fp.innerHTML]:[]).map(x=>`<p class="soft">${x}</p>`).join(''),'more how','details');
+ w.replaceChildren(...[h1,intro,jc,row,play,...sec,rest.length?fold:null,M.h.length||fp?how:null,go].filter(Boolean))}
 new MutationObserver(quickMenu).observe($('#pick'),{childList:true,subtree:false});
 
 /* K-039: the owner asked for all five positions in Night Drive and Rooftop Runner; switch the shared route to it once */
