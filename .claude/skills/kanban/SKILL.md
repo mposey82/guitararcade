@@ -92,5 +92,14 @@ the header when the PR opens; write the branch as a note.
 `python3 kanban/kanban.py board` writes `kanban/BOARD.md`; `python3 kanban/kanban.py page` writes `kanban/board.html`. Commit both
 with the card change. GitHub Pages serves the page at https://mposey82.github.io/guitararcade/kanban/board.html after each merge,
 with the live links at the top. It is read-only there: the owner's answers come in chat and the lead files them on the cards.
-The pinned Artifact copy (https://claude.ai/artifact/8mBo3E6JCi2QHVSQhK4CDT) is refreshed only when the owner asks.
+The pinned board, https://claude.ai/artifact/8mBo3E6JCi2QHVSQhK4CDT, is the same page with the Artifact database declared
+(`capabilities: {db: {}}`, as RFDesignTools' board). There the owner can move cards, Approve or Reject in Verify and comment; it all
+lands in the db collection `actions`. Republish it (run `page`, then publish `kanban/board.html` to that Artifact, keeping the
+declaration) when a card goes to Verify and when the owner asks.
+
+Filing the owner's actions (lead, at the start of each session or when the owner says so): read `actions`, save the docs with their
+ids as a JSON list, run `python3 kanban/kanban.py apply <file>` (moves, approvals and rejections become move lines and a note;
+comments become notes), tell the owner about any refused ones, mark the applied ids `status: "applied"`, reply on the card with
+`{card, kind: "reply", text, by: "lane:lead", status: "applied"}` where a comment asks something, then `board`, `check`, commit and
+republish.
 A merge conflict in `BOARD.md` or `board.html` is fixed by regenerating, never by hand.
