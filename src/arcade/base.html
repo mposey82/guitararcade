@@ -66,7 +66,7 @@ const bluesBox=(k,r)=>{const b=pentBox(k,r),is=(x,n)=>mod(OPEN[x.s]+x.f-r,12)==n
 /* minor positions are the relative major's frets, ordered by where the minor root falls */
 const MINI=[4,0,1,2,3], SHP=['E shape','D shape','C shape','A shape','G shape'], minPos=(i,r)=>majPos(MINI[i],mod(r+3,12));
 const harmPos=(i,r)=>{const b=minPos(i,r),c=b.reduce((t,x)=>t+x.f,0)/b.length;return byPitch(b.map(x=>{if(mod(OPEN[x.s]+x.f-r,12)!=10)return x;const u={s:x.s,f:x.f+1};if(x.s==5)return u;const v={s:x.s+1,f:x.f+1-(OPEN[x.s+1]-OPEN[x.s])};return v.f>=0&&Math.abs(v.f-c)<Math.abs(u.f-c)?v:u}))};
-const PF={mpent:pentBox,Mpent:(i,r)=>pentBox(i,mod(r-3,12)),blues:bluesBox,Mblues:(i,r)=>bluesBox(i,mod(r-3,12)),major:majPos,minor:minPos,harm:harmPos}, PN=(k,i)=>/pent|blues/.test(k)?'Box '+(i+1):SHP[i];
+const PF={mpent:pentBox,Mpent:(i,r)=>pentBox(i,mod(r-3,12)),blues:bluesBox,Mblues:(i,r)=>bluesBox(i,mod(r-3,12)),major:majPos,minor:minPos,harm:harmPos}, PN=(k,i)=>/pent|blues/.test(k)?'Box '+(i+1):k=='pdom'?'Position '+(i+1):SHP[i];
 const MINK=/^(min|m7|dim7|dim|m7b5|m9|minor|mpent|blues|dorian|phrygian|locrian|harm|mel)$/;
 /* chord shapes: frets low E to high E, x = not played */
 const sh=t=>[...t].map(c=>c=='x'?null:+c);
