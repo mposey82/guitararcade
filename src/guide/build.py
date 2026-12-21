@@ -1,5 +1,7 @@
 import os;os.chdir(os.path.dirname(os.path.abspath(__file__)))  # run from anywhere; paths below are relative to this folder
-import json
+import json,sys
+sys.path.insert(0,'../shared');from fontface import style
+FONTS=style(('Pixelify Sans','pixelify-sans-latin-700-normal.woff2',700),('Nunito Sans','nunito-sans-latin-400-normal.woff2',400),('Nunito Sans','nunito-sans-latin-700-normal.woff2',700))  # K-048
 D=json.load(open('data.json'))
 W={
 0:("Pond and mill","Reed beds, stilt houses and a millwheel that has stopped. Everything here is ordinary, which is the point. It is the land you are trying to get back to.","Creatures of still water: frogs, herons, snails with bells for shells, a rat in a miller’s hat. They know one trick each, or none."),
@@ -24,7 +26,7 @@ html='''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hollowstring field guide</title>
 <meta name="claude:search" content="Illustrated field guide to the lands and creatures of Hollowstring, a pixel art guitar role-playing game. Twelve full-width sections, one per land, each with its scene, key and mode, a description, its seven chords, eight creatures with their abilities, and its boss. Buttons play each mode aloud. A bestiary or monster book.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito+Sans:wght@400;700&display=swap">
+'''+FONTS+'''
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px;scroll-behavior:smooth}
 body{margin:0;background:#150f2c;color:#f6efe2;font:17px/1.55 "Nunito Sans","Trebuchet MS",sans-serif;overflow-x:clip}
