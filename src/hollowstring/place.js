@@ -45,7 +45,7 @@ function genTown(i){if(TOWNC[i])return TOWNC[i];const L=REG[i],f=L.f,r=RNG(7919*
 const V0only=n=>['tam','pell','ondra'].includes(n);
 /* ---- walking ---- */
 function enterPlace(P,x,y){Pl=P;Dm=false;P.x=x;P.y=y;P.mv=null;P.t=0;P.path=[];P.dir='u';P.trail=[[x,y],[x,y],[x,y]];P.ban=2.2;P.calm=1;pdir=null;keyd=null;if(P.k=='dun'){const d=dst(P.i);P.O.forEach(o=>{o.off=['guard','door','fork','event','boss'].includes(o.k)&&ddone(P.i,o.id)});P.M.forEach(m=>{m.x=m.hx;m.y=m.hy;m.t=Math.random();m.mv=null;m.lv=pickLv(m.foe,P.i);m.dead=ddone(P.i,m.id)});see(P)}pback()}
-function pback(msg,flee){if(!Pl)return world(msg);B=null;fx=[];mode='place';late0();caveB=Pl.k=='dun'?bgOf(Pl.i):null;V.loc=Pl.i;Pl.path=[];Pl.mv=null;pdir=null;if(flee)Pl.calm=3.5;music();pwin(msg)}
+function pback(msg,flee){room=null;if(!Pl)return world(msg);B=null;fx=[];mode='place';late0();caveB=Pl.k=='dun'?bgOf(Pl.i):null;V.loc=Pl.i;Pl.path=[];Pl.mv=null;pdir=null;if(flee)Pl.calm=3.5;music();pwin(msg)}
 const late0=()=>{spk=null};
 function enterDun(i,re){const d=dst(i);if(re)d.re=1;if(!d.s.length&&V.room[i]>0&&V.room[i]<90)for(let j=0;j<V.room[i];j++)dmark(i,'r'+j);const P=genDun(i);V.loc=i;const ok=d.x!=null&&pcan(P,d.x,d.y);enterPlace(P,ok?d.x:P.sx,ok?d.y:P.sy)}
 function enterTown(i){const P=genTown(i);V.loc=i;enterPlace(P,P.sx,P.sy)}
@@ -71,6 +71,7 @@ function chatN(n,d){n.d={u:'d',d:'u',l:'r',r:'l'}[d];n.hold=2;const P=Pl,i=P.i,F
 function ptouch(o){const P=Pl,i=P.i,L=REG[i],open=()=>{o.off=1;dmark(i,o.id);keepPos();save();pback()};P.path=[];pdir=null;keyd=null;
  if(o.k=='exit'||o.k=='gate')return pleave();
  if(o.k=='bell')return hubW();
+ if(o.k=='bld'){room=roomOf(o,i);mode='place'}
  if(o.k=='bld')return{shop:()=>shop(),inn:()=>{heal();save();win(`<h2>You sleep well</h2>${bars()}<p>Everyone is at full health.</p><div class="row">${btn('n','Back','go')}</div>`,{n:hub});foc()},hall:()=>hall(),book:()=>spells(hub),home:()=>{win(`<h2>Somebody’s house</h2><p>${['There is soup on. Nobody minds that you came in.','A clock with no tick sits on the shelf, face down.','Somebody has drawn all seven chords on the wall in chalk, and got them right.','A very old dog looks at you, and goes back to sleep.','Boots by the door, in six sizes.','The window is open so they can feel the bells, if the bells ever come.','A guitar with one string. It is the good one.'][(o.v+i)%7]}</p><div class="row">${btn('n','Back out','go')}</div>`,{n:hub});foc()}}[o.s]();
  if(o.k=='chest'){if(ddone(i,o.id))return;dmark(i,o.id);const g=dst(i).re?Math.ceil(o.g/3):o.g;V.gold+=g;if(!dst(i).re)V[o.it]++;keepPos();save();play([[60,0],[64,.08],[67,.16],[72,.24]]);return pwin(`You open the case: ${g} coins${dst(i).re?'':` and ${o.it=='tea'?'a tin of tea':'a bottle of string oil'}`}.`)}
  if(o.k=='camp'){heal();keepPos();save();play([[48,0],[55,.1],[60,.2],[64,.3]]);return pwin(`${CAMP[i]||''} Everyone is rested.`)}
