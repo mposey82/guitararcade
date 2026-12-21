@@ -3,7 +3,7 @@
    against an armoured knight, and each stage ends with a boss that plays a riff you answer. Built on Night Drive's
    note engine (dInit, dFill, dPlay, band), so timing, scoring and weak-spot stats are the same. ---------- */
 const MFS=[{n:'The Gate',box:0,bpm:60},{n:'The Great Hall',box:1,bpm:62},{n:'The Chapel',box:2,bpm:64},{n:'The Library',box:3,bpm:66},{n:'The Bell Tower',box:4,bpm:68},{n:'The Moon Stair',box:'walk',bpm:64}];
-const MFN=36,MFSC=['mpent','Mpent','minor','major','blues'];
+const MFN=36,MFSC=['mpent','Mpent','minor','major','blues','Mblues','harm','pdom','dor'];
 let MFJ={un:0,best:{},runs:[]};try{MFJ={...MFJ,...JSON.parse(localStorage.getItem('ga-moon')||'{}')}}catch(e){}
 const mfSave=()=>put('ga-moon',MFJ);let MFST=0;
 if(typeof GNAME=='object')GNAME.moon='Moonfall Castle';
