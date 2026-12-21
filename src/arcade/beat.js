@@ -1,4 +1,8 @@
 /* ---------- Chord Blaster on the beat: a band in the key, progressions that sound like songs, a journey that learns ---------- */
+/* shared HUD bits: beat dots on a small dark rounded backing, and a right-aligned caption on a dark backing */
+function hudBack(c,x,y,w,h){c.save();c.fillStyle='#150d2bcc';c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,h/2);else c.rect(x,y,w,h);c.fill();c.restore()}
+function bdots(c,y,b,kc){hudBack(c,5,y-12,70,24);c.save();for(let i=0;i<4;i++){c.beginPath();c.arc(16+i*16,y,i==b?6:4,0,7);c.fillStyle=i==b?kc:'#ffffff55';c.fill()}c.restore()}
+function tcap(c,s,W,y,z,f){c.save();c.font=`800 ${z}px ${PF1}`;const w=c.measureText(s).width;c.restore();hudBack(c,W-12-w-8,y-z/2-4,w+16,z+8);tx(c,s,W-12,y,z,f,'right')}
 const KCOL={C:'#ffd98a',G:'#8fd066',D:'#8ab4ff',A:'#ff8a4a',E:'#cbb8b0',B:'#d8c8ff','F♯':'#a898ff','D♭':'#ff8ac0','A♭':'#b8e8ff','E♭':'#e8dcff','B♭':'#f0b850',F:'#7ad8e8'};
 const relMaj=(k,m)=>m=='m'?MAJK[MINK2.indexOf(k)]:k,relMin=k=>MINK2[MAJK.indexOf(k)],keyCol=()=>KCOL[relMaj(O.key,O.mode)]||'#ffe27a';
 O={bpm:'70',tempo:'climb',bpc:'4',flow:'mix',band:'on',hp:'0',lat:'',latT:'0',mgn:'1',...O};
@@ -95,7 +99,7 @@ BL.bot=function(s,dt){if(s.drill||O.stg=='mix')return oldBot(s,dt);const t=[...s
 BL.step=function(s,dt){if(s.drill||O.stg=='mix'&&!JSTART&&!s.jn)return oldStep(s,dt);if(s===S&&JSTART){JSTART=false;s.jn=JS.jn}beatStep(s,dt);if(s===S){if(!s.chordAt)s.chordAt=h=>{while(s.TL.length&&s.TL[0].b+s.TL[0].len<s.tb-2)s.TL.shift();return s.TL.find(x=>h>=x.b&&h<x.b+x.len)||null};if(!BM)bandOn();bandTick(s)}};
 BL.draw=function(c,s,W,H){oldDraw(c,s,W,H);if(s.drill||!s.bt)return;const kc=keyCol(),y=YL*H,spb=60/s.bpm;c.save();c.globalAlpha=.35+.45*s.pulse;c.strokeStyle=kc;c.lineWidth=2+2*s.pulse;c.setLineDash([10,8]);c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();c.setLineDash([]);c.globalAlpha=1;
  for(const h of s.ships)if(h.home){c.strokeStyle=kc;c.lineWidth=3;c.globalAlpha=.55+.35*Math.sin(s.k*4);c.beginPath();c.ellipse(h.x*W,h.y*H,46,30,0,0,7);c.stroke();c.globalAlpha=1;tx(c,'home',h.x*W,h.y*H-38,13,kc)}
- const b=Math.floor(s.tb)%4;for(let i=0;i<4;i++){c.beginPath();c.arc(16+i*16,y-14,i==b?6:4,0,7);c.fillStyle=i==b?kc:'#ffffff55';c.fill()}
+ const b=Math.floor(s.tb)%4;bdots(c,y-14,b,kc);
  const first=s.L+4;if(s.tb<first&&s.tb>=first-4)tx(c,String(Math.floor(s.tb-(first-4))+1),W/2,H*.5,110,kc);
  tx(c,(s.jn?jDesc(s.jn).pair:(O.mode=='m'?`${relMaj(O.key,'m')} / ${O.key}m`:`${O.key} / ${relMin(O.key)}m`)),W-12,y-14,14,kc,'right');
  if(s.songEnd){const p=Math.max(0,Math.min(1,(s.tb-first)/(s.songEnd-first)));c.fillStyle='#ffffff22';c.fillRect(0,0,W,4);c.fillStyle=kc;c.fillRect(0,0,W*p,4)}c.restore()};

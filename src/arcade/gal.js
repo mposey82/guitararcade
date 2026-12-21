@@ -33,8 +33,8 @@ function gDraw(c,s,W,H){const kc=DK();const q=low(c,W,H,s,(g,w,h)=>{
  /* labels on the next target only, so you read the shape, not a wall of numbers */
  const n=s.N.find(a=>!a.ok&&a.t>-.2);if(n){const l=dLab(n);if(l!=='')tx(c,l,X(n.f),gY(n.s,H)+18,15,'#fffaf0')}
  for(let f=Math.max(0,Math.floor(s.cam));f<s.cam+s.vw;f++)tx(c,String(f),X(f),H*.93,12,'#9a8fc8','center',null);
- const y=H*.03+8,b=Math.floor(s.tb)%4;c.save();for(let i=0;i<4;i++){c.beginPath();c.arc(16+i*16,H*.165,i==b?6:4,0,7);c.fillStyle=i==b?kc:'#ffffff55';c.fill()}
- const e=s.chordAt&&s.chordAt(s.tb);tx(c,dPair()+(e&&s.tb>=s.firstB?`   ${cname(e.R,e.q)}`:''),W-12,H*.165,14,kc,'right');tx(c,`${PSK[s.pat]||''}, ${posName(s.box)}`,W-12,H*.165+18,12,'#cdbff0','right');
+ const y=H*.03+8,b=Math.floor(s.tb)%4;c.save();bdots(c,H*.165,b,kc);
+ const e=s.chordAt&&s.chordAt(s.tb);tx(c,dPair()+(e&&s.tb>=s.firstB?`   ${cname(e.R,e.q)}`:''),W-12,H*.165,14,kc,'right');tcap(c,`${PSK[s.pat]||''}, ${posName(s.box)}`,W,H*.165+20,13,'#cdbff0');
  if(s.tb<s.firstB&&s.tb>=0)tx(c,String(Math.floor(s.tb)+1),W/2,H*.55,110,kc);
  if(s.endN){const p=Math.max(0,Math.min(1,s.si/s.endN));c.fillStyle='#ffffff22';c.fillRect(0,0,W,4);c.fillStyle=kc;c.fillRect(0,0,W*p,4)}c.restore();tx(c,'NEON GALLERY',W/2,H*.055,16,'#ffd08a');heard(c,W,H-8,s)}
 const GL={id:'gal',name:'Neon Gallery',c:'#e0507a',skill:'String skipping',how:'Targets pop up on their string. Jump over the strings between, and mute the one you just played.',

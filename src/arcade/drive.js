@@ -134,7 +134,7 @@ RD.bot=function(s,dt){const n=s.N.find(a=>!a.ok);if(n&&n.t<.01&&n.t>-.1)dPlay(s,
 RD.step=function(s,dt){s.d+=dt*1.4*(s.bpm||70)/60;dStep(s,dt)};
 RD.draw=function(c,s,W,H){if(!s.dr){rdDraw(c,s,W,H);return}rdDraw(c,s,W,H);const kc=DK(),X=.3,sp=.7/2.9*(s.spk||1);c.save();
  for(const a of s.N){if(a.ok||!a.ct)continue;const x=W*X+a.t*sp*W;if(x>W+20)continue;c.strokeStyle=kc;c.lineWidth=3;c.globalAlpha=.85;c.beginPath();c.arc(x,laneY(a.s,H),19,0,7);c.stroke()}c.globalAlpha=1;
- const b=Math.floor(s.tb)%4,y=H*.135;for(let i=0;i<4;i++){c.beginPath();c.arc(16+i*16,y,i==b?6:4,0,7);c.fillStyle=i==b?kc:'#ffffff55';c.fill()}
+ const b=Math.floor(s.tb)%4,y=H*.135;bdots(c,y,b,kc);
  if(s.tb<s.firstB&&s.tb>=0)tx(c,String(Math.floor(s.tb)+1),W/2,H*.5,110,kc);
- const e=s.chordAt&&s.chordAt(s.tb);tx(c,dPair()+(e&&s.tb>=s.firstB?`   ${cname(e.R,e.q)}`:''),W-12,H*.035,14,kc,'right');tx(c,`${DSC[O.dsc].n}, ${posName(s.box)}`,W-12,H*.035+17,12,'#fff6e0','right');
+ const e=s.chordAt&&s.chordAt(s.tb);tx(c,dPair()+(e&&s.tb>=s.firstB?`   ${cname(e.R,e.q)}`:''),W-12,H*.035,14,kc,'right');tcap(c,`${DSC[O.dsc].n}, ${posName(s.box)}`,W,H*.035+19,13,'#fff6e0');
  if(s.endN){const p=Math.max(0,Math.min(1,s.si/s.endN));c.fillStyle='#ffffff22';c.fillRect(0,0,W,4);c.fillStyle=kc;c.fillRect(0,0,W*p,4)}c.restore()};
