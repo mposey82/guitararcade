@@ -46,7 +46,7 @@ h1{font-family:"Pixelify Sans","Trebuchet MS",sans-serif}
 dl{margin:10px 0 0}dl>div{display:grid;grid-template-columns:6.2em 1fr;gap:8px;padding:6px 0;border-top:1px solid #2d5560}dt{color:var(--soft)}dd{margin:0}
 .bt .fl{float:left;margin-right:12px}.bt .rn{text-align:right;color:var(--soft);margin:0}.bt .fl~.neck{clear:both}
 @media(max-aspect-ratio:11/10){.cvb{display:grid!important;grid-template-columns:1fr 1fr;left:12px!important;right:12px!important;transform:none!important;gap:8px}.cvb button{width:100%}}
-#cover .hubl{position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top));z-index:3;display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border-radius:22px;background:#0d0b26cc;border:2px solid #3d3a6e;color:#fff6e0;font:700 15px/1 "Trebuchet MS",Verdana,sans-serif;text-decoration:none}#cover .hubl:focus-visible{outline:3px solid #ffe27a}
+.cvb .hubl{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;background:#150d2bcc;border:2px solid #3d3a6e;color:#fff6e0;font:700 15px/1 "Trebuchet MS",Verdana,sans-serif;text-decoration:none}.cvb .hubl:focus-visible{outline:3px solid #ffe27a}
 </style><script>window.CLOUD={file:"hollowstring.json",match:/^hollow/}</script><script>/* ---------- Cloud save: keeps this app's saves in a private GitHub repo, so progress follows you between devices and survives browser clean-ups.
    Set window.CLOUD={file:'arcade.json',match:/^ga-/} before this runs. The token and repo are shared by every app on this site. ---------- */
 (function(){
@@ -1296,7 +1296,7 @@ function caveWin(i){const L=REG[i],todo=need4(i),n=stones(i).length,h=n-todo.fil
 let caveB=null;
 
 /* ---------- cover: the wheel in the sky, its strings, and three people about to walk toward it ---------- */
-let cover=document.createElement('div');cover.id='cover';cover.innerHTML='<canvas id="cc" role="img" aria-label="Hollowstring. Three travelers look up at a dark tower inside a ring of twelve glowing keys."></canvas><h1 class="sr">Hollowstring</h1><div class="cvb"><button class="go" id="cgo">Begin</button><button id="cfp">Free play</button><button id="cmo">Options</button><button id="cgt" aria-pressed="false">Guitar: off</button></div><a class="hubl" href="../">All games</a>';document.body.append(cover);$('#app').inert=true;
+let cover=document.createElement('div');cover.id='cover';cover.innerHTML='<canvas id="cc" role="img" aria-label="Hollowstring. Three travelers look up at a dark tower inside a ring of twelve glowing keys."></canvas><h1 class="sr">Hollowstring</h1><div class="cvb"><button class="go" id="cgo">Begin</button><button id="cfp">Free play</button><button id="cmo">Options</button><button id="cgt" aria-pressed="false">Guitar: off</button><a class="hubl" href="../">All games</a></div>';document.body.append(cover);$('#app').inert=true;
 let cvOut=0,cvFont=false;const CV={};
 function coverLabel(){const b=$('#cgo');if(b){b.innerHTML=wait?'Loading your save…':V.t?`Continue<small>${REG[V.loc].n}, level ${V.lvl}</small>`:'Begin';b.disabled=wait}}
 /* the logo is real type, cut to hard pixels, then given light, depth and an outline */
