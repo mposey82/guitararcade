@@ -36,7 +36,7 @@ label{font-size:15px;color:#cdbff0}label select{display:block;width:100%;margin-
 <section class="mic"><div id="off"><h2>Turn on the microphone</h2><p>Your real guitar is the controller. Put the phone near your guitar or amp. Sound stays on this device and is never recorded or sent anywhere.</p><button class="go" id="on">Turn on mic</button></div>
 <div id="tuner" hidden><div class="tune"><div class="note" id="nt">–</div><div style="flex:1"><div class="cents"><i id="cp" style="left:50%"></i></div><p class="soft" id="hz">Play one open string to tune.</p></div></div><div class="lv" aria-hidden="true"><i id="lv"></i><b id="gt"></b></div><p class="soft">Chord heard: <b id="ch">none yet</b></p><div class="row"><button id="cal">Set quiet level</button><button id="stop">Turn off mic</button></div><label>Input<select id="dev"></select></label></div><p id="err" role="alert"></p></section>
 <div class="tiles" id="tiles"></div><h2 style="margin-top:38px">Settings</h2><section class="set" id="set"></section></main>
-<div id="play" hidden><div class="hud"><b id="sc">0</b><span id="li"></span><span id="hd" class="soft"></span><button id="pz">Pause</button><button id="qt">Quit</button></div><canvas id="cv"></canvas><div id="end" hidden></div></div>
+<div id="play" hidden><div class="hud"><div id="hl"><b id="sc">0</b><span id="li"></span></div><span id="hd" class="soft"></span><button id="pz">Pause</button><button id="qt">Quit</button></div><canvas id="cv"></canvas><div id="end" hidden></div></div>
 <script>
 /* ---------- music theory ---------- */
 const mod=(a,b)=>((a%b)+b)%b, LET='CDEFGAB', NAT=[0,2,4,5,7,9,11], OPEN=[40,45,50,55,59,64], STR=['low E','A','D','G','B','high E'];
