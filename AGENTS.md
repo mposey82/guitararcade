@@ -1,6 +1,6 @@
 # AGENTS.md: rules for the Guitar arcade repo
 
-Guitar-learning games for one player (the owner), played on a phone with a real guitar through the mic: the **arcade** (11 games and a tuner), **Hollowstring** (a JRPG), the **field guide**, the **theory cards** and the **hub**. Served by GitHub Pages from `main`, the **only** place the games ship: hub https://mposey82.github.io/guitararcade/ · arcade `arcade/` · Hollowstring `hollowstring/` · field guide `guide/` · theory cards `cards/`.
+Guitar-learning games for one player (the owner), played on a phone with a real guitar through the mic: the **arcade** (12 games and a tuner), **Hollowstring** (a JRPG), the **field guide**, the **theory cards** and the **hub**. Served by GitHub Pages from `main`, the **only** place the games ship: hub https://mposey82.github.io/guitararcade/ · arcade `arcade/` · Hollowstring `hollowstring/` · field guide `guide/` · theory cards `cards/`.
 Adopted 2026-12-20 from the owner's standards in RFDesignTools (board, card format, commit hook) and The Quest Giver (short rules, roles, merging, talking to the owner), cut to what a one-player game repo needs. `CLAUDE.md` imports this file; edit the rules here.
 
 ## 1. Roles

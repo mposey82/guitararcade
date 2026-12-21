@@ -25,7 +25,7 @@ function mRun(s,gid){if(!s||s.mDone||s.demo)return[];s.mDone=1;const st=s.st||{n
   if(m.t=='beat')m.p=Math.max(m.p,st.ob||0);else if(m.t=='combo')m.p=Math.max(m.p,s.mc||0);
   else if(m.t=='tempo'){if(acc>=.8&&run>=16&&(s.bpm||0)>=m.goal)m.p=m.goal}
   else if(m.t=='clean'){if(run>=24&&!(st.rg>0)&&acc>=.7)m.p=1}
-  else if(m.t=='try'){if(gid=='lamp'){m.p=Math.max(m.p,s.score)}else if(gid=='bend'){m.p=Math.max(m.p,s.hits)}else if(/^(slide|harm|run|dyn)$/.test(gid)){m.p=Math.max(m.p,s.st.h)}else if(Object.entries(m.set).every(([k,v])=>String(O[k])==String(v)||k=='dpat'&&s.pat==v||k=='gpat'&&s.pat==v||k=='droute'&&s.route==v)&&acc>=.6)m.p=1}}
+  else if(m.t=='try'){if(gid=='lamp'){m.p=Math.max(m.p,s.score)}else if(gid=='bend'){m.p=Math.max(m.p,s.hits)}else if(/^(slide|harm|run|dyn|leg)$/.test(gid)){m.p=Math.max(m.p,s.st.h)}else if(Object.entries(m.set).every(([k,v])=>String(O[k])==String(v)||k=='dpat'&&s.pat==v||k=='gpat'&&s.pat==v||k=='droute'&&s.route==v)&&acc>=.6)m.p=1}}
  for(const m of[...MS.act])if(m.p>=m.goal){got.push(m.txt);MS.act=MS.act.filter(x=>x!==m);MS.done=[m.txt,...MS.done].slice(0,40);MS.n++}
  mFill();if(got.length)mToast(got);return got}
 function mToast(L){let el=$('#mtoast');if(!el){el=document.createElement('div');el.id='mtoast';el.setAttribute('role','status');document.body.appendChild(el)}el.innerHTML=L.map(t=>`<p><b>Mission done</b> ${t}</p>`).join('');el.hidden=false;clearTimeout(el.tm);el.tm=setTimeout(()=>el.hidden=true,4200)}

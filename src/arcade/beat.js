@@ -152,7 +152,7 @@ function pluck(at,m,v){const f=440*2**((m-69)/12),o=AC.createOscillator(),o2=AC.
  g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(v,at+.006);g.gain.exponentialRampToValueAtTime(.0001,at+.55);o.connect(g);o2.connect(g);g.connect(BM||AC.destination);o.start(at);o2.start(at);o.stop(at+.6);o2.stop(at+.6)}
 function riffNotes(steps){const r=riffRoot(),mi=minorHome(),sc=mi?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],b=57+mod(r-57,12);return steps.map(d=>d==null?null:b+sc[((d%7)+7)%7]+12*Math.floor(d/7))}
 /* K-034: each game opens with its own little motif in the key (owner: the demos all sounded the same) */
-const RIFFG={blast:[0,2,4,7,4,2,0,null],lamp:[4,null,2,null,0,2,4,null],road:[0,0,4,4,5,4,2,null],bend:[0,1,2,null,2,1,0,null],keep:[0,2,3,4,7,6,4,null],gal:[0,4,1,5,2,6,4,null],slide:[0,1,2,3,4,5,4,null],harm:[7,null,11,null,9,null,7,null],run:[0,0,0,4,0,0,0,7],dyn:[0,null,4,null,7,null,4,null],moon:[0,1,0,-2,0,null,-1,-3]};
+const RIFFG={blast:[0,2,4,7,4,2,0,null],lamp:[4,null,2,null,0,2,4,null],road:[0,0,4,4,5,4,2,null],bend:[0,1,2,null,2,1,0,null],keep:[0,2,3,4,7,6,4,null],gal:[0,4,1,5,2,6,4,null],slide:[0,1,2,3,4,5,4,null],harm:[7,null,11,null,9,null,7,null],run:[0,0,0,4,0,0,0,7],dyn:[0,null,4,null,7,null,4,null],leg:[0,2,4,2,0,null,4,null],moon:[0,1,0,-2,0,null,-1,-3]};
 function countInMusic(s,at,k,spb){if(O.smus=='off')return;const t=performance.now()+(at-AC.currentTime)*1000;
  const N=riffNotes((RIFFG[G&&G.id]||RIFFG.blast)),m=N[Math.round(k*2)%8];if(m!=null){pluck(at,m,minorHome()?.05:.065);selfHits.push(t)}}
 /* the mic check for the bells */

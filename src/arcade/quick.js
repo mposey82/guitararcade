@@ -21,7 +21,7 @@ function dSurprise(gid){const GAL=gid=='gal',w=Math.random(),has=k=>DSC[k],E=['m
 /* technique games and Lantern Catch: free play at a random level you have reached (or the next one up); nothing is recorded as a Journey round */
 function tSurprise(g){const j=tjGet(g),L=TJL[g],top=Math.min(L.length-1,(j.lv||0)+1),l=L[Math.random()*(top+1)|0],saved={};if(g=='harm'){saved.hpat=O.hpat;O.hpat=rpick(['mix','along','across','both'])}for(const k in l.o){saved[k]=O[k];O[k]=l.o[k]}TJRUN={g,saved,l};$('#pick').hidden=true;
  start(GAMES.findIndex(x=>x.id==g)).then(()=>{if(!S||G.id!=g){tjRestore();return}surpriseSay(l.d+(g=='harm'?', '+{mix:'mixed',along:'along one string',across:'across the strings',both:'along and across'}[O.hpat]:''))})}
-/* K-047: ONE MENU TEMPLATE for all 11 games (owner 2026-12-21: "Should at least attempt to use a template", "Yes shorter just enough to use").
+/* K-047: ONE MENU TEMPLATE for all 12 games (owner 2026-12-21: "Should at least attempt to use a template", "Yes shorter just enough to use").
    Whatever a game's own picker draws, this reshapes it into the same order:
    title, short intro (what you do with the guitar), Journey card, Surprise me, Play with, the one choice that matters,
    "Choose everything yourself" fold (Key pair, Voice/Scale, Pattern, Tempo, the rest), "How it works" fold, sticky button row.
@@ -34,6 +34,7 @@ const MENU={
  gal:{i:'Play each target on its string. Mute the string you just played.',h:['String skipping. The booth is your fretboard: six rails are six strings, high E on top. A target pops up on its string, ringed to show when to hit it. Jump over the strings between and mute the one you just played, or it keeps ringing and costs you. Patterns skip a string, play octaves, or arpeggiate the chord the band is on. This game keeps its own journey.',JSCALE]},
  moon:{i:'Play each monster\'s note, strum a knight\'s chord, answer the boss\'s riff.',h:['Walk the castle in your key. Play each monster\'s note as it reaches your whip, strum the chord on a knight\'s shield, and answer the boss\'s riff. Low strings walk in as skeletons, high strings fly in as bats. Every stage is one scale position; the last climbs through all five.']},
  slide:{i:'Pick the first station, then slide to the next without picking again.',h:['Pick the first station, then slide to the next without picking again. The car rides your pitch.']},
+ leg:{i:'Pick one note, then pull off or hammer on to the next. No second pick.',h:['A river of stones. Each note is a stone: a pick is a jump with a splash, a hammer-on or pull-off is a light skip with no splash. Pull-offs and hammer-ons first, then trills, then runs through a scale position: going up, pick the first note on each string and hammer the rest; coming down, pick the first note and pull off the rest. Legato strictness decides how quiet your finger\'s snap must be next to your pick.']},
  harm:{i:'Touch the string lightly over the fret, pick, lift. Each harmonic lights a star.',h:['Lay a finger lightly on the string right over the fret, pick, and lift. Each harmonic lights a star.']},
  run:{i:'Pick the note as fast as you can to run. Mute the strings to jump the gap.',h:['Pick the note as fast as you can to run. When the gap comes, mute the strings to jump.']},
  dyn:{i:'Strum soft, then loud, to set your range. Then fly the kite through the lanterns.',h:['First strum soft, then loud, so the kite learns your range. Then fly it through soft, medium and loud lanterns. Hush means mute.']}};
@@ -55,6 +56,7 @@ function quickMenu(){const st=$('#pick'),w=st&&st.querySelector('.w');if(!w||w.d
  if(id=='moon'){const h=kids.find(n=>n.tagName=='H2'&&/Stage/.test(n.textContent));let n=h;while(n&&n!==go){add(n);n=n.nextElementSibling}}
  else if(id=='blast'){const s=kids.find(n=>n.classList.contains('stg'));add(el('How to play it','','h2'));add(s)}
  else if(id=='harm')add(by('Pattern'));
+ else if(id=='leg')add(by('Technique'));
  else if(/^(road|keep|gal|run)$/.test(id)){add(by('Where on the neck'));add(kids.find(n=>n.classList.contains('prev')))}
  /* everything else goes in the fold, in the order the game drew it (key pair, voice/scale, pattern, tempo, the rest) */
  const front=new Set([h1,intro,jc,play,go,fp,...sec]),rest=kids.filter(n=>!front.has(n)&&!n.classList.contains('or'));
