@@ -19,3 +19,4 @@
 dl{margin:10px 0 0}dl>div{display:grid;grid-template-columns:6.2em 1fr;gap:8px;padding:6px 0;border-top:1px solid #2d5560}dt{color:var(--soft)}dd{margin:0}
 .bt .fl{float:left;margin-right:12px}.bt .rn{text-align:right;color:var(--soft);margin:0}.bt .fl~.neck{clear:both}
 @media(max-aspect-ratio:11/10){.cvb{display:grid!important;grid-template-columns:1fr 1fr;left:12px!important;right:12px!important;transform:none!important;gap:8px}.cvb button{width:100%}}
+#cover .hubl{position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top));z-index:3;display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border-radius:22px;background:#0d0b26cc;border:2px solid #3d3a6e;color:#fff6e0;font:700 15px/1 "Trebuchet MS",Verdana,sans-serif;text-decoration:none}#cover .hubl:focus-visible{outline:3px solid #ffe27a}

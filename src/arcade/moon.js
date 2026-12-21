@@ -70,10 +70,10 @@ function mfPick(){window.PICKER=mfPick;const st=$('#pick'),un=Math.min(MFJ.un,MF
  st.hidden=false;$('#home').inert=true;st.style.setProperty('--key',DK());st.innerHTML=`<div class="w"><h1>Moonfall Castle</h1><p class="soft">${MF.how} Low strings walk in as skeletons, high strings fly in as bats. Every stage is one scale position; the last climbs through all five.</p>
  ${sg('dtap','Play with',[['0','My guitar'],['1','Tap the notes']])}
  <h2>Key pair</h2><div class="keys" role="group" aria-label="Key pair">${CIRC.map(k=>`<button data-mk="${k}" style="--kc:${KCOL[k]}" aria-pressed="${k==O.dkey}">${k} / ${relMin(k)}m</button>`).join('')}</div>
- ${sg('dsc','Voice',MFSC.map(k=>[k,DSC[k].n]))}
+ ${sg('dsc','Voice',MFSC.map(k=>[k,DSC[k].n]))}<p class="soft">${DSC[O.dsc].h}.</p>
  <h2>Stage</h2><div class="seg" role="group" aria-label="Stage">${MFS.map((x,i)=>`<button data-ms="${i}" aria-pressed="${i==MFST}" ${i>un?'disabled':''}>${i+1}. ${x.n}${i>un?' (locked)':''}</button>`).join('')}</div>
  <p class="soft">${MFS[MFST].n}: ${MFS[MFST].box=='walk'?'all five positions, climbing the neck':posName(MFS[MFST].box)}, ${MFS[MFST].bpm} BPM.${MFJ.best[MFST]?` Best: ${MFJ.best[MFST]}.`:''} Clear the boss to open the next stage.</p>
  <div class="prev"><div>${boardHTML(MFS[MFST].box=='walk'?dPos(0):dPos(MFS[MFST].box))}</div></div>
- <div class="go2"><button class="go" id="mfgo">Enter ${MFS[MFST].n}</button><button id="mfx">Back</button></div></div>`;
+ <div class="go2"><button class="go" id="mfgo">Enter ${MFS[MFST].n.replace(/^The /,"the ")}</button><button id="mfx">Back</button></div></div>`;
  st.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.mo){O[b.dataset.mo]=b.dataset.v;put('ga-set',O);return mfPick()}if(b.dataset.mk){O.dkey=b.dataset.mk;put('ga-set',O);return mfPick()}
   if(b.dataset.ms!=null){MFST=+b.dataset.ms;return mfPick()}if(b.id=='mfgo'){st.hidden=true;return start(GAMES.indexOf(MF))}if(b.id=='mfx'){st.hidden=true;$('#home').inert=false;window.PICKER=null;tiles()}}}

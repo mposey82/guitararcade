@@ -30,7 +30,7 @@ html='''<!DOCTYPE html>
 body{margin:0;background:#150f2c;color:#f6efe2;font:17px/1.55 "Nunito Sans","Trebuchet MS",sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Pixelify Sans","Trebuchet MS",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
 img{display:block;max-width:100%;image-rendering:pixelated}
-header{padding:36px max(5vw,16px) 22px}h1{font-size:clamp(34px,7vw,52px);color:#ffd98a}header p{max-width:62ch;margin:12px 0 0}
+header{padding:36px max(5vw,16px) 22px}.hubl{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;margin:-18px 0 10px;border-radius:22px;border:2px solid #4a3f7a;color:inherit;font-weight:700;text-decoration:none}.hubl:focus-visible{outline:3px solid #ffe27a}h1{font-size:clamp(34px,7vw,52px);color:#ffd98a}header p{max-width:62ch;margin:12px 0 0}
 nav{position:sticky;top:0;z-index:2;background:#150f2c;display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px);scrollbar-width:none}
 nav a{flex:none;display:grid;place-items:center;min-width:46px;padding:0 12px;white-space:nowrap;height:44px;border-radius:8px;background:var(--c);color:#150f2c;font-weight:700;text-decoration:none}
 a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -48,7 +48,7 @@ aside h3,h3{font-size:22px}aside p{margin:4px 0 0}
 @media(max-width:560px){.mg{grid-template-columns:minmax(0,1fr)}}@media(max-width:820px){.tx{grid-template-columns:minmax(0,1fr)}.ms{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
-<header><h1>Hollowstring field guide</h1><p>Each land has a key pair and a mode. The pair is a major key and its relative minor: the same seven notes with two homes. The mode is the land’s own voice. It uses those same notes, and it sets the mood, the look, the music and what lives there. Each home has its own magic, 24 in all, called by playing its scale. Five creatures in each land are found nowhere else.</p></header>
+<header><a class="hubl" href="../">All games</a><h1>Hollowstring field guide</h1><p>Each land has a key pair and a mode. The pair is a major key and its relative minor: the same seven notes with two homes. The mode is the land’s own voice. It uses those same notes, and it sets the mood, the look, the music and what lives there. Each home has its own magic, 24 in all, called by playing its scale. Five creatures in each land are found nowhere else.</p></header>
 <nav aria-label="Lands by key" id="nv"></nav><main id="m"></main>
 <script>{
 const D=__D__;

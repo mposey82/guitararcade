@@ -20,12 +20,12 @@ button:disabled{cursor:default}
 select{border-color:var(--line)}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 header :focus-visible,.tracks :focus-visible{outline-color:#fff}
-nav{display:flex;gap:4px}
+nav{display:flex;gap:4px}.hubl{display:inline-flex;align-items:center;min-height:44px;padding:4px 12px;border-radius:22px;border:2px solid rgba(255,255,255,.5);color:#fff;font-weight:700;text-decoration:none}
 nav a{color:#fff;text-decoration:none;padding:9px 12px;border-radius:9px;min-height:44px}
 nav a[aria-current]{background:#fff;color:#12202b}
 .tracks{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .tracks button{background:transparent;color:#fff;border-color:#ffffff80;padding:4px 12px}
-.tracks button[aria-pressed=true]{background:#fff;color:#12202b;border-color:#fff}
+.tracks button[aria-pressed=true]{background:#ffe27a;color:#12202b;border-color:#ffe27a;font-weight:700}
 .card{background:var(--card);border-radius:18px;padding:clamp(16px,3vw,30px)}
 .meta{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--soft);font-size:15px;margin-bottom:10px}
 .meta span:first-child{margin-right:auto}
@@ -71,7 +71,7 @@ svg [data-k]:focus-visible{outline:none;stroke:#ff7a63;stroke-width:3}
 @media(max-width:700px){.games{grid-template-columns:minmax(0,1fr)}nav a{padding-inline:10px}nav{gap:1px}.exp{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:5em minmax(0,1fr) 5.6em;gap:8px}.wrap{padding-inline:max(8px,env(safe-area-inset-left))}header,.tracks,#sync{padding-inline:8px}}
 </style></head><body>
 <div class="wrap">
-<header><h1>Guitar theory cards</h1><nav aria-label="Views"><a href="#practice">Practice</a><a href="#play">Play</a><a href="#explore">Explore</a><a href="#progress">Progress</a></nav></header>
+<header><a class="hubl" href="../">All games</a><h1>Guitar theory cards</h1><nav aria-label="Views"><a href="#practice">Practice</a><a href="#play">Play</a><a href="#explore">Explore</a><a href="#progress">Progress</a></nav></header>
 <main>
 <section id="v-practice"><div class="tracks" id="tracks" role="group" aria-label="Tracks to practice"></div><div class="card" id="card"></div></section>
 <section id="v-play" hidden><div class="games" id="play"></div></section>
@@ -313,7 +313,7 @@ function nextCard(){const now=Date.now(),end=day0(now,1),C=CARDS.filter(c=>on(c)
  const p=BY[prev];if(p&&on(p)&&s(p)&&(s(p).st!='r'||s(p).due<end))return p;
  if(ahead){const r=C.filter(c=>s(c)).sort((a,b)=>s(a).due-s(b).due);return r[0]||null}return null}
 function pick(){const c=nextCard();if(!c){cur=null;draw();return}const x=st(c.id),q=c.gen(x?x.reps:0);cur={c,q,sel:new Set(q.given||[]),done:false,les:!x&&!CARDS.some(k=>k.id!=c.id&&famOf(k.id)&&famOf(k.id)==famOf(c.id)&&st(k.id))?LES[famOf(c.id)]:null,reps:x?x.reps:0,study:!!q.study&&!x,t0:Date.now(),heard:false};draw();if(cur.q.ear&&!cur.les&&AC&&AC.state=='running'&&view=='practice'){cur.heard=true;play(q.snd)}}
-function tracks(){$('#tracks').innerHTML=Object.entries(TR).map(([k,n])=>{const c=counts(x=>x.track==k);return`<button data-tr="${k}" aria-pressed="${S.set.tr.includes(k)}">${n}${c.d+c.l?` (${c.d+c.l} due)`:''}</button>`}).join('')}
+function tracks(){const all=S.set.tr.length==Object.keys(TR).length;$('#tracks').innerHTML=`<button data-tr="all" aria-pressed="${all}">All topics</button>`+Object.entries(TR).map(([k,n])=>{const c=counts(x=>x.track==k);return`<button data-tr="${k}" aria-pressed="${!all&&S.set.tr.includes(k)}">${n}${c.d+c.l?` (${c.d+c.l} due)`:''}</button>`}).join('')}
 const tones=([r,q])=>`<div class="tones">${Q[q].d.map(x=>`<span>${spell(r,x)}<small>${dl(x)}</small></span>`).join('')}</div>`;
 const PIC=()=>$('#card').clientWidth-(innerWidth<600?32:60);
 function draw(){const el=$('#card');if(!cur){const c=counts(),td=today(),n=td.reduce((a,d)=>a+Object.values(d.k||{}).reduce((s,v)=>s+v[0],0),0),nx=CARDS.filter(on).map(c=>st(c.id)).filter(Boolean).map(x=>x.due).sort((a,b)=>a-b)[0];
@@ -331,7 +331,7 @@ function draw(){const el=$('#card');if(!cur){const c=counts(),td=today(),n=td.re
  if(q.kind=='choice')h+=`<div class="opts">${q.opts.map((o,i)=>`<button data-o="${i}" ${done&&!q.optSnd?'disabled':''} class="${done?(q.ans.includes(i)?'good':cur.sel.has(i)?'bad':''):''}">${o}</button>`).join('')}</div>`;
  if(q.kind=='pcs')h+=`<div class="keys">${(q.deg?['R','♭2','2 (9)','♭3','3','4','♭5','5','♯5 ♭6','6 (♭♭7)','♭7','7']:PCN).map((o,i)=>{const a=q.ans.includes(i),s=cur.sel.has(i);return`<button data-o="${i}" aria-pressed="${s}" ${done?'disabled':''} class="${done?(a?(s||cur.flip?'good':'miss'):s?'bad':''):s?'sel':''}">${o}</button>`}).join('')}</div>`;
  if(!done){h+=`<div class="row">${q.kind=='board'&&q.ans.length>1||q.kind=='pcs'&&!q.single?'<button class="go" data-a="check">Check</button><button data-a="clear">Clear</button>':''}<button data-a="give">Show answer</button>${last?'<button data-a="undo">Undo last grade</button>':''}</div>`;if(q.ear)h+='<p class="soft">No sound on a phone? Check the silent switch.</p>';h+=`<div class="row">${sty}</div>`}
- else{const s=cur.ms/1000;h+=`<div class="res ${cur.flip?'':cur.ok?'y':'n'}" role="status">${cur.ok?(cur.ms>c.sec*1000?`Right, in ${s.toFixed(1)} s. Aim for ${c.sec} s.`:`Right, in ${s.toFixed(1)} s.`):cur.flip?`Flipped after ${s.toFixed(1)} s. How did you do?`:cur.gave?'Here is the answer.':'Not this time.'}</div><p>${q.say}</p>${q.tones?tones(q.tones):''}`;if(q.ctx)h+=seg();
+ else{const s=cur.ms/1000;h+=`<div class="res ${cur.flip||cur.gave&&!cur.ok?'':cur.ok?'y':'n'}" role="status">${cur.ok?(cur.ms>c.sec*1000?`Right, in ${s.toFixed(1)} s. Aim for ${c.sec} s.`:`Right, in ${s.toFixed(1)} s.`):cur.flip?`Flipped after ${s.toFixed(1)} s. How did you do?`:cur.gave?'Here is the answer.':'Not this time.'}</div><p>${q.say}</p>${q.tones?tones(q.tones):''}`;if(q.ctx)h+=seg();
   const g=[['Again',1],['Hard',2],['Good',3],['Easy',4]],now=Date.now();h+=`<div class="grades">${g.map(([t,v])=>`<button data-g="${v}" class="${v==cur.sug?'go':''}">${t}<small>${gapT(sched(x||{},v,now),now)}</small></button>`).join('')}</div>`;
   if(q.reveal&&q.kind!='circle')h+=`<div class="pic">${q.reveal.board?seg()+board({...q.reveal.board,marks:lbl(q.reveal.board.marks,q.reveal.board.ctx)},{w}):circle({hit:q.reveal.circle,also:q.reveal.also})}</div>`;if(q.snd&&!q.ear)h+='<div class="row"><button data-a="play">Play it</button></div>'}
  el.innerHTML=h}
@@ -345,7 +345,7 @@ function tapK(k,foc){const{q}=cur;if(q.kind=='circle')tog(+k,true);else{if((q.gi
 function pickO(i){const{q}=cur;if(cur.done||cur.les){if(q.optSnd)play(q.optSnd[i]);return}if(q.ear&&!cur.heard){act('play');return}if(q.kind=='choice'||q.single)tog(i,true);else{tog(i);const e=$(`#card [data-o="${i}"]`);if(e)e.focus({preventScroll:true})}}
 $('#card').addEventListener('click',e=>{const b=e.target.closest('button,[data-k]');if(!b||!b.isConnected)return;if(b.dataset.a)act(b.dataset.a);else if(b.dataset.g)grade(+b.dataset.g);else if(b.dataset.o)pickO(+b.dataset.o);else if(b.dataset.k!=null)tapK(b.dataset.k)});
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/SELECT|INPUT/.test(e.target.tagName))return;const k=e.target.dataset&&e.target.dataset.k;if(k!=null&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(view=='explore')exTap(k);else if(view=='play'){tapG(k);const n=$(`#play [data-k="${k}"]`);if(n)n.focus({preventScroll:true})}else tapK(k,true);return}if(view=='play'&&g&&g.m=='dash'&&+e.key>=1&&+e.key<=g.q.o.length&&!e.repeat){dashPick(+e.key-1);return}if(view!='practice'||!cur||cur.study||cur.les||e.repeat)return;const n=+e.key;if(cur.done&&n>=1&&n<=4)grade(n);else if(!cur.done&&cur.q.kind=='choice'&&n>=1&&n<=cur.q.opts.length)pickO(n-1);else if(e.key=='p'&&cur.q.snd&&(cur.done||cur.q.ear))act('play')});
-$('#tracks').addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(!b)return;const k=b.dataset.tr,s=new Set(S.set.tr);s.has(k)?s.delete(k):s.add(k);S.set={...S.set,tr:Object.keys(TR).filter(x=>s.has(x)),t:Date.now()};save('settings',S.set);tracks();if(!cur||!on(cur.c))pick();else draw()});
+$('#tracks').addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(!b)return;const K=Object.keys(TR),k=b.dataset.tr;let s=new Set(S.set.tr);if(k=='all')s=new Set(K);else if(s.size==K.length)s=new Set([k]);else{s.has(k)?s.delete(k):s.add(k);if(!s.size)s=new Set(K)}S.set={...S.set,tr:K.filter(x=>s.has(x)),t:Date.now()};save('settings',S.set);tracks();if(!cur||!on(cur.c))pick();else draw()});
 /* ---------- explore ---------- */
 const KORD=['major','minor','mpent','Mpent','blues','Mblues','harm','mel','dorian','mixo','lydian','phrygian','locrian'], kinds=v=>`<optgroup label="Scales">${KORD.map(x=>opt('s-'+x,SC[x].n,v)).join('')}</optgroup><optgroup label="Chords">${Object.keys(Q).map(x=>opt('c-'+x,Q[x].n,v)).join('')}</optgroup>`;
 let ex={r:'A',t:'s-minor',pos:'all'};
