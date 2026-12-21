@@ -2,12 +2,19 @@
 O={gpat:'skip',dkey:'G',dsc:'mpent',droute:'0',dpat:'up',dsub:'1',dbpm:'70',dlab:'fret',dtap:'0',...O};
 const MAJ7=[0,2,4,5,7,9,11];
 /* each scale: its home degree in the parent major key (1 = Ionian, 6 = Aeolian), and the key pair it lives in */
-const DSC={Mpent:{n:'Major pentatonic',c:1,g:'M'},major:{n:'Major (Ionian)',c:1,g:'M'},
- mpent:{n:'Minor pentatonic',c:6,g:'m'},blues:{n:'Minor blues',c:6,g:'m'},minor:{n:'Natural minor (Aeolian)',c:6,g:'m'},harm:{n:'Harmonic minor',c:6,g:'m'},
- dor:{n:'Dorian',c:2,g:'x'},phr:{n:'Phrygian',c:3,g:'x'},lyd:{n:'Lydian',c:4,g:'x'},mix:{n:'Mixolydian',c:5,g:'x'},loc:{n:'Locrian',c:7,g:'x'}};
-const DORD=['mpent','Mpent','blues','minor','major','dor','mix','lyd','phr','harm','loc'];
+const DSC={Mpent:{n:'Major pentatonic',c:1,g:'M'},Mblues:{n:'Major blues',c:1,g:'M'},major:{n:'Major (Ionian)',c:1,g:'M'},
+ mpent:{n:'Minor pentatonic',c:6,g:'m'},blues:{n:'Minor blues',c:6,g:'m'},minor:{n:'Natural minor (Aeolian)',c:6,g:'m'},harm:{n:'Harmonic minor',c:6,g:'m'},mel:{n:'Melodic minor',c:6,g:'m'},
+ dor:{n:'Dorian',c:2,g:'x'},phr:{n:'Phrygian',c:3,g:'x'},lyd:{n:'Lydian',c:4,g:'x'},mix:{n:'Mixolydian',c:5,g:'x'},loc:{n:'Locrian',c:7,g:'x'},
+ pdom:{n:'Phrygian dominant',c:3,g:'h'}};
+/* K-042 (owner 2026-12-21: "Some or all of the scale-focused games, let's expand which scales"): major blues, melodic minor and Phrygian dominant join; Hollowstring keeps its own short list */
+const DORD=['mpent','Mpent','blues','Mblues','minor','major','dor','mix','lyd','phr','harm','mel','pdom','loc'];
 /* modes reuse the parent major key's five CAGED positions, so the shapes you know carry over */
 [['dor',2],['phr',4],['lyd',5],['mix',7],['loc',11]].forEach(([k,o])=>PF[k]=(i,r)=>majPos(i,mod(r-o,12)));
+/* raise one scale degree (semitones above the root) by a fret, keeping it in the hand: the note moves up a fret, or onto the next string if that sits closer to the shape */
+const raiseDeg=(b,r,n)=>{const c=b.reduce((t,x)=>t+x.f,0)/b.length;return byPitch(b.map(x=>{if(mod(OPEN[x.s]+x.f-r,12)!=n)return x;const u={s:x.s,f:x.f+1};if(x.s==5)return u;const v={s:x.s+1,f:x.f+1-(OPEN[x.s+1]-OPEN[x.s])};return v.f>=0&&Math.abs(v.f-c)<Math.abs(u.f-c)?v:u}))};
+PF.mel=(i,r)=>raiseDeg(raiseDeg(minPos(i,r),r,8),r,10);
+/* Phrygian dominant is harmonic minor from its 5th: E Phrygian dominant uses A harmonic minor's notes */
+PF.pdom=(i,r)=>harmPos(i,mod(r+5,12));
 const dPar=()=>pc(O.dkey),dRootPc=()=>mod(dPar()+MAJ7[DSC[O.dsc].c-1],12),dRootName=()=>spell(O.dkey,[DSC[O.dsc].c,MAJ7[DSC[O.dsc].c-1]]),
  DK=()=>KCOL[O.dkey]||'#ffe27a',dPair=()=>`${O.dkey} / ${relMin(O.dkey)}m`;
 const DEG=['R','♭2','2','♭3','3','4','♭5','5','♭6','6','♭7','7'],SD={0:1,1:2,2:2,3:3,4:3,5:4,6:5,7:5,8:6,9:6,10:7,11:7};
@@ -40,9 +47,9 @@ const ROUTE=r=>r=='walk'?[0,1,2,3,4,3,2,1]:r=='diag'?['dg0','dg1']:r=='str'?['s0
 /* ---------- progressions under the scale, centred on the scale's own home chord ---------- */
 const DPHR={1:PHR.M,6:PHR.m,2:[[2,5,2,5],[2,5,4,2],[2,1,2,5],[2,4,5,2],[2,6,5,2],[2,2,5,5],[2,5,1,2]],3:[[3,4,3,4],[3,4,2,3],[3,2,4,3],[3,3,4,4],[3,6,4,3]],
  4:[[4,5,4,5],[4,5,1,4],[4,5,3,4],[4,4,5,5],[4,2,5,4]],5:[[5,4,5,4],[5,4,1,5],[5,5,4,1],[5,2,4,5],[5,1,4,5]],7:[[7,1,7,1],[7,4,3,7],[7,7,1,1]]};
-const HARM=[[6,2,3,6],[6,3,6,3],[6,4,3,3],[2,3,6,6],[6,6,2,3]],BLUES12=[6,6,6,6,2,2,6,6,3,2,6,3],DQ=['maj','min','min','maj','maj','min','dim'];
-function dChordOf(d){let q=DQ[d-1];if(O.dsc=='harm'&&d==3)q='maj';return{R:spell(O.dkey,[d,MAJ7[d-1]]),q,d}}
-function dWrite(s){let D;const c=DSC[O.dsc].c;if(O.dsc=='blues')D=BLUES12.slice();else{const T=O.dsc=='harm'?HARM:DPHR[c];D=T[Math.random()*T.length|0].slice();if(Math.random()<.2){const j=1+(Math.random()*2|0);D[j+1]=D[j]}if(s.dph%2==1&&Math.random()<.7)D[3]=c}
+const HARM=[[6,2,3,6],[6,3,6,3],[6,4,3,3],[2,3,6,6],[6,6,2,3]],BLUES12=[6,6,6,6,2,2,6,6,3,2,6,3],MBLUES12=[1,1,1,1,4,4,1,1,5,4,1,5],MELP=[[6,2,3,6],[6,3,6,3],[6,2,6,3],[2,3,6,6],[6,6,2,3]],DQ=['maj','min','min','maj','maj','min','dim'];
+function dChordOf(d){let q=DQ[d-1];if(/^(harm|mel|pdom)$/.test(O.dsc)&&d==3)q='maj';if(O.dsc=='mel'&&d==2)q='maj';return{R:spell(O.dkey,[d,MAJ7[d-1]]),q,d}}
+function dWrite(s){let D;const c=DSC[O.dsc].c;if(O.dsc=='blues')D=BLUES12.slice();else if(O.dsc=='Mblues')D=MBLUES12.slice();else{const T=O.dsc=='harm'?HARM:O.dsc=='mel'?MELP:DPHR[c];D=T[Math.random()*T.length|0].slice();if(Math.random()<.2){const j=1+(Math.random()*2|0);D[j+1]=D[j]}if(s.dph%2==1&&Math.random()<.7)D[3]=c}
  s.dph=(s.dph||0)+1;for(const d of D){const ch=dChordOf(d);s.TL.push({...ch,b:s.cb,len:4});s.cb+=4}}
 /* ---------- the run ---------- */
 const ldJ=k=>{try{return{jn:null,runs:[],ns:{},...JSON.parse(localStorage.getItem(k)||'{}')}}catch(e){return{jn:null,runs:[],ns:{}}}};let JDN=ldJ('ga-drive'),JDS=ldJ('ga-skip'),JD=JDN,JK='ga-drive';const useJ=g=>{if(g=='gal'){JD=JDS;JK='ga-skip'}else{JD=JDN;JK='ga-drive'}},saveD=()=>{put(JK,JD);if(JK=='ga-skip')JDS=JD;else JDN=JD};let DSTART=false;
@@ -100,12 +107,12 @@ function dEnd(s){s.over=true;const gid=G?G.id:'road';mRun(s,gid);riffEnd();bandO
 /* ---------- the menu ---------- */
 function dJourneyUI(){const j=JD.jn,R=JD.runs.slice(0,8);return`<div class="jc" style="--k:${j?KCOL[j.key]:DK()}"><div><b>Journey</b>${j?`<span><span class="pp">${j.key} / ${relMin(j.key)}m</span> ${dDesc(j)}.</span>`:`<span>Starts with the minor pentatonic, first position, at 60 BPM, in the key you pick below. As notes land it raises the tempo, then changes the pattern, then moves you up the neck, joins the positions, and opens new scales and modes.</span>`}${R.length?`<span class="jr">${R.map(r=>`<i class="${r.up}" title="${r.acc}% landed, ${r.ob}% on the beat">${r.acc}</i>`).join('')}</span>`:''}</div><div class="jb"><button class="go" id="dj">${j?'Continue':'Start'}</button>${j?'<button id="djr">Restart in the key below</button>':''}</div></div><h2 class="or">Or choose your own</h2>`}
 function dpick(gid='road'){window.PICKER=()=>dpick(gid);useJ(gid);const KEEP=gid=='keep',GAL=gid=='gal',TTL=GAL?'Neon Gallery':KEEP?'Fret Keep':'Night Drive';if(GAL&&!PSK[O.gpat])O.gpat='skip';if(!GAL&&!PATS[O.dpat])O.dpat='up';const st=$('#pick'),sc=st.hidden?0:st.scrollTop,sg=(k,l,opts)=>`<div class="seg" role="group" aria-label="${l}"><span class="sl">${l}</span>${opts.map(([v,t])=>`<button data-o="${k}" data-v="${v}" aria-pressed="${O[k]==v}">${t}</button>`).join('')}</div>`;
- O.root=String(dRootPc());const rel=relMin(O.dkey),grp=g=>Object.entries(DSC).filter(([k,v])=>v.g==g).map(([k,v])=>[k,v.n+(v.g=='x'?`, home ${spell(O.dkey,[v.c,MAJ7[v.c-1]])}`:'')]);
+ O.root=String(dRootPc());const rel=relMin(O.dkey),grp=g=>Object.entries(DSC).filter(([k,v])=>v.g==g).map(([k,v])=>[k,v.n+(/[xh]/.test(v.g)?`, home ${spell(O.dkey,[v.c,MAJ7[v.c-1]])}`:'')]);
  st.hidden=false;$('#home').inert=true;st.style.setProperty('--key',DK());st.innerHTML=`<div class="w"><h1>${TTL}</h1><p class="soft">${GAL?'String skipping. The booth is your fretboard: six rails are six strings, high E on top. A target pops up on its string, ringed to show when to hit it. Jump over the strings between and mute the one you just played, or it keeps ringing and costs you. Patterns skip a string, play octaves, or arpeggiate the chord the band is on.':KEEP?'The castle is your fretboard. Each floor is a string, high E on top, and the candles are the scale, so a position is a room you can see whole. Bats fly in on the beat; play the note and the whip finds its candle. Chord tones burn in the key colour as the band changes chords.':'Scales live in a key pair, like chords do. A band plays the key\'s progressions under you, chord tones glow, and the whole position stays in view below the road.'}${GAL?' This game keeps its own journey.':' The journey is shared between Night Drive and Fret Keep.'}</p>${dJourneyUI()}
 ${sg('dtap','Play with',[['0','My guitar'],['1',KEEP?'Tap the candles':GAL?'Tap the targets':'Tap the fretboard']])}
 <h2>Key pair</h2><div class="keys" role="group" aria-label="Key pair">${CIRC.map(k=>`<button data-dk="${k}" style="--kc:${KCOL[k]}" aria-pressed="${k==O.dkey}">${k} / ${relMin(k)}m</button>`).join('')}</div>
-<h2><span class="pp">${dPair()}</span> voices</h2>${sg('dsc',`Major home, ${O.dkey}`,grp('M'))}${sg('dsc',`Minor home, ${rel}m`,grp('m'))}${sg('dsc','Modes: same notes, another home',grp('x'))}
-<p class="soft">${DSC[O.dsc].n} from ${dRootName()}. ${DSC[O.dsc].g=='x'?`Same notes as ${O.dkey} major. The band centres on ${dRootName()}, so you hear the mode's colour.`:''}</p>
+<h2><span class="pp">${dPair()}</span> voices</h2>${sg('dsc',`Major home, ${O.dkey}`,grp('M'))}${sg('dsc',`Minor home, ${rel}m`,grp('m'))}${sg('dsc','Modes: same notes, another home',grp('x'))}${sg('dsc',`From ${rel}m harmonic minor, another home`,grp('h'))}
+<p class="soft">${DSC[O.dsc].n} from ${dRootName()}. ${DSC[O.dsc].g=='x'?`Same notes as ${O.dkey} major. The band centres on ${dRootName()}, so you hear the mode's colour.`:DSC[O.dsc].g=='h'?`Same notes as ${rel} harmonic minor. The band centres on ${dRootName()} major, the Spanish and metal sound.`:''}</p>
 ${sg('droute','Where on the neck',[0,1,2,3,4].map(i=>[String(i),PN(O.dsc,i)]).concat([['walk','Move through all five'],['diag','Diagonal, climbing the neck'],['str','Along one string']]))}
 <div class="prev">${(/^\d$/.test(O.droute)?[+O.droute]:ROUTE(O.droute).filter((x,i,a)=>a.indexOf(x)==i)).map(i=>`<div><span class="soft">${posName(i)}</span>${boardHTML(dPos(i))}</div>`).join('')}</div>
 ${GAL?sg('gpat','Pattern',Object.entries(PSK)):sg('dpat','Pattern',Object.entries(PATS))}${sg('dlab','Notes show',[['fret','Fret number'],['deg','Degree (R, ♭3, 5)'],['note','Note name'],['dots','Dots only']])}
