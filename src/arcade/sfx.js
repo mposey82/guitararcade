@@ -15,6 +15,7 @@ const FX={
  harm:at=>{for(let i=0;i<4;i++)fxTone(at+i*.04,3000+Math.random()*3000,3000+Math.random()*3000,.18,.05)},                          /* sparkle */
  run:at=>{fxTone(at,2600,3800,.12,.08)},                                                                                          /* a light hop */
  dyn:at=>{fxNoise(at,.18,.06,0,3200)},                                                                                            /* wind in the kite */
+ leg:at=>{fxTone(at,2600,3800,.12,.08)},                                                                                           /* the same light hop as the runner, measured already */
  lamp:at=>{fxTone(at,3300,3300,.35,.07);fxTone(at,4400,4400,.25,.04)},
  bend:at=>{fxTone(at,2900,2900,.5,.07);fxTone(at,3870,3870,.4,.04)}};
 let fxLast=0;
