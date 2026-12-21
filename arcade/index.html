@@ -208,7 +208,7 @@ function micOff(m){if(str)str.getTracks().forEach(t=>{t.onended=null;t.stop()});
 function listen(now){inp.note=null;inp.onset=false;inp.onDone=false;if(!an)return;an.getFloatTimeDomainData(tb);let e=0,h=0;for(let i=0;i<2048;i++){const v=tb[i]*tb[i];e+=v;if(i>=1536)h+=v}const rms=inp.rms=Math.sqrt(e/2048),sh=Math.sqrt(h/512);
  if(auto){quiet.push(rms);if(now>auto){auto=0;quiet.sort((a,b)=>a-b);gate=Math.min(.05,Math.max(.0025,quiet[quiet.length>>1]*3))}}
  top_=Math.max(gate*8,top_*.9997,rms);inp.level=rms<gate?0:Math.min(1,Math.log(rms/gate)/Math.log(top_/gate));
- if(onN>0){onP=Math.max(onP,sh);if(--onN==0){inp.onK=Math.sqrt(Math.max(0,onP*onP-onE*onE));inp.onDone=true}}/* K-043: the strength of an onset = the energy it added on top of the ringing note (in quadrature), read over its first four frames; inp.onDone is true once on the frame it is known */
+ inp.sh=sh;if(onN>0){onP=Math.max(onP,sh);if(--onN==0){inp.onK=onP;inp.onDone=true}}/* K-043: the strength of an onset = the loudest short-window level (sh, the last 512 samples) in its first four frames, so a pull-off or hammer-on can be compared with the pick that started the note; inp.onDone is true once, on the frame it is known */
 if(sh>gate*1.3&&sh>env*1.7&&now-lastOn>90&&!(window.selfHit&&selfHit(now))){onE=env;onP=sh;onN=4;inp.onset=true;lastOn=now;cnt=0;held=null;xd=0;xc=null;xn=0}env=env*.86+sh*.14;inp.since=(now-lastOn)/1000;
  const p=rms>gate?pitch(tb,AC.sampleRate):null;if(p&&p.clear>.82){lost=0;inp.midi=p.midi;inp.clear=p.clear;const r=Math.round(p.midi);if(r===cand)cnt++;else{cand=r;cnt=1}if(cnt>=3&&r!==held){held=r;inp.note=r}}else if(++lost>5){inp.midi=null;cand=null;cnt=0;if(rms<gate)held=null}if(!xd&&inp.since<(G&&G.id=='leg'?3:.6)&&rms>gate&&window.EXPECT)xHear();
  if(rms>gate&&inp.since>.16&&inp.since<2.5){af.getFloatFrequencyData(fb);inp.chroma=chroma(fb,AC.sampleRate,16384)}else inp.chroma=null}
@@ -379,8 +379,8 @@ const GAMES=[
 const fresh=g=>({score:0,hits:0,combo:0,lives:5,say:'',fx:[],pop:[],k:0,shake:0,...g.make()});
 function ctxOf(el){const r=Math.min(3,devicePixelRatio||1),W=el.clientWidth,H=el.clientHeight;if(el.width!=Math.round(W*r)||el.height!=Math.round(H*r)){el.width=Math.round(W*r);el.height=Math.round(H*r)}const c=el.getContext('2d');c.setTransform(r,0,0,r,0,0);return[c,W,H]}
 /* the cabinets play themselves */
-const KEEP=['note','midi','onset','chroma','since'];
-function botStep(g,s,dt){const o=KEEP.map(k=>inp[k]);inp.note=null;inp.onset=false;inp.chroma=null;inp.since=9;if(g.id!='bend')inp.midi=null;g.bot(s,dt);g.step(s,dt);tick(s,dt);KEEP.forEach((k,i)=>inp[k]=o[i])}
+const KEEP=['note','midi','onset','chroma','since','onDone','onK','sh'];
+function botStep(g,s,dt){const o=KEEP.map(k=>inp[k]);inp.note=null;inp.onset=false;inp.onDone=false;inp.chroma=null;inp.since=9;if(g.id!='bend')inp.midi=null;g.bot(s,dt);g.step(s,dt);tick(s,dt);KEEP.forEach((k,i)=>inp[k]=o[i])}
 let ATT=[];function tiles(){if(window.mUI)mUI();$('#tiles').innerHTML=GAMES.map((g,i)=>`<div class="cabw"><button class="cab" style="--c:${g.c}" data-g="${i}"><span class="mq">${g.name}</span><span class="scr"><canvas aria-hidden="true"></canvas></span><span class="deck"><b>${g.skill}</b><span>${g.how}</span><em>${B[g.id]?'Best: '+(+B[g.id]):'No score yet'}</em></span></button><button class="watch" data-w="${i}" aria-label="Watch ${g.name} play itself">▶ Watch a demo</button></div>`).join('');ATT=[...document.querySelectorAll('.cab canvas')].map((el,i)=>{const s=fresh(GAMES[i]);for(let k=0;k<(calm?260:170);k++)botStep(GAMES[i],s,.033);return{el,s}});attract(0)}
 function attract(dt){ATT.forEach(({el,s},i)=>{const b=el.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)return;if(dt)botStep(GAMES[i],s,dt);if(s.hits>30||s.lives<3)ATT[i].s=fresh(GAMES[i]);const[c,W,H]=ctxOf(el),say=s.say;s.say=' ';GAMES[i].draw(c,s,W,H);s.say=say})}
 let lock=null,LAST=false;const keepLv=()=>{if(S.drill)return;const k=lvk();if(S.hits>(+LV[k]||0)){LV[k]=S.hits;put('ga-fam',LV)}};const awake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch(e){}};
@@ -970,6 +970,8 @@ Object.assign(GNAME,{slide:'Cable Line',harm:'Star Chimes',run:'Rooftop Runner',
 const LEGS={f:.8,n:.6,s:.4};/* a snap weaker than this share of your own pick counts as legato. One constant (and the "Legato strictness" choice): it is tuned on the owner's guitar, K-017 style */
 const LEG=()=>LEGS[O.leg]||LEGS.n;
 O={lmode:'1',lop:'mix',ltr:'2',ltb:'1',leg:'n',...O};
+const LGLVL=()=>LEG()+.1;/* the second rule: a hammered or pulled note is quieter than your pick. A new note louder than this share of the pick is a pick on top (it needs no onset, which a pick on a ringing string often lacks) */
+const LGREF=250;/* ms after your pick in which another onset is the same pick ringing in (a pick often triggers the detector twice, about 100 ms apart) */
 const lgF=f=>f?`fret ${f}`:'open';
 /* where the stones sit (fractions of the width). A trill hops between two stones */
 function lgSX(E,i){const n=E.mode=='3'?2:E.seq.length,k=E.mode=='3'?i%2:i,sp=Math.min(.26,.72/Math.max(1,n-1));return .5+(k-(n-1)/2)*sp}
@@ -998,12 +1000,12 @@ function lgDone(s,E){const spb=60/s.bpm,ob=Math.abs((tOnB(s,E.pt)-E.b0)*spb)<tWi
  s.say=ob?(E.mode=='3'?'Smooth trill, and on the beat':'Smooth, and on the beat'):'Smooth. Pick on the beat for the bonus';lgHome(s)}
 /* an onset has been measured: a pick, or the snap of a pull-off? */
 function lgOn(s,E){const po=s.po;if(E.ph==0){s.pk={t:po.t,k:po.k,used:0};return}
- if(E.ph==1){if(po.k<E.P*LEG()&&po.rg){E.snaps++;return}lgFail(s,E,'That was a new pick. Let the finger do it.')}}
+ if(E.ph==1){if(po.t-E.pt<LGREF){E.P=Math.max(E.P,po.k);return}/* the pick's own second trigger */if(po.k<E.P*LEG()&&po.rg){E.snaps++;return}lgFail(s,E,'That was a new pick. Let the finger do it.')}}
 const LG={id:'leg',name:'Stepping Stones',c:'#38c8c0',skill:'Legato',how:'Pick once, then pull off, hammer on or trill with your fretting hand. No second pick.',
  make:()=>({nb:6,E:null,hx:.07,hf:.07,ht:.07,hk:1,hb:0,rgp:0,po:null,pk:null}),
  bot(s,dt){const E=s.E;if(s.bq>0){s.bq-=dt;if(s.bq<=0){inp.onDone=true;inp.onK=s.bk}}
-  if(!E||E.ph==2){inp.midi=null;return}const u=s.tb-E.b0;if(u<-.05){inp.midi=null;return}
-  const i=Math.min(E.seq.length-1,Math.floor(Math.max(0,u)/E.sb)),t=E.seq[i];inp.midi=t.m;inp.level=.6;
+  inp.sh=0;if(!E||E.ph==2){inp.midi=null;return}const u=s.tb-E.b0;if(u<-.05){inp.midi=null;return}
+  const i=Math.min(E.seq.length-1,Math.floor(Math.max(0,u)/E.sb)),t=E.seq[i];inp.midi=t.m;inp.level=.6;inp.sh=.3;
   if(!E.bp){E.bp=1;E.bi=0;inp.onset=true;s.bq=.066;s.bk=1}else if(i!=E.bi){E.bi=i;if(i%2==0){inp.onset=true;s.bq=.066;s.bk=.3}}},
  step(s,dt){tBeat(s,dt);if(s.tb<s.firstB-.6){s.rgp=inp.level>0;return}
   if(s.hdelay>0)s.hdelay-=dt;else s.hk=Math.min(1,s.hk+dt/(s.hb?.28:.16));s.hx=s.hf+(s.ht-s.hf)*(1-(1-s.hk)**2);
@@ -1011,12 +1013,13 @@ const LG={id:'leg',name:'Stepping Stones',c:'#38c8c0',skill:'Legato',how:'Pick o
   if(inp.onset)s.po={t:now,rg:s.rgp,done:0};if(inp.onDone&&s.po&&!s.po.done){s.po.done=1;s.po.k=Math.max(1e-5,inp.onK||0);lgOn(s,E)}
   const pend=s.po&&!s.po.done;
   if(E.ph==0){const t=E.seq[0];
-   if(m!=null&&Math.abs(m-t.m)<.45&&s.pk&&!s.pk.used&&now-s.pk.t<600&&s.tb>E.b0-.6){s.pk.used=1;E.ph=1;E.i=1;E.P=s.pk.k;E.pt=s.pk.t;E.hold=0;E.quiet=0;lgHop(s,E,0,1);s.say=E.mode=='3'?`Now trill, ${E.need} changes`:`Now ${E.mode=='4'?(E.dir=='up'?'hammer':'pull off'):E.mode=='2'?'hammer on':E.mode=='1'?'pull off':'change'} to ${lgF(E.seq[1].f)}`}
+   if(m!=null&&Math.abs(m-t.m)<.45&&s.pk&&!s.pk.used&&now-s.pk.t<600&&s.tb>E.b0-.6){s.pk.used=1;E.ph=1;E.i=1;E.P=s.pk.k;E.pt=s.pk.t;E.hist=[];E.hold=0;E.quiet=0;lgHop(s,E,0,1);s.say=E.mode=='3'?`Now trill, ${E.need} changes`:`Now ${E.mode=='4'?(E.dir=='up'?'hammer':'pull off'):E.mode=='2'?'hammer on':E.mode=='1'?'pull off':'change'} to ${lgF(E.seq[1].f)}`}
    else if(s.tb>E.b0+1){lgFail(s,E,`Start on ${lgF(t.f)} of the ${STR[t.s]} string`,1)}}
   else if(E.ph==1){const t=E.seq[E.i];
    if(m==null){E.quiet+=dt;if(E.quiet>.45)lgFail(s,E,'The note died. Keep the string ringing',1)}else E.quiet=0;
    if(E.ph==1){const on=(m!=null&&Math.abs(m-t.m)<.4)||inp.note===t.m;
-    if(on&&!pend){E.hold+=dt;if(E.hold>.05||inp.note===t.m){E.i++;E.hold=0;xd=0;xc=null;xn=0;lgHop(s,E,E.i-1,0);s.cnt=E.i-1;if(E.i>=E.seq.length)lgDone(s,E)}}else E.hold=0;
+    E.hist.push(inp.sh||0);if(E.hist.length>18)E.hist.shift();/* the level of the last 18 frames */
+    if(on&&!pend){E.hold+=dt;if(E.hold>.05||inp.note===t.m){{const now=Math.max(...E.hist.slice(-4));E.rise=E.P?now/E.P:0;if(E.rise>LGLVL()){lgFail(s,E,'That was a new pick. Let the finger do it.');return}}E.i++;E.hold=0;xd=0;xc=null;xn=0;lgHop(s,E,E.i-1,0);s.cnt=E.i-1;if(E.i>=E.seq.length)lgDone(s,E)}}else E.hold=0;
     if(E.ph==1&&s.tb>E.dl){const t2=E.seq[E.i];lgFail(s,E,E.mode=='3'?`Only ${E.i-1} of ${E.need} changes. Keep the fingers going`:`Missed ${lgF(t2.f)}. Keep pressing and ${E.seq[E.i].m>E.seq[E.i-1].m?'hammer on':'pull off'}`,1)}}}
   s.rgp=inp.level>0},
  draw(c,s,W,H){const kc=DK(),E=s.E,z0=s.hx==null?.07:s.hx;

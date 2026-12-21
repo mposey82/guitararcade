@@ -206,6 +206,8 @@ r("[hidden]{display:none!important}","#pshow{position:fixed;left:50%;transform:t
 # K-043 Stepping Stones: how hard each onset was, so a pull-off's snap can be told from a new pick
 r("lost=0,xd=0,xc=null,xn=0;","lost=0,xd=0,xc=null,xn=0,onE=0,onP=0,onN=0;")
 r("function listen(now){inp.note=null;inp.onset=false;","function listen(now){inp.note=null;inp.onset=false;inp.onDone=false;")
-r("if(sh>gate*1.3&&sh>env*1.7&&now-lastOn>90&&!(window.selfHit&&selfHit(now))){","if(onN>0){onP=Math.max(onP,sh);if(--onN==0){inp.onK=Math.sqrt(Math.max(0,onP*onP-onE*onE));inp.onDone=true}}/* K-043: the strength of an onset = the energy it added on top of the ringing note (in quadrature), read over its first four frames; inp.onDone is true once on the frame it is known */\nif(sh>gate*1.3&&sh>env*1.7&&now-lastOn>90&&!(window.selfHit&&selfHit(now))){onE=env;onP=sh;onN=4;")
+r("if(sh>gate*1.3&&sh>env*1.7&&now-lastOn>90&&!(window.selfHit&&selfHit(now))){","inp.sh=sh;if(onN>0){onP=Math.max(onP,sh);if(--onN==0){inp.onK=onP;inp.onDone=true}}/* K-043: the strength of an onset = the loudest short-window level (sh, the last 512 samples) in its first four frames, so a pull-off or hammer-on can be compared with the pick that started the note; inp.onDone is true once, on the frame it is known */\nif(sh>gate*1.3&&sh>env*1.7&&now-lastOn>90&&!(window.selfHit&&selfHit(now))){onE=env;onP=sh;onN=4;")
 r("&&inp.since<.6&&rms>gate&&window.EXPECT)xHear();","&&inp.since<(G&&G.id=='leg'?3:.6)&&rms>gate&&window.EXPECT)xHear();")
+r("const KEEP=['note','midi','onset','chroma','since'];","const KEEP=['note','midi','onset','chroma','since','onDone','onK','sh'];")
+r("function botStep(g,s,dt){const o=KEEP.map(k=>inp[k]);inp.note=null;inp.onset=false;","function botStep(g,s,dt){const o=KEEP.map(k=>inp[k]);inp.note=null;inp.onset=false;inp.onDone=false;")
 open('../../arcade/index.html','w').write(o)
