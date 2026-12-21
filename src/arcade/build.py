@@ -101,6 +101,9 @@ r("[hidden]{display:none!important}",""".pp{display:inline-block;background:var(
 .prev{display:grid;gap:10px;margin:8px 0 14px;background:#1e1440;border-radius:10px;padding:10px}.prev .soft{font-size:13px}.prev .fb .c{height:20px}.prev .fb .c b{width:19px;height:19px;font-size:10px}
 @media (prefers-reduced-motion:reduce){.fb .c.hit b{animation:none}}
 .prev .fb{width:100%}#bp::after{content:' bpm';font-size:10px;font-weight:600;opacity:.8}@media (max-width:480px){.hud #hd{font-size:16px}#bpmw b{min-width:3.2em}}
+/* K-028: score and hearts sit together; on a phone the hearts stack under the score, the buttons never shrink, only the combo gives way */
+#hl{display:flex;align-items:center;gap:12px;flex:none}.hud>button,#bpmw,#bpmw button{flex-shrink:0}.hud #hd{min-width:0;overflow:hidden;white-space:nowrap}
+@media (max-width:480px){#hl{flex-direction:column;align-items:flex-start;gap:3px}.hud b#sc{font-size:22px}#li i{width:11px;height:12px}.hud{gap:6px}}
 #pads .fb button.c{min-height:0;font-size:inherit;padding:0;height:15px}#pads .fb.tap button.c{height:26px}
 .miss{margin:6px 0 22px}.miss h2{margin-bottom:4px}.ml{display:grid;gap:10px}.mi{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;background:#2a1b54;border-radius:12px;padding:10px 14px;border-left:5px solid var(--key,#ffe27a)}
 .mi .mg{grid-column:1/-1;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#cdbff0}.mi b{font-size:17px;line-height:1.3}.mi .mb{grid-column:1;height:8px;background:#ffffff1a;border-radius:4px;overflow:hidden}.mi .mb i{display:block;height:100%;background:var(--key,#ffe27a)}.mi .soft{grid-column:1;font-size:13px}.mi button{grid-column:2;grid-row:2/5;min-width:84px}
