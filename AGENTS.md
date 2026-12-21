@@ -1,6 +1,6 @@
 # AGENTS.md: rules for the Guitar arcade repo
 
-Guitar-learning games for one player (the owner), played on a phone with a real guitar through the mic: the **arcade** (10 games and a tuner), **Hollowstring** (a JRPG), the **field guide**, the **theory cards** and the **hub**. Served by GitHub Pages from `main`, the **only** place the games ship: hub https://mposey82.github.io/guitararcade/ · arcade `arcade/` · Hollowstring `hollowstring/` · field guide `guide/` · theory cards `cards/`.
+Guitar-learning games for one player (the owner), played on a phone with a real guitar through the mic: the **arcade** (11 games and a tuner), **Hollowstring** (a JRPG), the **field guide**, the **theory cards** and the **hub**. Served by GitHub Pages from `main`, the **only** place the games ship: hub https://mposey82.github.io/guitararcade/ · arcade `arcade/` · Hollowstring `hollowstring/` · field guide `guide/` · theory cards `cards/`.
 Adopted 2026-12-20 from the owner's standards in RFDesignTools (board, card format, commit hook) and The Quest Giver (short rules, roles, merging, talking to the owner), cut to what a one-player game repo needs. `CLAUDE.md` imports this file; edit the rules here.
 
 ## 1. Roles
@@ -50,7 +50,7 @@ Every piece of work has a card in `kanban/cards/K-###.md`, managed with `kanban/
 - Results show as a **rim on the UI bars, not the stage**: green = on the beat, yellow = landed off the beat or imperfect, red = miss or wrong. The rim stays until the next action. No ✓/✗ marks, no red/green flashes in the play area.
 - **Key colour** (`KCOL`, one per key pair) is the neutral accent: strike lines, highlights, home/root markers, chord tones. Resting UI borders stay dark so a green key colour is never mistaken for "good".
 - Sprites scale with the screen (pixel art drawn at a multiple `z` of the floor or lane height); text drawn at full resolution with an outline.
-- Every game shows its key pair and the current chord top right, beat dots top left, and a count-in.
+- Every game shows top right what is asked (key pair and current chord; for the two games not on a beat, Lantern Catch and Bell Tower, the fret range or the bend), on a dark backing. Every game on a beat also shows beat dots top left, on a dark backing, and a count-in.
 - Plain words on screen ("Strum softly", "Mute the A string: it was still ringing"), never codes.
 
 **Music and teaching**
