@@ -19,8 +19,8 @@ function dSurprise(gid){const GAL=gid=='gal',w=Math.random(),has=k=>DSC[k],E=['m
  const where=/^\d$/.test(O.droute)?PN(O.dsc,+O.droute):{walk:'all five positions',diag:'climbing the neck',str:'along one string'}[O.droute],txt=`${O.dkey} / ${relMin(O.dkey)}m, ${DSC[O.dsc].n}, ${where}`;
  $('#pick').hidden=true;start(GAMES.findIndex(x=>x.id==gid)).then(()=>surpriseSay(txt))}
 /* technique games and Lantern Catch: free play at a random level you have reached (or the next one up); nothing is recorded as a Journey round */
-function tSurprise(g){const j=tjGet(g),L=TJL[g],top=Math.min(L.length-1,(j.lv||0)+1),l=L[Math.random()*(top+1)|0],saved={};for(const k in l.o){saved[k]=O[k];O[k]=l.o[k]}TJRUN={g,saved,l};$('#pick').hidden=true;
- start(GAMES.findIndex(x=>x.id==g)).then(()=>{if(!S||G.id!=g){tjRestore();return}surpriseSay(l.d)})}
+function tSurprise(g){const j=tjGet(g),L=TJL[g],top=Math.min(L.length-1,(j.lv||0)+1),l=L[Math.random()*(top+1)|0],saved={};if(g=='harm'){saved.hpat=O.hpat;O.hpat=rpick(['mix','along','across','both'])}for(const k in l.o){saved[k]=O[k];O[k]=l.o[k]}TJRUN={g,saved,l};$('#pick').hidden=true;
+ start(GAMES.findIndex(x=>x.id==g)).then(()=>{if(!S||G.id!=g){tjRestore();return}surpriseSay(l.d+(g=='harm'?', '+{mix:'mixed',along:'along one string',across:'across the strings',both:'along and across'}[O.hpat]:''))})}
 /* reshape a menu after it is drawn: the quick row first, the details folded */
 function quickMenu(){const st=$('#pick'),w=st&&st.querySelector('.w');if(!w||w.dataset.q)return;w.dataset.q=1;const t=(w.querySelector('h1')||{}).textContent||'',G2=GAMES.find(x=>x.name==t);if(!G2||!SURP[G2.id])return;const id=G2.id;
  const row=document.createElement('div');row.className='qk';row.innerHTML=`<button class="sur" id="sur"><b>Surprise me</b><span>${id=='blast'?'A random key and a way to play its chords, at your level':id=='moon'?'A random key, voice and stage you have opened':TJL[id]?'A random level you have reached, or the next one':'A random key, scale, position and pattern'}</span></button>`;
