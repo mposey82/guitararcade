@@ -36,26 +36,28 @@ const CL={id:'slide',name:'Cable Line',c:'#3aa8d8',skill:'Slides',how:'Pick the 
 function clX(f,E){const lo=Math.min(...E.line)-1,hi=Math.max(...E.line)+1;return .06+.88*(f-lo)/(hi-lo)}
 
 /* ===== Star Chimes: natural harmonics at frets 12, 7, 5 and 4. Touch the string over the fret, don't press ===== */
-const HARM_UP={12:12,7:19,5:24,4:28};
-function scNext(s){const lv=s.hits<6?[12]:s.hits<14?[12,7]:s.hits<24?[12,7,5]:[12,7,5,4],h=lv[Math.random()*lv.length|0];let st,g=0;do st=Math.random()*6|0;while(g++<40&&(OPEN[st]+HARM_UP[h]>88||st==s.lst&&Math.random()<.7));/* above E6 (1319 Hz) the note detector can't hear it */s.lst=st;s.E={s:st,h,m:OPEN[st]+HARM_UP[h],b0:s.nb};s.nb+=2}
+const HARM_UP={12:12,7:19,5:24,4:28,19:19,24:24,16:28,9:28};
+/* K-040 (owner 2026-12-21: "on harmonics should be able to navigate the full fretboard not just to 12"): the natural-harmonic nodes in the order they are introduced. 19 sounds the same as 7, 24 as 5, 9 and 16 as 4: the game hears the pitch, not where you touched */
+const SCORD=[12,7,5,4,19,24,16,9];
+function scNext(s){const lv=TJRUN&&TJRUN.l.hl?SCORD.slice(0,TJRUN.l.hl):SCORD.slice(0,s.hits<6?1:s.hits<14?2:s.hits<24?3:s.hits<34?4:s.hits<44?5:s.hits<54?6:8),h=lv[Math.random()*lv.length|0];let st,g=0;do st=Math.random()*6|0;while(g++<40&&(OPEN[st]+HARM_UP[h]>88||st==s.lst&&Math.random()<.7));/* above E6 (1319 Hz) the note detector can't hear it */s.lst=st;s.E={s:st,h,m:OPEN[st]+HARM_UP[h],b0:s.nb};s.nb+=2}
 const SCH={id:'harm',name:'Star Chimes',c:'#7a8af0',skill:'Harmonics',how:'Lay a finger lightly on the string right over the fret, pick, and lift. Each harmonic lights a star.',
  make:()=>({nb:6,trail:[]}),
  bot(s){const E=s.E;if(E&&Math.abs(s.tb-E.b0)<.05&&!s.bp){s.bp=1;inp.onset=true;inp.note=E.m;inp.midi=E.m}},
  step(s,dt){tBeat(s,dt);if(s.tb<s.firstB-.6)return;if(!s.E)scNext(s);const E=s.E,spb=60/s.bpm;if(inp.onset)s.onT=performance.now();
-  if(inp.note!=null&&s.tb>E.b0-.7){if(inp.note==E.m){const ob=Math.abs((tOnB(s,s.onT||performance.now())-E.b0)*spb)<tWin(s);tRes(s,1,ob);rimK(ob?'good':'part');const[x,y]=scXY(E.s,E.h);boom(s,x,y,DK(),ob?22:14,hit(s,ob?20:12));s.trail=[...s.trail,[E.s,E.h]].slice(-6);s.say=E.h==12?'It chimes':`${E.h==7?'The fifth':E.h==5?'Two octaves up':'The major third'}, ringing clear`;s.E=null;s.bp=0;return}
+  if(inp.note!=null&&s.tb>E.b0-.7){if(inp.note==E.m){const ob=Math.abs((tOnB(s,s.onT||performance.now())-E.b0)*spb)<tWin(s);tRes(s,1,ob);rimK(ob?'good':'part');const[x,y]=scXY(E.s,E.h);boom(s,x,y,DK(),ob?22:14,hit(s,ob?20:12));s.trail=[...s.trail,[E.s,E.h]].slice(-6);s.say=E.h==12?'It chimes':`${HARM_UP[E.h]==19?'The fifth':HARM_UP[E.h]==24?'Two octaves up':'The major third'}, ringing clear${E.h>12?', high on the neck':''}`;s.E=null;s.bp=0;return}
    if(E.h!=12&&inp.note==OPEN[E.s]+E.h){s.combo=0;rimK('bad');s.say=`That was the fretted note. Just touch the string over fret ${E.h}, don't press it down`}
    else if(mod(inp.note-E.m,12)!=0&&inp.since<.05){s.combo=0;rimK('bad');s.say=`That was ${name(inp.note)}. The harmonic on the ${STR[E.s]} string at fret ${E.h} is ${name(E.m)}`}}
   if(s.tb>E.b0+1.4){tRes(s,0);miss(s);s.say=`Missed: ${STR[E.s]} string over fret ${E.h}`;s.E=null;s.bp=0}},
  draw(c,s,W,H){const kc=DK(),E=s.E;const q=low(c,W,H,s,(g,w,h)=>{g.drawImage(memo('scb'+w+'x'+h,()=>{const c=mkc(w,h),g=c.getContext('2d');wash(g,w,h,['#05061a','#141a48','#2a2a6a'],0,h);stars(g,w,h*.85,Math.round(w*h/120),21);
     const cx=w*.5,cy=h*.98;for(let r=0;r<Math.round(w*.32);r++){const yy=Math.round(Math.sqrt(Math.max(0,(w*.32)**2-r*r))*.55);F(g,cx-r,cy-yy,1,yy,'#1a1636');F(g,cx+r,cy-yy,1,yy,'#1a1636')}F(g,cx-2,cy-w*.2,4,w*.03,'#3a3270');return c}),0,0);
-   if(!s.ti)return;for(let st=0;st<6;st++){const y=scXY(st,12)[1]*h;for(let x=Math.round(w*.08);x<w*.94;x+=3)F(g,x,y,1,1,'#5a5aa8');for(const f of[12,7,5,4]){const[xx]=scXY(st,f);F(g,xx*w-1,y-1,3,3,'#9a9ad8')}}
+   if(!s.ti)return;for(let st=0;st<6;st++){const y=scXY(st,12)[1]*h;for(let x=Math.round(w*.08);x<w*.94;x+=3)F(g,x,y,1,1,'#5a5aa8');for(const f of SCORD){const[xx]=scXY(st,f);F(g,xx*w-1,y-1,3,3,f>12?'#7a7ac0':'#9a9ad8')}}
    for(let i=1;i<s.trail.length;i++){const[a,b]=[scXY(...s.trail[i-1]),scXY(...s.trail[i])];g.strokeStyle=kc;g.globalAlpha=.35+.1*i;g.beginPath();g.moveTo(a[0]*w,a[1]*h);g.lineTo(b[0]*w,b[1]*h);g.stroke()}g.globalAlpha=1;
    for(const[st,f]of s.trail){const[x,y]=scXY(st,f);F(g,x*w-1,y*h-1,3,3,'#fff6d0');lite(g,kc,x*w,y*h,6,.6)}
    if(E){const[x,y]=scXY(E.s,E.h),p=Math.max(0,Math.min(1,1-(E.b0-s.tb)/2));g.strokeStyle=kc;g.globalAlpha=.4+.6*p;g.beginPath();g.arc(x*w,y*h,4+(1-p)*18,0,7);g.stroke();g.globalAlpha=1;F(g,x*w-2,y*h-2,5,5,'#ffffff');lite(g,'#ffffff',x*w,y*h,10,.5+.4*s.pulse)}});
-  if(s.ti){for(let st=0;st<6;st++)tx(c,'EADGBE'[st],14,scXY(st,12)[1]*H,16,E&&E.s==st?DK():'#c0c0f0');for(const f of[12,7,5,4])tx(c,String(f),scXY(0,f)[0]*W,H*.84,14,'#c0c0f0','center',null);
-   if(E)tx(c,`${STR[E.s]} string, over fret ${E.h}`,W/2,H*.16,18,'#fff6e0')}
+  if(s.ti){for(let st=0;st<6;st++)tx(c,'EADGBE'[st],14,scXY(st,12)[1]*H,16,E&&E.s==st?DK():'#c0c0f0');for(const f of SCORD)tx(c,String(f),scXY(0,f)[0]*W,H*.84,13,'#c0c0f0','center',null);
+   if(E){tx(c,`${STR[E.s]} string, over fret ${E.h}`,W/2,H*.16,18,'#fff6e0');if(E.h==24)tx(c,'No 24th fret? Touch just past the last one',W/2,H*.16+22,13,'#c0c0f0')}}
   tTop(c,s,W,H,'Touch, pick, let it ring');heard(c,W,H,s)}};
-function scXY(st,f){return[.12+.8*((f-4)/8),.25+(5-st)*.105]}
+function scXY(st,f){/* along the string as it really is: a node's place is 1-2^(-f/12) of the length from the nut */const p=1-2**(-f/12);return[.08+.84*(p-.2)/.55,.25+(5-st)*.105]}
 
 /* ===== Rooftop Runner: tremolo-pick the note to run, mute to jump the gaps, change string when the sign says ===== */
 function rrPlan(s){/* runs of 3 beats on one note, then a gap to jump on the next beat. K-039 (owner 2026-12-21: "Night driver should add moving around through all five positions. For both rooftop runner and night driver"): the notes come from the position chosen under Where on the neck; with Move through all five (and the diagonal or string routes) the runner changes position every four roofs, 1 2 3 4 5 4 3 2 */
