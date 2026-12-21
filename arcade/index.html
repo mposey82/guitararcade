@@ -68,7 +68,7 @@ label{font-size:15px;color:#cdbff0}label select{display:block;width:100%;margin-
 .cabw{display:flex;flex-direction:column;gap:6px}.cabw .cab{margin:8px 8px 4px}.watch{align-self:center;min-height:44px;padding:6px 16px;font-size:15px;background:transparent;border:2px solid #4a3e7a;color:#cdbff0;border-radius:22px}.watch:hover,.watch:focus-visible{border-color:var(--key,#ffe27a);color:#fff6e0}#demo{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 118px);z-index:30;display:flex;align-items:center;gap:10px;background:#231a46ee;border:2px solid #ffe27a;border-radius:24px;padding:3px 4px 3px 14px;font-size:14px;white-space:nowrap;max-width:94vw}#demo span{overflow:hidden;text-overflow:ellipsis}#demo button{min-height:36px;padding:2px 14px}
 #pshow{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 74px);z-index:31;width:min(94vw,520px);background:#231a46f2;border:2px solid #4a3e7a;border-radius:14px;padding:10px 12px}#pshow>span{display:block;font-weight:700;margin-bottom:8px}#pshow>div{display:flex;flex-wrap:wrap;gap:6px}#pshow button{min-height:40px;padding:4px 10px;font-size:15px}#pshow button[aria-pressed=true]{background:#ffe27a;color:#2c1448}
 [hidden]{display:none!important}
-</style><style>.feat{display:flex;gap:14px;align-items:center;margin:0 0 18px;padding:10px;border-radius:14px;background:#1c655c;color:#fff6e0;text-decoration:none;border:2px solid #2f9a8a}.feat img{width:42%;max-width:220px;aspect-ratio:3/2;object-fit:cover;border-radius:8px;image-rendering:pixelated}.feat span{display:flex;flex-direction:column;gap:4px;flex:1}.feat b{font-size:22px}.feat small{font-size:14px;opacity:.9}.feat i{font-style:normal;align-self:flex-start;margin-top:4px;padding:8px 16px;border-radius:8px;background:#fff6e0;color:#1d1238;font-weight:700}.feat:focus-visible{outline:3px solid #ffe27a}</style><script>window.CLOUD={file:'arcade.json',match:/^ga-/}</script><script>/* ---------- Cloud save: keeps this app's saves in a private GitHub repo, so progress follows you between devices and survives browser clean-ups.
+</style><style>.qk{margin:14px 0}.sur{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:12px 16px;border-radius:12px;background:#2a1f4a;border:2px solid var(--key,#ffd98a);color:#fff6e0}.sur b{font-size:18px}.sur span{font-size:14px;opacity:.85}details.more{margin:16px 0;border-top:1px solid #ffffff22;padding-top:8px}details.more>summary{cursor:pointer;list-style:none;padding:12px 4px;font-weight:700;font-size:16px;color:#e0d6ff;min-height:44px}details.more>summary::-webkit-details-marker{display:none}details.more>summary::before{content:'\25B8  '}details.more[open]>summary::before{content:'\25BE  '}</style><style>.feat{display:flex;gap:14px;align-items:center;margin:0 0 18px;padding:10px;border-radius:14px;background:#1c655c;color:#fff6e0;text-decoration:none;border:2px solid #2f9a8a}.feat img{width:42%;max-width:220px;aspect-ratio:3/2;object-fit:cover;border-radius:8px;image-rendering:pixelated}.feat span{display:flex;flex-direction:column;gap:4px;flex:1}.feat b{font-size:22px}.feat small{font-size:14px;opacity:.9}.feat i{font-style:normal;align-self:flex-start;margin-top:4px;padding:8px 16px;border-radius:8px;background:#fff6e0;color:#1d1238;font-weight:700}.feat:focus-visible{outline:3px solid #ffe27a}</style><script>window.CLOUD={file:'arcade.json',match:/^ga-/}</script><script>/* ---------- Cloud save: keeps this app's saves in a private GitHub repo, so progress follows you between devices and survives browser clean-ups.
    Set window.CLOUD={file:'arcade.json',match:/^ga-/} before this runs. The token and repo are shared by every app on this site. ---------- */
 (function(){
 const C=window.CLOUD||{file:'save.json',match:/^save/},CK='cloud-save',MK='cloud-meta-'+C.file,API='https://api.github.com';
@@ -1407,6 +1407,41 @@ function mfPick(){window.PICKER=mfPick;const st=$('#pick'),un=Math.min(MFJ.un,MF
  <div class="go2"><button class="go" id="mfgo">Enter ${MFS[MFST].n}</button><button id="mfx">Back</button></div></div>`;
  st.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.mo){O[b.dataset.mo]=b.dataset.v;put('ga-set',O);return mfPick()}if(b.dataset.mk){O.dkey=b.dataset.mk;put('ga-set',O);return mfPick()}
   if(b.dataset.ms!=null){MFST=+b.dataset.ms;return mfPick()}if(b.id=='mfgo'){st.hidden=true;return start(GAMES.indexOf(MF))}if(b.id=='mfx'){st.hidden=true;$('#home').inert=false;window.PICKER=null;tiles()}}}
+
+/* ---------- K-036: every game menu leads with two easy ways in: its Journey (levels to climb) and "Surprise me" (a random
+   setup at your level). All the detailed choices fold away under "Choose everything yourself". Owner 2026-12-21:
+   "Overwhelming options for fret keep. Should have a randomize selection option and /or a levels to progress type option.
+   Ok to have these details but should have both of those ... Check across games for same sort of thing". ---------- */
+const MORE={};
+const rpick=a=>a[Math.random()*a.length|0];
+function surpriseSay(txt){if(!S)return;S.say='Surprise: '+txt;(S.pop=S.pop||[]).push({x:.5,y:.32,s:txt,t:3.2,d:3.2,z:17,c:'#fff6e0'})}
+const SURP={
+ /* scales games: a random key pair, a voice weighted toward the easier ones, a position or a route, a pattern */
+ road:g=>dSurprise(g),keep:g=>dSurprise(g),gal:g=>dSurprise(g),
+ blast:()=>{O.mode=Math.random()<.6?'M':'m';const K=O.mode=='m'?MINK2:MAJK;O.key=rpick(K);const ok=stage(O.key,O.mode,'open').length>2,cl=id=>(+LV[(O.key+(O.mode=='m'?'m':''))+':'+id]||0)>=20;
+  /* open chords, power chords or the first triads; a cleared level opens the next one up for surprises too */const ids=STG.map(x=>x[0]).filter(id=>id!='mix'&&(id!='open'||ok));let top=Math.min(ids.length,3);while(top<ids.length&&cl(ids[top-1]))top++;O.stg=rpick(ids.slice(0,top));
+  put('ga-set',O);const txt=`${O.key}${O.mode=='m'?'m':''} family, ${STG.find(x=>x[0]==O.stg)[1].toLowerCase()}`;$('#pick').hidden=true;start(GAMES.findIndex(x=>x.id=='blast')).then(()=>surpriseSay(txt))},
+ moon:()=>{O.dkey=rpick(CIRC);O.dsc=rpick(MFSC);MFST=Math.random()*(Math.min(MFJ.un,MFS.length-1)+1)|0;put('ga-set',O);const txt=`${O.dkey} / ${relMin(O.dkey)}m, ${DSC[O.dsc].n}, ${MFS[MFST].n}`;$('#pick').hidden=true;start(GAMES.indexOf(MF)).then(()=>surpriseSay(txt))}};
+for(const g of Object.keys(TJL))SURP[g]=tSurprise;
+function dSurprise(gid){const GAL=gid=='gal',w=Math.random(),has=k=>DSC[k],E=['mpent','Mpent'].filter(has),M=['minor','major','blues'].filter(has),X=Object.keys(DSC).filter(k=>!E.includes(k)&&!M.includes(k));
+ O.dkey=rpick(CIRC);O.dsc=rpick(w<.55||!M.length?E:w<.85||!X.length?M:X);const rr=Math.random();O.droute=rr<.72?String(Math.random()*5|0):rr<.88?'walk':rr<.95?'diag':'str';
+ if(GAL)O.gpat=rpick(Object.keys(PSK));else O.dpat=rpick(Object.keys(PATS));put('ga-set',O);
+ const where=/^\d$/.test(O.droute)?PN(O.dsc,+O.droute):{walk:'all five positions',diag:'climbing the neck',str:'along one string'}[O.droute],txt=`${O.dkey} / ${relMin(O.dkey)}m, ${DSC[O.dsc].n}, ${where}`;
+ $('#pick').hidden=true;start(GAMES.findIndex(x=>x.id==gid)).then(()=>surpriseSay(txt))}
+/* technique games and Lantern Catch: free play at a random level you have reached (or the next one up); nothing is recorded as a Journey round */
+function tSurprise(g){const j=tjGet(g),L=TJL[g],top=Math.min(L.length-1,(j.lv||0)+1),l=L[Math.random()*(top+1)|0],saved={};for(const k in l.o){saved[k]=O[k];O[k]=l.o[k]}TJRUN={g,saved,l};$('#pick').hidden=true;
+ start(GAMES.findIndex(x=>x.id==g)).then(()=>{if(!S||G.id!=g){tjRestore();return}surpriseSay(l.d)})}
+/* reshape a menu after it is drawn: the quick row first, the details folded */
+function quickMenu(){const st=$('#pick'),w=st&&st.querySelector('.w');if(!w||w.dataset.q)return;w.dataset.q=1;const t=(w.querySelector('h1')||{}).textContent||'',G2=GAMES.find(x=>x.name==t);if(!G2||!SURP[G2.id])return;const id=G2.id;
+ const row=document.createElement('div');row.className='qk';row.innerHTML=`<button class="sur" id="sur"><b>Surprise me</b><span>${id=='blast'?'A random key and a way to play its chords, at your level':id=='moon'?'A random key, voice and stage you have opened':TJL[id]?'A random level you have reached, or the next one':'A random key, scale, position and pattern'}</span></button>`;
+ row.querySelector('#sur').onclick=e=>{e.stopPropagation();SURP[id](id)};
+ const or=w.querySelector('h2.or'),play=[...w.querySelectorAll('.seg')].find(s=>s.querySelector('[data-t],[data-o="dtap"],[data-mo="dtap"]'));
+ if(TJL[id]){if(or)or.before(row);return}
+ const anchor=or||[...w.querySelectorAll('h2')].find(h=>/Key pair/.test(h.textContent));if(!anchor)return;anchor.before(row);if(play)row.after(play);
+ const det=document.createElement('details');det.className='more';if(MORE[id])det.open=true;det.innerHTML='<summary>Choose everything yourself</summary>';det.addEventListener('toggle',()=>{MORE[id]=det.open});
+ const go=w.querySelector('.go2'),stop=id=='moon'?[...w.querySelectorAll('h2')].find(h=>/Stage/.test(h.textContent)):go,move=[];let n=id=='moon'?anchor:anchor.nextSibling;while(n&&n!==stop&&n!==go){move.push(n);n=n.nextSibling}
+ if(id=='moon')anchor.before(det);else anchor.after(det);for(const m of move)det.append(m);if(id!='moon')anchor.remove()}
+new MutationObserver(quickMenu).observe($('#pick'),{childList:true,subtree:false});
 
 if(window.CloudSave)CloudSave.panel($('#cloud'));tiles();hero(1);if(document.fonts&&document.fonts.load)document.fonts.load('700 20px "Silkscreen"').then(()=>attract(0));raf=requestAnimationFrame(frame);
 </script></body></html>
