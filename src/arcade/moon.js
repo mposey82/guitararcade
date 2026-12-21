@@ -12,10 +12,9 @@ if(typeof GNAME=='object')GNAME.moon='Moonfall Castle';
 function mfKnights(s){s.K=[];for(let b=12;b<4+s.endN;b+=8)s.K.push({b})}
 const mfWin=s=>{const spb=60/s.bpm;return Math.min(.11,.22*spb)*[1.45,1,.7][+O.mgn]};
 function mfKill(s,k,onT){const spb=60/s.bpm,lat=s.tap?+O.latT/1000:(O.lat===''?.07:+O.lat/1000),tOn=s.tb-((performance.now()-onT)/1000+lat)/spb,ob=Math.abs((tOn-k.b)*spb)<mfWin(s);
- k.done=1;k.ok=1;s.kst.h++;if(s.lives<5)s.lives++;s.kst.n++;if(ob)s.kst.ob++;const p=hit(s,ob?30:20);rimK(ob?'good':'part');const G2=s.mfGeo||{};const u=G2.u||3,x=G2.sx!=null?G2.sx+(k.t/spb)*G2.bp+u*4:150;
- s.wh=.2;s.pw=.5;s.wt={x,y:(G2.fy||160)-u*24};s.pt={x,y:(G2.fy||160)-u*24};boom(s,x/(s.lw||250),((G2.fy||160)-u*24)/(s.lh||210),DK(),ob?24:16,p);
+ k.done=1;k.ok=1;s.kst.h++;if(s.lives<5)s.lives++;s.kst.n++;if(ob)s.kst.ob++;const p=hit(s,ob?30:20);rimK(ob?'good':'part');const x=k.px!=null?k.px:150,y=k.py!=null?k.py:120;s.wh=.2;s.pw=.5;s.wt={x,y};s.pt={x,y};boom(s,x/(s.lw||250),y/(s.lh||210),DK(),ob?24:16,p);
  s.say=`${cname(k.R,k.q)}: power strike`+(ob?', on the beat':'');if(s.on)s.on([])}
-function mfNoteHit(s,c,ob,p){const G2=s.mfGeo;if(!G2)return;const spb=60/s.bpm,x=G2.sx+(c.t/spb)*G2.bp,fly=c.s>=3,y=fly?G2.fy-G2.u*(24+(c.s-3)*6):G2.fy-G2.u*20;s.wh=.2;s.pw=0;s.wt={x,y};boom(s,x/(s.lw||250),y/(s.lh||210),c.ct?DK():'#e8e0c8',ob?16:11,p)}
+function mfNoteHit(s,c,ob,p){const x=c.px!=null?c.px:150,y=c.py!=null?c.py:120;s.wh=.2;s.pw=0;s.wt={x,y};boom(s,x/(s.lw||250),y/(s.lh||210),c.ct?DK():'#e8e0c8',ob?16:11,p)}
 /* ---------- the boss: it plays a riff from your position, you answer it in the next bar ---------- */
 function mfRiff(s,lv){const a=[...new Map(dPos(s.box).map(x=>[OPEN[x.s]+x.f,x])).values()].sort((x,y)=>(OPEN[x.s]+x.f)-(OPEN[y.s]+y.f)),rp=dRootPc(),roots=a.map((x,i)=>mod(OPEN[x.s]+x.f-rp,12)==0?i:-1).filter(i=>i>=0);
  const P=[[[0,1,2,3],[3,2,1,0],[0,1,2,1]],[[0,2,1,3],[2,1,0,1],[0,1,3,2]],[[0,2,4,3],[4,2,1,0],[0,3,1,2]]][Math.min(2,lv)],pat=P[Math.random()*P.length|0],span=Math.max(...pat);
@@ -40,7 +39,7 @@ function mfPlay(s,m,onT){const b=s.boss;if(!b||b.ph!='resp')return true;const e=
  rimK('bad');s.combo=0;s.say=mod(m-e.m,12)==0?`Right note, other octave: ${STR[e.s]} string, fret ${e.f}`:`That was ${dName(m)}. The riff wants ${dName(e.m)}`;return true}
 /* ---------- the stage ---------- */
 function mfStep(s,dt){if(s.over)return;
- if(!s.dr){dInit(s);const S0=MFS[s.mst];s.route=String(S0.box);s.pat='up';s.sub=1;s.bpm=S0.bpm;s.seq=dSeq(s);s.si=0;s.box=s.seq[0].box;s.endN=S0.box=='walk'?(i=>i>0?i:s.seq.length)(s.seq.findIndex((x,i)=>i>0&&x.box<s.seq[i-1].box)):MFN;s.lives=5;s.kst={n:0,h:0,ob:0};s.bst={n:0,h:0,ob:0};s.wx=0;mfKnights(s);s.mPlay=(m,onT)=>s.boss?mfPlay(s,m,onT):false;dpads();hudB()}
+ if(!s.dr){dInit(s);const S0=MFS[s.mst];s.route=String(S0.box);s.pat='up';s.sub=1;s.bpm=S0.bpm;s.seq=dSeq(s);s.si=0;s.box=s.seq[0].box;s.endN=S0.box=='walk'?(i=>i>0?i:s.seq.length)(s.seq.findIndex((x,i)=>i>0&&x.box<s.seq[i-1].box)):MFN;s.lives=5;s.kst={n:0,h:0,ob:0};s.bst={n:0,h:0,ob:0};s.wx=0;s.FL=[];s.camY=null;s.mMin=Math.min(...s.seq.map(x=>OPEN[x.s]+x.f));mfKnights(s);s.mPlay=(m,onT)=>s.boss?mfPlay(s,m,onT):false;dpads();hudB()}
  s.hurt=Math.max(0,(s.hurt||0)-dt);s.wh=Math.max(0,(s.wh||0)-dt);s.pw=Math.max(0,(s.pw||0)-dt);const spb=60/s.bpm;
  if(s.boss){const tb0=s.tb;s.tb+=dt/spb;if(Math.floor(s.tb)>Math.floor(tb0))s.pulse=1;s.pulse=Math.max(0,s.pulse-dt*4);if(s.boss.ph=='enter')s.wx+=dt/spb*12;if(s===S)bandTick(s);mfBossStep(s,dt);return}
  const L0=s.lives;dStep(s,dt);if(s.lives<L0)s.hurt=.7;if(s.tb>=s.firstB)s.wx+=dt/spb*12;
