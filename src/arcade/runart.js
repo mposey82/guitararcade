@@ -43,5 +43,5 @@ RR.draw=function(c,s,W,H){const kc=DK(),q=low(c,W,H,s,(g,w,h)=>{g.drawImage(rrSk
   if(!(s.trip&&Math.floor(s.k*20)%2))pxPut(g,pxRunner(u,mode=='run'?fr:0,mode,kc),rx,ry);
   if(mode=='run'&&(s.v||0)>.6&&Math.floor(s.k*12)%2){g.fillStyle='#c0b0d8';g.fillRect(rx-Math.round(9*u),gy-3,2,1);g.fillRect(rx-Math.round(12*u),gy-5,1,1)}
   const mw=Math.round(w*.4),mx=Math.round(w*.55),my=Math.round(h*.2),fl=Math.min(1,(s.rate||0)/(s.need||6)/1.3);F(g,mx-1,my-1,mw+2,7,'#1a1028');F(g,mx,my,mw,5,'#2a1a40');F(g,mx,my,Math.round(mw*fl),5,fl>=1/1.3?kc:'#cdbff0');F(g,mx+Math.round(mw/1.3),my-2,1,9,'#ffffff')});
- if(s.ti){const seg=s.R.find(r=>!r.jump&&s.tb<r.b+r.len&&r.b<s.tb+3);if(seg)tx(c,`${STR[seg.s]} string, fret ${seg.f}${seg.b>s.tb?' next':''}`,W/2,H*.3,18,'#fff6e0');tx(c,'pick speed',W*.55,H*.2-13,13,'#e0d6ff','left',null)}
+ if(s.ti){const seg=s.R.find(r=>!r.jump&&s.tb<r.b+r.len&&r.b<s.tb+3);if(seg){tx(c,`${STR[seg.s]} string, fret ${seg.f}${seg.b>s.tb?' next':''}`,W/2,H*.3,18,'#fff6e0');if(seg.box!=null)tx(c,posName(seg.box),W/2,H*.3+22,14,kc)}tx(c,'pick speed',W*.55,H*.2-13,13,'#e0d6ff','left',null)}
  tTop(c,s,W,H,'Pick fast to run, mute to jump');heard(c,W,H,s)};

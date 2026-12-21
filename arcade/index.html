@@ -888,7 +888,8 @@ const SCH={id:'harm',name:'Star Chimes',c:'#7a8af0',skill:'Harmonics',how:'Lay a
 function scXY(st,f){return[.12+.8*((f-4)/8),.25+(5-st)*.105]}
 
 /* ===== Rooftop Runner: tremolo-pick the note to run, mute to jump the gaps, change string when the sign says ===== */
-function rrPlan(s){/* runs of 3 beats on one note, then a gap to jump on the next beat */const a=dPos(0),x=a[Math.random()*a.length|0];s.R.push({s:x.s,f:x.f,m:OPEN[x.s]+x.f,b:s.nb,len:3});s.R.push({jump:1,b:s.nb+3});s.nb+=4}
+function rrPlan(s){/* runs of 3 beats on one note, then a gap to jump on the next beat. K-039 (owner 2026-12-21: "Night driver should add moving around through all five positions. For both rooftop runner and night driver"): the notes come from the position chosen under Where on the neck; with Move through all five (and the diagonal or string routes) the runner changes position every four roofs, 1 2 3 4 5 4 3 2 */
+ s.rk=(s.rk||0)+1;const R=/^\d$/.test(O.droute)?[+O.droute]:ROUTE('walk'),box=R[Math.floor((s.rk-1)/4)%R.length],a=dPos(box),x=a[Math.random()*a.length|0];if(s.rbox!=null&&box!=s.rbox)s.rnext=box;s.rbox=box;s.R.push({s:x.s,f:x.f,m:OPEN[x.s]+x.f,b:s.nb,len:3,box});s.R.push({jump:1,b:s.nb+3});s.nb+=4}
 const RR={id:'run',name:'Rooftop Runner',c:'#f08a3a',skill:'Tremolo and muting',how:'Pick the note as fast as you can to run. When the gap comes, mute the strings to jump.',
  make:()=>({nb:4,R:[],x:0,v:0,jy:0}),
  bot(s){const now=performance.now(),seg=s.R.find(r=>!r.jump&&s.tb>=r.b&&s.tb<r.b+r.len),jp=s.R.find(r=>r.jump&&s.tb>r.b-.3&&s.tb<r.b+.35);if(jp||!seg){inp.midi=null;inp.level=0;return}inp.level=.6;inp.midi=seg.m;if(!s.bl||now-s.bl>130){s.bl=now;inp.onset=true}},
@@ -1325,7 +1326,7 @@ RR.draw=function(c,s,W,H){const kc=DK(),q=low(c,W,H,s,(g,w,h)=>{g.drawImage(rrSk
   if(!(s.trip&&Math.floor(s.k*20)%2))pxPut(g,pxRunner(u,mode=='run'?fr:0,mode,kc),rx,ry);
   if(mode=='run'&&(s.v||0)>.6&&Math.floor(s.k*12)%2){g.fillStyle='#c0b0d8';g.fillRect(rx-Math.round(9*u),gy-3,2,1);g.fillRect(rx-Math.round(12*u),gy-5,1,1)}
   const mw=Math.round(w*.4),mx=Math.round(w*.55),my=Math.round(h*.2),fl=Math.min(1,(s.rate||0)/(s.need||6)/1.3);F(g,mx-1,my-1,mw+2,7,'#1a1028');F(g,mx,my,mw,5,'#2a1a40');F(g,mx,my,Math.round(mw*fl),5,fl>=1/1.3?kc:'#cdbff0');F(g,mx+Math.round(mw/1.3),my-2,1,9,'#ffffff')});
- if(s.ti){const seg=s.R.find(r=>!r.jump&&s.tb<r.b+r.len&&r.b<s.tb+3);if(seg)tx(c,`${STR[seg.s]} string, fret ${seg.f}${seg.b>s.tb?' next':''}`,W/2,H*.3,18,'#fff6e0');tx(c,'pick speed',W*.55,H*.2-13,13,'#e0d6ff','left',null)}
+ if(s.ti){const seg=s.R.find(r=>!r.jump&&s.tb<r.b+r.len&&r.b<s.tb+3);if(seg){tx(c,`${STR[seg.s]} string, fret ${seg.f}${seg.b>s.tb?' next':''}`,W/2,H*.3,18,'#fff6e0');if(seg.box!=null)tx(c,posName(seg.box),W/2,H*.3+22,14,kc)}tx(c,'pick speed',W*.55,H*.2-13,13,'#e0d6ff','left',null)}
  tTop(c,s,W,H,'Pick fast to run, mute to jump');heard(c,W,H,s)};
 
 /* ---------- K-038: Fret Keep in the 16-bit pixel style of Moonfall Castle. Owner 2026-12-21: "Fret keep is original visual
@@ -1482,11 +1483,14 @@ function quickMenu(){const st=$('#pick'),w=st&&st.querySelector('.w');if(!w||w.d
  row.querySelector('#sur').onclick=e=>{e.stopPropagation();SURP[id](id)};
  const or=w.querySelector('h2.or'),play=[...w.querySelectorAll('.seg')].find(s=>s.querySelector('[data-t],[data-o="dtap"],[data-mo="dtap"]'));
  if(TJL[id]){if(or)or.before(row);return}
- const anchor=or||[...w.querySelectorAll('h2')].find(h=>/Key pair/.test(h.textContent));if(!anchor)return;anchor.before(row);if(play)row.after(play);
+ const anchor=or||[...w.querySelectorAll('h2')].find(h=>/Key pair/.test(h.textContent));if(!anchor)return;anchor.before(row);if(play)row.after(play);/* K-039: where on the neck stays in view on the scales games */const wh=[...w.querySelectorAll('.seg')].find(s=>s.querySelector('[data-o="droute"]'));if(wh)(play||row).after(wh);
  const det=document.createElement('details');det.className='more';if(MORE[id])det.open=true;det.innerHTML='<summary>Choose everything yourself</summary>';det.addEventListener('toggle',()=>{MORE[id]=det.open});
  const go=w.querySelector('.go2'),stop=id=='moon'?[...w.querySelectorAll('h2')].find(h=>/Stage/.test(h.textContent)):go,move=[];let n=id=='moon'?anchor:anchor.nextSibling;while(n&&n!==stop&&n!==go){move.push(n);n=n.nextSibling}
  if(id=='moon')anchor.before(det);else anchor.after(det);for(const m of move)det.append(m);if(id!='moon')anchor.remove()}
 new MutationObserver(quickMenu).observe($('#pick'),{childList:true,subtree:false});
+
+/* K-039: the owner asked for all five positions in Night Drive and Rooftop Runner; switch the shared route to it once */
+try{if(!localStorage.getItem('ga-k039')){O.droute='walk';put('ga-set',O);localStorage.setItem('ga-k039','1')}}catch(e){}
 
 if(window.CloudSave)CloudSave.panel($('#cloud'));tiles();hero(1);if(document.fonts&&document.fonts.load)document.fonts.load('700 20px "Silkscreen"').then(()=>attract(0));raf=requestAnimationFrame(frame);
 </script></body></html>

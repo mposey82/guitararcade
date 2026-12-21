@@ -27,8 +27,11 @@ function quickMenu(){const st=$('#pick'),w=st&&st.querySelector('.w');if(!w||w.d
  row.querySelector('#sur').onclick=e=>{e.stopPropagation();SURP[id](id)};
  const or=w.querySelector('h2.or'),play=[...w.querySelectorAll('.seg')].find(s=>s.querySelector('[data-t],[data-o="dtap"],[data-mo="dtap"]'));
  if(TJL[id]){if(or)or.before(row);return}
- const anchor=or||[...w.querySelectorAll('h2')].find(h=>/Key pair/.test(h.textContent));if(!anchor)return;anchor.before(row);if(play)row.after(play);
+ const anchor=or||[...w.querySelectorAll('h2')].find(h=>/Key pair/.test(h.textContent));if(!anchor)return;anchor.before(row);if(play)row.after(play);/* K-039: where on the neck stays in view on the scales games */const wh=[...w.querySelectorAll('.seg')].find(s=>s.querySelector('[data-o="droute"]'));if(wh)(play||row).after(wh);
  const det=document.createElement('details');det.className='more';if(MORE[id])det.open=true;det.innerHTML='<summary>Choose everything yourself</summary>';det.addEventListener('toggle',()=>{MORE[id]=det.open});
  const go=w.querySelector('.go2'),stop=id=='moon'?[...w.querySelectorAll('h2')].find(h=>/Stage/.test(h.textContent)):go,move=[];let n=id=='moon'?anchor:anchor.nextSibling;while(n&&n!==stop&&n!==go){move.push(n);n=n.nextSibling}
  if(id=='moon')anchor.before(det);else anchor.after(det);for(const m of move)det.append(m);if(id!='moon')anchor.remove()}
 new MutationObserver(quickMenu).observe($('#pick'),{childList:true,subtree:false});
+
+/* K-039: the owner asked for all five positions in Night Drive and Rooftop Runner; switch the shared route to it once */
+try{if(!localStorage.getItem('ga-k039')){O.droute='walk';put('ga-set',O);localStorage.setItem('ga-k039','1')}}catch(e){}

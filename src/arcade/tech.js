@@ -58,7 +58,8 @@ const SCH={id:'harm',name:'Star Chimes',c:'#7a8af0',skill:'Harmonics',how:'Lay a
 function scXY(st,f){return[.12+.8*((f-4)/8),.25+(5-st)*.105]}
 
 /* ===== Rooftop Runner: tremolo-pick the note to run, mute to jump the gaps, change string when the sign says ===== */
-function rrPlan(s){/* runs of 3 beats on one note, then a gap to jump on the next beat */const a=dPos(0),x=a[Math.random()*a.length|0];s.R.push({s:x.s,f:x.f,m:OPEN[x.s]+x.f,b:s.nb,len:3});s.R.push({jump:1,b:s.nb+3});s.nb+=4}
+function rrPlan(s){/* runs of 3 beats on one note, then a gap to jump on the next beat. K-039 (owner 2026-12-21: "Night driver should add moving around through all five positions. For both rooftop runner and night driver"): the notes come from the position chosen under Where on the neck; with Move through all five (and the diagonal or string routes) the runner changes position every four roofs, 1 2 3 4 5 4 3 2 */
+ s.rk=(s.rk||0)+1;const R=/^\d$/.test(O.droute)?[+O.droute]:ROUTE('walk'),box=R[Math.floor((s.rk-1)/4)%R.length],a=dPos(box),x=a[Math.random()*a.length|0];if(s.rbox!=null&&box!=s.rbox)s.rnext=box;s.rbox=box;s.R.push({s:x.s,f:x.f,m:OPEN[x.s]+x.f,b:s.nb,len:3,box});s.R.push({jump:1,b:s.nb+3});s.nb+=4}
 const RR={id:'run',name:'Rooftop Runner',c:'#f08a3a',skill:'Tremolo and muting',how:'Pick the note as fast as you can to run. When the gap comes, mute the strings to jump.',
  make:()=>({nb:4,R:[],x:0,v:0,jy:0}),
  bot(s){const now=performance.now(),seg=s.R.find(r=>!r.jump&&s.tb>=r.b&&s.tb<r.b+r.len),jp=s.R.find(r=>r.jump&&s.tb>r.b-.3&&s.tb<r.b+.35);if(jp||!seg){inp.midi=null;inp.level=0;return}inp.level=.6;inp.midi=seg.m;if(!s.bl||now-s.bl>130){s.bl=now;inp.onset=true}},
