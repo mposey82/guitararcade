@@ -11,6 +11,7 @@ Adopted 2026-12-20 from the owner's standards in RFDesignTools (board, card form
 | **Dev** | Sonnet subagent, one per card, started by the lead | Builds from the lead's written spec on the card. Never merges, never starts other agents. |
 | **QA** | a fresh subagent that did not write the work | Independent check before a release or a big change goes to Verify: plays it (bots, fake mic), screenshots, reads the diff. |
 Workers start on Sonnet; Opus only for a need written on the card. At most one subagent per card. Never stop an agent mid-step.
+- **No polling** (owner, 2026-12-21; RFDesignTools DIR-028): no sleep-and-check loops and no frequent scheduled check-ins. Start a long run (the full test suite, a subagent) as **one background task and end the turn**; its completion wakes the session. A worker with only a run left to wait for commits, reports and ends. Every brief says so. Short retries of a few seconds (a server starting, a PR becoming mergeable) are fine. `tools/hooks/no_polling.py`, a Claude Code hook set in `.claude/settings.json`, refuses sleeps of 60 s or more and foreground wait loops.
 
 ## 2. The board (most important)
 Every piece of work has a card in `kanban/cards/K-###.md`, managed with `kanban/kanban.py` (standard library): the **same code as RFDesignTools** (owner, 2026-12-20: "please use same code as Kanban as other repositories"), with only the lines marked `guitararcade:` changed (roles, types, links). The `kanban` skill has the mechanics.
@@ -25,7 +26,7 @@ Every piece of work has a card in `kanban/cards/K-###.md`, managed with `kanban/
 - Branch per card from `main`: `claude/k###-<topic>`. Merge `main` in; never rebase or force-push shared branches.
 - Commit messages start with the card: `[K-012] what changed`. The hook checks the card exists: `git config core.hooksPath tools/hooks` once per clone.
 - Push at every finished step (idle containers are deleted). Open the PR early as a **draft**; mark it ready when done. One card per PR where possible; the PR body names the card and lists what was and wasn't tested.
-- **Before merge:** `kanban.py check` passes; every page builds from source (`python3 tools/build_all.py`) and the built files in the PR match the build; the tests for what changed pass (`tests/`), with screenshots at 390×844 and 360×740 for visible changes.
+- **Before merge:** `kanban.py check` passes; every page builds from source (`python3 tools/build_all.py`) and the built files in the PR match the build; the tests for what changed pass (`node tests/run.js`, suites in `tests/README.md`), with screenshots at 390×844 and 360×740 for visible changes.
 - **Who merges:** the lead, when the checks above pass and it has read the whole diff. It lists what it merged for the owner. Other agents never merge. Anything outside this repo (other repos, accounts, credits, sharing) needs the owner's own word.
 - Merging to `main` deploys GitHub Pages; confirm the Pages run succeeded and give the owner the live link. **No Claude Artifacts for the games** (owner, 2026-12-20); the old ones are left as they are.
 
@@ -74,3 +75,4 @@ Every piece of work has a card in `kanban/cards/K-###.md`, managed with `kanban/
 - 2026-12-20: adopt the RFDesignTools / Quest Giver standards here; the board is the most important part, to manage merges and PRs.
 - 2026-12-20: "please use same code as Kanban as other repositories" (RFDesignTools `kanban.py`, board page, hook and skill).
 - 2026-12-20: "In the Kanban can you also put a link to the GitHub IO live links. No need to maintain the Claude artifact for the game at this point. Shuttle all through the GitHub."
+- 2026-12-21: "make sure we adopt the rules from RF tools we just wrote about polling on long tasks" (section 1, No polling).
