@@ -44,7 +44,7 @@ const LG={id:'leg',name:'Stepping Stones',c:'#38c8c0',skill:'Legato',how:'Pick o
   if(!E.bp){E.bp=1;E.bi=0;inp.onset=true;s.bq=.066;s.bk=1}else if(i!=E.bi){E.bi=i;if(i%2==0){inp.onset=true;s.bq=.066;s.bk=.3}}},
  step(s,dt){tBeat(s,dt);if(s.tb<s.firstB-.6){s.rgp=inp.level>0;return}
   if(s.hdelay>0)s.hdelay-=dt;else s.hk=Math.min(1,s.hk+dt/(s.hb?.28:.16));s.hx=s.hf+(s.ht-s.hf)*(1-(1-s.hk)**2);
-  if(s.E&&s.E.ph==2&&s.tb>s.E.dn+.45)s.E=null;if(!s.E)lgNext(s);const E=s.E,m=inp.midi,now=performance.now();
+  if(s.E&&s.E.ph==2){s.fin=s.E;s.E=null}/* the next phrase is made at once; the finished stones stay on screen a moment */if(!s.E)lgNext(s);const E=s.E,m=inp.midi,now=performance.now();
   if(inp.onset)s.po={t:now,rg:s.rgp,done:0};if(inp.onDone&&s.po&&!s.po.done){s.po.done=1;s.po.k=Math.max(1e-5,inp.onK||0);lgOn(s,E)}
   const pend=s.po&&!s.po.done;
   if(E.ph==0){const t=E.seq[0];
@@ -57,7 +57,7 @@ const LG={id:'leg',name:'Stepping Stones',c:'#38c8c0',skill:'Legato',how:'Pick o
     if(on&&!pend){E.hold+=dt;if(E.hold>.05||inp.note===t.m){{const now=Math.max(...E.hist.slice(-4));E.rise=E.P?now/E.P:0;if(E.rise>LGLVL()){lgFail(s,E,'That was a new pick. Let the finger do it.');return}}E.i++;E.hold=0;xd=0;xc=null;xn=0;lgHop(s,E,E.i-1,0);s.cnt=E.i-1;if(E.i>=E.seq.length)lgDone(s,E)}}else E.hold=0;
     if(E.ph==1&&s.tb>E.dl){const t2=E.seq[E.i];lgFail(s,E,E.mode=='3'?`Only ${E.i-1} of ${E.need} changes. Keep the fingers going`:`Missed ${lgF(t2.f)}. Keep pressing and ${E.seq[E.i].m>E.seq[E.i-1].m?'hammer on':'pull off'}`,1)}}}
   s.rgp=inp.level>0},
- draw(c,s,W,H){const kc=DK(),E=s.E,z0=s.hx==null?.07:s.hx;
+ draw(c,s,W,H){const kc=DK(),E=s.fin&&s.tb<s.fin.dn+.45?s.fin:s.E,z0=s.hx==null?.07:s.hx;
   const q=low(c,W,H,s,(g,w,h)=>{g.drawImage(memo('lgb'+w+'x'+h,()=>{const c=mkc(w,h),g=c.getContext('2d');wash(g,w,h,['#0a1630','#16305a','#2c5a7e','#6a8a9a'],0,h*.34);stars(g,w,h*.2,Math.round(w*h/300),12);hill(g,w,h,h*.3,h*.07,'#27406a',3,.2);
     wash(g,w,h,['#1c4868','#12344e','#0a2036'],Math.round(h*.3),Math.round(h*.56));F(g,0,h*.3,w,2,'#7aa8c0');
     for(let x=0;x<w;x+=2)for(let k=0;k<4;k++){const y=h*(.34+k*.055)+rs(x*.7+k)*4;if(rs(x+k*31)>.75)F(g,x,y,3+k,1,k%2?'#2c6a8a':'#3a82a0')}
@@ -71,7 +71,7 @@ const LG={id:'leg',name:'Stepping Stones',c:'#38c8c0',skill:'Legato',how:'Pick o
    /* the stepper: a small round pixel creature that hops from stone to stone */
    const hop=Math.sin(Math.PI*Math.min(1,s.hk))*(s.hb?.1:.045)*h*(s.hk<1?1:0),fx=Math.round(z0*w),fy=Math.round(ry-4*z-hop),fr=memo('lgfr'+z,()=>sculpt(14,11,[['e',7,6.5,5.5,3.8,'#7ad86a'],['e',4,3.2,2,2,'#f4ffe0'],['e',10,3.2,2,2,'#f4ffe0'],['d',4,3,1,1,'#14301c'],['d',10,3,1,1,'#14301c'],['e',3,9,2.4,1.4,'#5ab84e'],['e',11,9,2.4,1.4,'#5ab84e']]));
    g.drawImage(fr,fx-7*z,fy-9*z,14*z,11*z);
-   if(s.E&&s.E.ok&&s.tb<s.E.dn+.4)lite(g,'#ffffff',fx,fy-4*z,10*z,.5)});
+   if(E&&E.ok&&s.tb<E.dn+.4)lite(g,'#ffffff',fx,fy-4*z,10*z,.5)});
   if(s.ti&&E){const sx=i=>lgSX(E,i)*W,n=E.mode=='3'?2:E.seq.length;
    for(let i=0;i<n;i++){const f=E.mode=='3'?E.pos[i].f:E.seq[i].f,x=sx(i);tx(c,String(f),x,H*.485,22,E.ph>=1&&E.mode!='3'&&i<E.i?'#fff6e0':E.ph==1&&(E.mode=='3'?E.i%2:E.i)==i?kc:'#e0f0ff');
     const how=E.mode=='3'?(i==0?'pick':'trill'):i==0?'pick':E.seq[i].m>E.seq[i-1].m?'hammer':'pull off';tx(c,how,x,H*.52,14,i==0?kc:'#cdbff0','center',null)}
