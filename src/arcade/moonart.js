@@ -4,12 +4,12 @@
 const MFINK='#0a0610';
 /* a closed shape through points, smoothed through the midpoints, so edges read as brushed rather than built */
 function mShp(c,P,fill,lw){const n=P.length;c.beginPath();const m=i=>[(P[i%n][0]+P[(i+1)%n][0])/2,(P[i%n][1]+P[(i+1)%n][1])/2];let a=m(n-1);c.moveTo(a[0],a[1]);for(let i=0;i<n;i++){const b=m(i);c.quadraticCurveTo(P[i][0],P[i][1],b[0],b[1])}c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(lw){c.lineWidth=lw;c.strokeStyle=MFINK;c.lineJoin='round';c.stroke()}}
-const mGr=(c,x0,y0,x1,y1,cs)=>{const g=c.createLinearGradient(x0,y0,x1,y1);cs.forEach((k,i)=>g.addColorStop(i/(cs.length-1),k));return g};
+const mGr=(c,x0,y0,x1,y1,cs)=>{if(MPX)return cs[Math.min(cs.length-1,1)];const g=c.createLinearGradient(x0,y0,x1,y1);cs.forEach((k,i)=>g.addColorStop(i/(cs.length-1),k));return g};
 /* a limb: ink first, then colour, then a thin light edge */
 function mLimb(c,x1,y1,x2,y2,w,col,lw,hi){c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=MFINK;c.lineWidth=w+lw*2;c.stroke();c.strokeStyle=col;c.lineWidth=w;c.stroke();if(hi){c.strokeStyle=hi;c.lineWidth=w*.3;c.beginPath();c.moveTo(x1-w*.25,y1-w*.1);c.lineTo(x2-w*.25,y2-w*.1);c.stroke()}}
 /* hatching in the shadow side, clipped to the last path */
-function mHatch(c,x0,y0,x1,y1,step,lw,a){c.save();c.clip();c.globalAlpha=a;c.strokeStyle=MFINK;c.lineWidth=lw;c.beginPath();for(let x=x0-(y1-y0);x<x1;x+=step){c.moveTo(x,y1);c.lineTo(x+(y1-y0),y0)}c.stroke();c.restore()}
-function mGlow(c,x,y,r,col,a){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');c.globalCompositeOperation='lighter';c.globalAlpha=a;c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
+function mHatch(c,x0,y0,x1,y1,step,lw,a){if(MPX)return;c.save();c.clip();c.globalAlpha=a;c.strokeStyle=MFINK;c.lineWidth=lw;c.beginPath();for(let x=x0-(y1-y0);x<x1;x+=step){c.moveTo(x,y1);c.lineTo(x+(y1-y0),y0)}c.stroke();c.restore()}
+function mGlow(c,x,y,r,col,a){if(MPX)return;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');c.globalCompositeOperation='lighter';c.globalAlpha=a;c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
 /* the hunter: wide hat, long oxblood coat, red scarf, a silver-string whip. Feet at (x,y), 40 units tall, facing right */
 function mHero(c,x,y,u,k,walk,atk,hurt){c.save();c.translate(x,y);c.scale(u,u);const lw=1.3/u,ph=walk?k*7:0,sw=Math.sin(ph),wv=Math.sin(k*3.1),wv2=Math.sin(k*3.1+1.3);
  if(hurt)c.globalAlpha=.55;
@@ -78,7 +78,7 @@ function mBoss(c,x,y,u,k,hp,hurt){c.save();c.translate(x,y);c.scale(u,u);const l
  mShp(c,[[-5,-8],[-3.6,-15],[-4.6,-21],[-2,-17.6],[2,-17.6],[4.6,-21],[3.6,-15],[5,-8],[4.4,4],[0,7],[-4.4,4]],mGr(c,-5,-21,5,7,['#4a2c4a','#2a1428','#140812']),lw);mShp(c,[[-3,-6],[3,-6],[2.4,3],[0,5],[-2.4,3]],null,0);mHatch(c,-4,-8,4,6,.9,.15,.4);
  c.fillStyle='#ff5a40';for(const d of[-1,1]){c.beginPath();c.ellipse(d*1.8,-13,.9,.6,d*.3,0,7);c.fill();mGlow(c,d*1.8,-13,4,'#ff3a20',.9)}
  c.fillStyle='#f4ecd8';for(const d of[-1,1]){c.beginPath();c.moveTo(d*.5,-10.4);c.lineTo(d*1.1,-8.4);c.lineTo(d*1.5,-10.4);c.fill()}
- c.restore();for(let i=0;i<3;i++){const hx=x+(i-1)*u*4.4,hy=y-u*25;mShp(c,[[hx-u*1.4,hy],[hx,hy-u*1.4],[hx+u*1.4,hy],[hx,hy+u*1.6]],i<hp?'#e03040':'#3a2a3a',1.2)}}
+ c.restore();if(hp>=0)for(let i=0;i<3;i++){const hx=x+(i-1)*u*4.4,hy=y-u*25;mShp(c,[[hx-u*1.4,hy],[hx,hy-u*1.4],[hx+u*1.4,hy],[hx,hy+u*1.6]],i<hp?'#e03040':'#3a2a3a',1.2)}}
 /* ---------- the hall, cached per size at the screen's resolution ---------- */
 function mCanvas(w,h,draw){const d=MLOW?1:Math.min(3,window.devicePixelRatio||1),c=mkc(Math.ceil(w*d),Math.ceil(h*d)),g=c.getContext('2d');g.scale(d,d);draw(g);return c}
 /* a wobbly line, so stone and mortar look inked by hand */
@@ -137,35 +137,4 @@ function mfPaintHD(c,s,W,H,part){const fy=Math.round(H*.8),u=Math.min(H*.15,W*.2
 function mfFx(c,s,W,H){for(const p of s.fx){const a=1-p.t/p.d,x=p.x*W,y=p.y*H;if(p.ring){c.strokeStyle=p.c;c.globalAlpha=1-a;c.lineWidth=2;c.beginPath();c.ellipse(x,y,8+a*p.ring*1.6,(8+a*p.ring*1.6)*.7,0,0,7);c.stroke();c.globalAlpha=1}else if(p.lite)mGlow(c,x,y,p.lite*1.4,p.c,1-a);else{const z=p.z*(1-a*.7)*1.1;c.fillStyle=a<.25?'#fff8dc':p.c;c.beginPath();c.moveTo(x,y-z);c.lineTo(x+z*.35,y);c.lineTo(x,y+z);c.lineTo(x-z*.35,y);c.fill()}}
  }
 function mfPops(c,s,W,H){for(const p of s.pop){const a=1-p.t/p.d;c.globalAlpha=Math.min(1,p.t*3);tx(c,p.s,p.x*W,(p.y-a*.09)*H,p.z,p.c);c.globalAlpha=1}}
-/* K-031: pixel art. The scene is drawn at about 220 pixels across, every pixel snapped to a fixed night palette with a
-   4x4 ordered dither (the classic way 16-bit games shaded gradients), then scaled up with hard edges. */
-let MLOW=0;const MPAL0=['#0a0610','#120a10','#1a121e','#0c0b1e','#171634','#1e1a38','#2a2648','#3a3660','#4a4678','#5a5a80','#8a84c0','#2e2a4e','#1a1630','#1a2450','#0e1430','#0a0c22','#8a9ad8','#d8d4ff','#fffbe8','#e8e0c0','#b8b090','#ffb040','#fff4c0','#ff9a40','#c06020','#e8dcc0','#5a4a3a','#8a3238','#5a1c26','#30101a','#22080f','#8a1c24','#c08a50','#d8b060','#f0dcc4','#c89a80','#241a2a','#3a2c44','#24161c','#3a2418','#f2ead6','#c8bea4','#8a8270','#5a5446','#ff3040','#a01828','#4a2a4e','#22101e','#6a4a6a','#5a3460','#2a1230','#7a5a80','#b8c0d4','#6a7288','#2e3242','#9aa4bc','#6a4a30','#3a1430','#ffffff','#fff2c0','#ffe080','#dfe6ff','#b8404a','#7a2430','#4a1420','#5a4466','#6a3a70','#2a2030','#2a1428'];
-let MPAL=null,MPK='',MCACHE=null;const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-function mPal(){const k=DK();if(k===MPK&&MPAL)return;MPK=k;const h=x=>[parseInt(x.slice(1,3),16),parseInt(x.slice(3,5),16),parseInt(x.slice(5,7),16)],kc=h(k);
- MPAL=[...MPAL0.map(h),kc,kc.map(v=>v*.55|0),kc.map(v=>Math.min(255,v+(255-v)*.5)|0)];MCACHE=new Int16Array(32768).fill(-1)}
-function mQuant(g,w,h,amp=2.6){mPal();const im=g.getImageData(0,0,w,h),d=im.data;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,o=(BAYER[(y&3)*4+(x&3)]-7.5)*amp;
-  let r=d[i]+o,gg=d[i+1]+o,b=d[i+2]+o;r=r<0?0:r>255?255:r;gg=gg<0?0:gg>255?255:gg;b=b<0?0:b>255?255:b;const key=(r>>3)<<10|(gg>>3)<<5|(b>>3);let p=MCACHE[key];
-  if(p<0){let bd=1e9;for(let j=0;j<MPAL.length;j++){const c=MPAL[j],dr=r-c[0],dg=gg-c[1],db=b-c[2],dd=2*dr*dr+4*dg*dg+3*db*db;if(dd<bd){bd=dd;p=j}}MCACHE[key]=p}const c=MPAL[p];d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255}
- g.putImageData(im,0,0)}
-let MLB=null,MLS=null;
-/* the sprite layer: solid pixels only, snapped to the palette without dither, then a 1-pixel dark outline around every shape */
-function mSprite(g,w,h){mPal();const im=g.getImageData(0,0,w,h),d=im.data,on=new Uint8Array(w*h);for(let i=0,p=0;p<w*h;p++,i+=4){if(d[i+3]<110){d[i+3]=0;continue}on[p]=1;const a=d[i+3]/255,r=Math.min(255,d[i]/a),gg=Math.min(255,d[i+1]/a),b=Math.min(255,d[i+2]/a),key=(r>>3)<<10|(gg>>3)<<5|(b>>3);let q=MCACHE[key];
-  if(q<0){let bd=1e9;for(let j=0;j<MPAL.length;j++){const c=MPAL[j],dr=r-c[0],dg=gg-c[1],db=b-c[2],dd=2*dr*dr+4*dg*dg+3*db*db;if(dd<bd){bd=dd;q=j}}MCACHE[key]=q}const c=MPAL[q];d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255}
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x;if(on[p])continue;if((x>0&&on[p-1])||(x<w-1&&on[p+1])||(y>0&&on[p-w])||(y<h-1&&on[p+w])){const i=p*4;d[i]=10;d[i+1]=6;d[i+2]=16;d[i+3]=255}}
- g.putImageData(im,0,0)}
-function mfDraw(c,s,W,H){const kc=DK();if(!s.dr){c.fillStyle='#0c0b1e';c.fillRect(0,0,W,H);return}
- const r=c.getTransform().a||1,q=Math.max(1,Math.round(W/220*r)/r),w=Math.ceil(W/q),h=Math.ceil(H/q);s.lw=w;s.lh=h;s.mfQ=q;
- if(!MLB||MLB.width!==w||MLB.height!==h)MLB=mkc(w,h);const g=MLB.getContext('2d',{willReadFrequently:true});g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';
- MLOW=1;mfPaintHD(g,s,w,h,'bg');mQuant(g,w,h,1.3);if(!MLS||MLS.width!==w||MLS.height!==h)MLS=mkc(w,h);const g2=MLS.getContext('2d',{willReadFrequently:true});g2.setTransform(1,0,0,1,0,0);g2.clearRect(0,0,w,h);mfPaintHD(g2,s,w,h,'fg');mSprite(g2,w,h);g.drawImage(MLS,0,0);mfFx(g,s,w,h);MLOW=0;
- const j=s.shake>0&&!calm?Math.round(Math.sin(s.k*90)*s.shake*5):0;c.imageSmoothingEnabled=false;c.drawImage(MLB,j*q,0,w*q,h*q);mfPops(c,s,W,H);
- const lz=Math.max(13,Math.min(17,W*.038));
- for(const l of s.mfL||[])if(l.l!=='')tx(c,l.l,l.x*q,l.y*q,lz,l.ct?kc:'#fffaf0','center','#0a0610');
- for(const k of s.mfK||[])tx(c,k.l,k.x*q,k.y*q,lz+4,kc,'center','#0a0610');
- const b=s.boss;if(b&&b.riff&&b.px){const n=b.riff.length,gap=Math.min(46,W*.11),x0=b.px*q-gap*(n-1)/2,y=(b.py-(s.mfGeo?s.mfGeo.u*22:60))*q;
-  for(let i=0;i<n;i++){const e=b.riff[i];if(!e.shown)continue;const col=e.got?kc:e.bad?'#8a7aa8':'#fffaf0';c.save();c.fillStyle='#0a061099';c.strokeStyle=e.got?kc:'#ffffff55';c.lineWidth=2;c.beginPath();c.roundRect(x0+i*gap-gap*.4,y-lz,gap*.8,lz*1.7,5);c.fill();c.stroke();c.restore();tx(c,O.dlab=='deg'?dDeg(e.m):dName(e.m),x0+i*gap,y,lz+2,col,'center','#0a0610')}
-  const msg=b.ph=='enter'?'A boss! Watch its riff':b.ph=='call'?'Watch the riff':b.ph=='resp'?'Your turn: play it back':'';if(msg)tx(c,msg,W/2,H*.2,Math.min(22,W*.055),'#fffaf0','center','#0a0610')}
- const y=H*.05,bt=Math.floor(s.tb)%4;c.save();for(let i=0;i<4;i++){c.beginPath();c.arc(16+i*16,y,i==bt?6:4,0,7);c.fillStyle=i==bt?kc:'#ffffff55';c.fill()}c.restore();
- const e=s.chordAt&&s.chordAt(s.tb);tx(c,dPair()+(e&&s.tb>=s.firstB?`   ${cname(e.R,e.q)}`:''),W-12,y,14,kc,'right');tx(c,`${MFS[s.mst].n} · ${DSC[O.dsc].n}`,W-12,y+18,12,'#cdbff0','right');
- if(s.tb<s.firstB&&s.tb>=0)tx(c,String(Math.floor(s.tb)+1),W/2,H*.45,110,kc);
- if(!b&&s.endN){const p=Math.max(0,Math.min(1,s.si/s.endN));c.fillStyle='#ffffff22';c.fillRect(0,0,W,4);c.fillStyle=kc;c.fillRect(0,0,W*p,4)}
- heard(c,W,H-22,s)}
+/* K-032: the scene is drawn by moonpix.js */
