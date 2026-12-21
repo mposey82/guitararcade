@@ -143,7 +143,6 @@ r("function leave(){bandOff();","function leave(){tjRestore();bandOff();")
 r("const[c,W,H]=ctxOf(cv);G.draw(c,S,W,H);if(S.count>0)","tjTick(S);const[c,W,H]=ctxOf(cv);G.draw(c,S,W,H);if(S.count>0)")
 r("i+(Math.random()<.5?1:2)*","i+(TJRUN&&TJRUN.l.far==1?1:Math.random()<.5?1:2)*")
 r("s.last6=[...s.last6,ok?1:0].slice(-6);if(s.last6.length==6){","s.last6=[...s.last6,ok?1:0].slice(-6);if(s.last6.length==6&&!s.jn){")
-r("const lv=s.hits<6?[12]:","const lv=TJRUN&&TJRUN.l.hl?[12,7,5,4].slice(0,TJRUN.l.hl):s.hits<6?[12]:")
 # K-022 Moonfall Castle
 r("TJL[GAMES[gi].id]?tpick(GAMES[gi].id):start(gi)}};","GAMES[gi].id=='moon'?mfPick():TJL[GAMES[gi].id]?tpick(GAMES[gi].id):start(gi)}};")
 r("(G.id!='blast'&&!/^(road|keep|gal|slide|harm|run|dyn)$/.test(G.id))||!s.bt)return;","(G.id!='blast'&&!/^(road|keep|gal|slide|harm|run|dyn|moon)$/.test(G.id))||!s.bt)return;")

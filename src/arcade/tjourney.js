@@ -5,7 +5,7 @@ const TJL={
  lamp:[{d:'Low strings, frets 0 to 3, relaxed',o:{neck:'3',pace:'1.4'}},{d:'All strings, frets 0 to 5, relaxed',o:{neck:'5',pace:'1.4'}},{d:'Frets 0 to 5, normal speed',o:{neck:'5',pace:'1'}},{d:'Up to fret 12, normal speed',o:{neck:'12',pace:'1'}},{d:'Up to fret 12, fast',o:{neck:'12',pace:'.7'}}],
  bend:[{d:'Half-step bends, relaxed',o:{bend:'half',pace:'1.4'}},{d:'Whole-step bends, relaxed',o:{bend:'full',pace:'1.4'}},{d:'Half and whole steps, relaxed',o:{bend:'mix',pace:'1.4'}},{d:'Half and whole steps, normal speed',o:{bend:'mix',pace:'1'}},{d:'Half and whole steps, fast',o:{bend:'mix',pace:'.7'}}],
  slide:[{d:'One scale step, 60 BPM',o:{tbpm:'60'},far:1},{d:'One scale step, 70 BPM',o:{tbpm:'70'},far:1},{d:'One or two steps, 70 BPM',o:{tbpm:'70'},far:2},{d:'One or two steps, 85 BPM',o:{tbpm:'85'},far:2},{d:'One or two steps, 100 BPM',o:{tbpm:'100'},far:2}],
- harm:[{d:'12th-fret harmonics, 60 BPM',o:{tbpm:'60'},hl:1},{d:'Frets 12 and 7, 60 BPM',o:{tbpm:'60'},hl:2},{d:'Frets 12, 7 and 5, 70 BPM',o:{tbpm:'70'},hl:3},{d:'Frets 12, 7, 5 and 4, 70 BPM',o:{tbpm:'70'},hl:4},{d:'All four, 85 BPM',o:{tbpm:'85'},hl:4}],
+ harm:[{d:'12th-fret harmonics, 60 BPM',o:{tbpm:'60'},hl:1},{d:'Frets 12 and 7, 60 BPM',o:{tbpm:'60'},hl:2},{d:'Frets 12, 7 and 5, 70 BPM',o:{tbpm:'70'},hl:3},{d:'Frets 12, 7, 5 and 4, 70 BPM',o:{tbpm:'70'},hl:4},{d:'The whole neck: frets 4 to 24, 80 BPM',o:{tbpm:'80'},hl:8}],
  run:[{d:'60 BPM',o:{tbpm:'60'}},{d:'70 BPM',o:{tbpm:'70'}},{d:'80 BPM',o:{tbpm:'80'}},{d:'95 BPM',o:{tbpm:'95'}},{d:'110 BPM',o:{tbpm:'110'}}],
  dyn:[{d:'60 BPM',o:{tbpm:'60'}},{d:'70 BPM',o:{tbpm:'70'}},{d:'80 BPM',o:{tbpm:'80'}},{d:'95 BPM',o:{tbpm:'95'}},{d:'110 BPM',o:{tbpm:'110'}}]};
 const TJBEAT={slide:1,harm:1,run:1,dyn:1},TJN=20;
