@@ -39,7 +39,13 @@ function clX(f,E){const lo=Math.min(...E.line)-1,hi=Math.max(...E.line)+1;return
 const HARM_UP={12:12,7:19,5:24,4:28,19:19,24:24,16:28,9:28};
 /* K-040 (owner 2026-12-21: "on harmonics should be able to navigate the full fretboard not just to 12"): the natural-harmonic nodes in the order they are introduced. 19 sounds the same as 7, 24 as 5, 9 and 16 as 4: the game hears the pitch, not where you touched */
 const SCORD=[12,7,5,4,19,24,16,9];
-function scNext(s){const lv=TJRUN&&TJRUN.l.hl?SCORD.slice(0,TJRUN.l.hl):SCORD.slice(0,s.hits<6?1:s.hits<14?2:s.hits<24?3:s.hits<34?4:s.hits<44?5:s.hits<54?6:8),h=lv[Math.random()*lv.length|0];let st,g=0;do st=Math.random()*6|0;while(g++<40&&(OPEN[st]+HARM_UP[h]>88||st==s.lst&&Math.random()<.7));/* above E6 (1319 Hz) the note detector can't hear it */s.lst=st;s.E={s:st,h,m:OPEN[st]+HARM_UP[h],b0:s.nb};s.nb+=2}
+function scNext(s){const lv=TJRUN&&TJRUN.l.hl?SCORD.slice(0,TJRUN.l.hl):SCORD.slice(0,s.hits<6?1:s.hits<14?2:s.hits<24?3:s.hits<34?4:s.hits<44?5:s.hits<54?6:8),ok=(st,f)=>OPEN[st]+HARM_UP[f]<=88;/* above E6 (1319 Hz) the note detector can't hear it */
+ /* K-041 (owner 2026-12-21: "Can we do harmonics both vertical and horizontal?"): Mixed jumps anywhere; Along one string walks the spots up the neck and back on one string; Across the strings keeps one fret and walks the strings low to high and back; Both alternates the two */
+ const pat=O.hpat||'mix',P=pat=='both'?((s.hph=(s.hph||0)+(s.hq&&s.hq.length?0:1))%2?'along':'across'):pat;
+ if(P!='mix'&&!(s.hq&&s.hq.length)){if(P=='across'){const f=lv[Math.random()*lv.length|0],a=[0,1,2,3,4,5].filter(st=>ok(st,f));s.hq=[...a,...a.slice(0,-1).reverse().slice(0,-1)].map(st=>[st,f])}
+  else{let st,g=0;do st=Math.random()*6|0;while(g++<20&&st==s.lst);const a=[...lv].sort((x,y)=>x-y).filter(f=>ok(st,f));s.hq=(a.length>1?[...a,...a.slice(0,-1).reverse().slice(0,-1)]:a).map(f=>[st,f])}}
+ let st,h;if(P!='mix'&&s.hq&&s.hq.length){[st,h]=s.hq.shift()}else{h=lv[Math.random()*lv.length|0];let g=0;do st=Math.random()*6|0;while(g++<40&&(!ok(st,h)||st==s.lst&&Math.random()<.7))}
+ s.lst=st;s.E={s:st,h,m:OPEN[st]+HARM_UP[h],b0:s.nb};s.nb+=2}
 const SCH={id:'harm',name:'Star Chimes',c:'#7a8af0',skill:'Harmonics',how:'Lay a finger lightly on the string right over the fret, pick, and lift. Each harmonic lights a star.',
  make:()=>({nb:6,trail:[]}),
  bot(s){const E=s.E;if(E&&Math.abs(s.tb-E.b0)<.05&&!s.bp){s.bp=1;inp.onset=true;inp.note=E.m;inp.midi=E.m}},
@@ -53,6 +59,7 @@ const SCH={id:'harm',name:'Star Chimes',c:'#7a8af0',skill:'Harmonics',how:'Lay a
    if(!s.ti)return;for(let st=0;st<6;st++){const y=scXY(st,12)[1]*h;for(let x=Math.round(w*.08);x<w*.94;x+=3)F(g,x,y,1,1,'#5a5aa8');for(const f of SCORD){const[xx]=scXY(st,f);F(g,xx*w-1,y-1,3,3,f>12?'#7a7ac0':'#9a9ad8')}}
    for(let i=1;i<s.trail.length;i++){const[a,b]=[scXY(...s.trail[i-1]),scXY(...s.trail[i])];g.strokeStyle=kc;g.globalAlpha=.35+.1*i;g.beginPath();g.moveTo(a[0]*w,a[1]*h);g.lineTo(b[0]*w,b[1]*h);g.stroke()}g.globalAlpha=1;
    for(const[st,f]of s.trail){const[x,y]=scXY(st,f);F(g,x*w-1,y*h-1,3,3,'#fff6d0');lite(g,kc,x*w,y*h,6,.6)}
+   for(const[k,[st2,f2]]of(s.hq||[]).slice(0,5).entries()){const[x,y]=scXY(st2,f2);g.strokeStyle='#c0c0f0';g.globalAlpha=.5-k*.08;g.beginPath();g.arc(x*w,y*h,3,0,7);g.stroke();g.globalAlpha=1}
    if(E){const[x,y]=scXY(E.s,E.h),p=Math.max(0,Math.min(1,1-(E.b0-s.tb)/2));g.strokeStyle=kc;g.globalAlpha=.4+.6*p;g.beginPath();g.arc(x*w,y*h,4+(1-p)*18,0,7);g.stroke();g.globalAlpha=1;F(g,x*w-2,y*h-2,5,5,'#ffffff');lite(g,'#ffffff',x*w,y*h,10,.5+.4*s.pulse)}});
   if(s.ti){for(let st=0;st<6;st++)tx(c,'EADGBE'[st],14,scXY(st,12)[1]*H,16,E&&E.s==st?DK():'#c0c0f0');for(const f of SCORD)tx(c,String(f),scXY(0,f)[0]*W,H*.84,13,'#c0c0f0','center',null);
    if(E){tx(c,`${STR[E.s]} string, over fret ${E.h}`,W/2,H*.16,18,'#fff6e0');if(E.h==24)tx(c,'No 24th fret? Touch just past the last one',W/2,H*.16+22,13,'#c0c0f0')}}
