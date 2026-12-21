@@ -6,6 +6,8 @@ const DSC={Mpent:{n:'Major pentatonic',c:1,g:'M'},Mblues:{n:'Major blues',c:1,g:
  mpent:{n:'Minor pentatonic',c:6,g:'m'},blues:{n:'Minor blues',c:6,g:'m'},minor:{n:'Natural minor (Aeolian)',c:6,g:'m'},harm:{n:'Harmonic minor',c:6,g:'m'},mel:{n:'Melodic minor',c:6,g:'m'},
  dor:{n:'Dorian',c:2,g:'x'},phr:{n:'Phrygian',c:3,g:'x'},lyd:{n:'Lydian',c:4,g:'x'},mix:{n:'Mixolydian',c:5,g:'x'},loc:{n:'Locrian',c:7,g:'x'},
  pdom:{n:'Phrygian dominant',c:3,g:'h'}};
+/* one plain line per scale, shown under the voice choices (K-046 U-17) */
+const DSH={Mpent:'Five notes, bright and open: country, pop and classic rock solos',Mblues:'Major pentatonic plus a blue note: sweet with a bluesy edge',major:'The seven notes of do-re-mi: bright and settled',mpent:'Five notes, the rock and blues workhorse',blues:'Minor pentatonic plus the blue note: the classic blues sound',minor:'The sad, serious minor scale: seven notes, a darker home',harm:'Minor with a raised 7th: tense and dramatic',mel:'Minor with the 6th and 7th raised: smooth and jazzy',dor:'Minor with a brighter 6th: soulful and funky',phr:'Minor with a low 2nd: dark and Spanish-flavoured',lyd:'Major with a raised 4th: dreamy and floating',mix:'Major with a flat 7th: bluesy rock and folk',loc:'The unstable one, with a low 2nd and a low 5th: rarely a home',pdom:'Dark and Spanish, the metal favourite'};Object.entries(DSH).forEach(([k,h])=>DSC[k].h=h);
 /* K-042 (owner 2026-12-21: "Some or all of the scale-focused games, let's expand which scales"): major blues, melodic minor and Phrygian dominant join; Hollowstring keeps its own short list */
 const DORD=['mpent','Mpent','blues','Mblues','minor','major','dor','mix','lyd','phr','harm','mel','pdom','loc'];
 /* modes reuse the parent major key's five CAGED positions, so the shapes you know carry over */
@@ -33,7 +35,7 @@ function dPos(k){const id=O.dkey+O.dsc+k;if(SEGC[id])return SEGC[id];let a;const
 const SEGN={dg0:'Diagonal from the low E root',dg1:'Diagonal from the A string root'};
 const posName=k=>/^\d$/.test(String(k))?PN(O.dsc,+k):SEGN[k]||('Along the '+STR[+String(k)[1]]+' string');
 /* ---------- patterns: the same notes, walked in different orders ---------- */
-const PATS={up:'Up and down',p3:'In 3s',p4:'In 4s',th:'In thirds'};
+const PATS={up:'Up and down',p3:'In groups of three',p4:'In groups of four',th:'In thirds, skipping a note'};
 function walk(n,pat){const up=[],dn=[];if(pat=='up'){for(let i=0;i<n;i++)up.push(i);for(let i=n-2;i>0;i--)dn.push(i)}
  else if(pat=='th'){for(let i=0;i+2<n;i++)up.push(i,i+2);for(let i=n-1;i-2>=0;i--)dn.push(i,i-2)}
  else{const k=pat=='p3'?3:4;for(let i=0;i+k<=n;i++)for(let j=0;j<k;j++)up.push(i+j);for(let i=n-1;i-k+1>=0;i--)for(let j=0;j<k;j++)dn.push(i-j)}return[...up,...dn]}
@@ -112,7 +114,7 @@ function dpick(gid='road'){window.PICKER=()=>dpick(gid);useJ(gid);const KEEP=gid
 ${sg('dtap','Play with',[['0','My guitar'],['1',KEEP?'Tap the candles':GAL?'Tap the targets':'Tap the fretboard']])}
 <h2>Key pair</h2><div class="keys" role="group" aria-label="Key pair">${CIRC.map(k=>`<button data-dk="${k}" style="--kc:${KCOL[k]}" aria-pressed="${k==O.dkey}">${k} / ${relMin(k)}m</button>`).join('')}</div>
 <h2><span class="pp">${dPair()}</span> voices</h2>${sg('dsc',`Major home, ${O.dkey}`,grp('M'))}${sg('dsc',`Minor home, ${rel}m`,grp('m'))}${sg('dsc','Modes: same notes, another home',grp('x'))}${sg('dsc',`From ${rel}m harmonic minor, another home`,grp('h'))}
-<p class="soft">${DSC[O.dsc].n} from ${dRootName()}. ${DSC[O.dsc].g=='x'?`Same notes as ${O.dkey} major. The band centres on ${dRootName()}, so you hear the mode's colour.`:DSC[O.dsc].g=='h'?`Same notes as ${rel} harmonic minor. The band centres on ${dRootName()} major, the Spanish and metal sound.`:''}</p>
+<p class="soft">${DSC[O.dsc].n} from ${dRootName()}. ${DSC[O.dsc].h}. ${DSC[O.dsc].g=='x'?`Same notes as ${O.dkey} major. The band centres on ${dRootName()}, so you hear the mode's colour.`:DSC[O.dsc].g=='h'?`Same notes as ${rel} harmonic minor. The band centres on ${dRootName()} major, the Spanish and metal sound.`:''}</p>
 ${sg('droute','Where on the neck',[0,1,2,3,4].map(i=>[String(i),PN(O.dsc,i)]).concat([['walk','Move through all five'],['diag','Diagonal, climbing the neck'],['str','Along one string']]))}
 <div class="prev">${(/^\d$/.test(O.droute)?[+O.droute]:ROUTE(O.droute).filter((x,i,a)=>a.indexOf(x)==i)).map(i=>`<div><span class="soft">${posName(i)}</span>${boardHTML(dPos(i))}</div>`).join('')}</div>
 ${GAL?sg('gpat','Pattern',Object.entries(PSK)):sg('dpat','Pattern',Object.entries(PATS))}${sg('dlab','Notes show',[['fret','Fret number'],['deg','Degree (R, ♭3, 5)'],['note','Note name'],['dots','Dots only']])}
@@ -134,7 +136,7 @@ RD.bot=function(s,dt){const n=s.N.find(a=>!a.ok);if(n&&n.t<.01&&n.t>-.1)dPlay(s,
 RD.step=function(s,dt){s.d+=dt*1.4*(s.bpm||70)/60;dStep(s,dt)};
 RD.draw=function(c,s,W,H){if(!s.dr){rdDraw(c,s,W,H);return}rdDraw(c,s,W,H);const kc=DK(),X=.3,sp=.7/2.9*(s.spk||1);c.save();
  for(const a of s.N){if(a.ok||!a.ct)continue;const x=W*X+a.t*sp*W;if(x>W+20)continue;c.strokeStyle=kc;c.lineWidth=3;c.globalAlpha=.85;c.beginPath();c.arc(x,laneY(a.s,H),19,0,7);c.stroke()}c.globalAlpha=1;
- const b=Math.floor(s.tb)%4,y=H*.135;for(let i=0;i<4;i++){c.beginPath();c.arc(16+i*16,y,i==b?6:4,0,7);c.fillStyle=i==b?kc:'#ffffff55';c.fill()}
+ const b=Math.floor(s.tb)%4,y=H*.135;bdots(c,y,b,kc);
  if(s.tb<s.firstB&&s.tb>=0)tx(c,String(Math.floor(s.tb)+1),W/2,H*.5,110,kc);
- const e=s.chordAt&&s.chordAt(s.tb);tx(c,dPair()+(e&&s.tb>=s.firstB?`   ${cname(e.R,e.q)}`:''),W-12,H*.035,14,kc,'right');tx(c,`${DSC[O.dsc].n}, ${posName(s.box)}`,W-12,H*.035+17,12,'#fff6e0','right');
+ const e=s.chordAt&&s.chordAt(s.tb);tx(c,dPair()+(e&&s.tb>=s.firstB?`   ${cname(e.R,e.q)}`:''),W-12,H*.035,14,kc,'right');tcap(c,`${DSC[O.dsc].n}, ${posName(s.box)}`,W,H*.035+19,13,'#fff6e0');
  if(s.endN){const p=Math.max(0,Math.min(1,s.si/s.endN));c.fillStyle='#ffffff22';c.fillRect(0,0,W,4);c.fillStyle=kc;c.fillRect(0,0,W*p,4)}c.restore()};

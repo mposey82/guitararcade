@@ -8,7 +8,7 @@ function tRes(s,ok,ob){s.st.n++;if(ok){s.st.h++;if(ob)s.st.ob++}s.last6=[...s.la
 const tWin=s=>Math.min(.11,60/s.bpm*.22)*[1.45,1,.7][+O.mgn],tLat=()=>O.lat===''?.07:+O.lat/1000;
 /* when did the pick happen, in beats */
 const tOnB=(s,onT)=>s.tb-((performance.now()-onT)/1000+tLat())*s.bpm/60;
-function tTop(c,s,W,H,title){const kc=DK(),b=Math.floor(s.tb)%4;c.save();for(let i=0;i<4;i++){c.beginPath();c.arc(16+i*16,H*.045,i==b?6:4,0,7);c.fillStyle=i==b?kc:'#ffffff55';c.fill()}
+function tTop(c,s,W,H,title){const kc=DK(),b=Math.floor(s.tb)%4;c.save();bdots(c,H*.045,b,kc);
  const e=s.chordAt&&s.chordAt(s.tb);tx(c,dPair()+(e&&s.tb>=s.firstB?`   ${cname(e.R,e.q)}`:''),W-12,H*.045,14,kc,'right');tx(c,title,W/2,H*.1,15,'#ffe6b0');
  if(s.tb<s.firstB&&s.tb>=0)tx(c,String(Math.floor(s.tb)+1),W/2,H*.5,110,kc);c.restore()}
 

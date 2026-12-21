@@ -43,8 +43,8 @@ function kDraw(c,s,W,H){const kc=DK();let fx0=null;const q=low(c,W,H,s,(g,w,h)=>
  /* labels under the candles, fret numbers on the floor */
  for(const k of s.kc||[]){const l=dLab(k.a);if(l!=='')tx(c,l,k.x*q,k.y*q+lz*.95,lz,'#fffaf0','center','#120c26')}
  for(let f=Math.max(0,Math.floor(s.cam));f<s.cam+s.vw;f++)tx(c,String(f),X(f),H-14,12,'#9a8fc8','center',null);
- const y=H*.05,b=Math.floor(s.tb)%4;c.save();for(let i=0;i<4;i++){c.beginPath();c.arc(16+i*16,y,i==b?6:4,0,7);c.fillStyle=i==b?kc:'#ffffff55';c.fill()}
- const e=s.chordAt&&s.chordAt(s.tb);tx(c,dPair()+(e&&s.tb>=s.firstB?`   ${cname(e.R,e.q)}`:''),W-12,y,14,kc,'right');tx(c,`${DSC[O.dsc].n}, ${posName(s.box)}`,W-12,y+18,12,'#cdbff0','right');
+ const y=H*.05,b=Math.floor(s.tb)%4;c.save();bdots(c,y,b,kc);
+ const e=s.chordAt&&s.chordAt(s.tb);tx(c,dPair()+(e&&s.tb>=s.firstB?`   ${cname(e.R,e.q)}`:''),W-12,y,14,kc,'right');tcap(c,`${DSC[O.dsc].n}, ${posName(s.box)}`,W,y+20,13,'#cdbff0');
  if(s.tb<s.firstB&&s.tb>=0)tx(c,String(Math.floor(s.tb)+1),W/2,H*.5,110,kc);
  if(s.endN){const p=Math.max(0,Math.min(1,s.si/s.endN));c.fillStyle='#ffffff22';c.fillRect(0,0,W,4);c.fillStyle=kc;c.fillRect(0,0,W*p,4)}c.restore();heard(c,W,H-22,s)}
 const KP={id:'keep',name:'Fret Keep',c:'#b0406a',skill:'Scale shapes',how:'The castle is your fretboard: floors are strings, candles are the scale. Play each note as its bat reaches the candle.',
