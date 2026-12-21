@@ -40,7 +40,7 @@ const MENU={
  dyn:{i:'Strum soft, then loud, to set your range. Then fly the kite through the lanterns.',h:['First strum soft, then loud, so the kite learns your range. Then fly it through soft, medium and loud lanterns. Hush means mute.']}};
 /* the six technique games keep the game's own one-line text (G.how) as the intro when it is short enough */
 function menuHow(id){const m=MENU[id]||{},G2=GAMES.find(x=>x.id==id),own=G2&&G2.how||'',h=(m.h||[]).slice();
- if(TJL[id])h.push(`Journey: rounds of ${TJN} notes. Land 90%${TJBEAT[id]?', with half on the beat,':''} to move up a level.`);return{i:m.i||own,h}}
+ if(TJL[id])h.push(`Journey: rounds of ${TJN} notes. Land 90%${TJBEAT[id]?', with half on the beat,':''} to move up a level.`);(TECHALL[id]||[]).forEach(k=>h.push(`<b>${TECH[k][0]}:</b> ${TECH[k][1]}`));return{i:m.i||own,h}}
 /* reshape a menu after it is drawn */
 function quickMenu(){const st=$('#pick'),w=st&&st.querySelector('.w');if(!w||w.dataset.q)return;w.dataset.q=1;const t=(w.querySelector('h1')||{}).textContent||'',G2=GAMES.find(x=>x.name==t);if(!G2||!SURP[G2.id])return;const id=G2.id,M=menuHow(id),el=(h,c,tag='div')=>{const n=document.createElement(tag);if(c)n.className=c;n.innerHTML=h;return n};
  const kids=[...w.children],h1=kids.find(n=>n.tagName=='H1'),intro=kids.find(n=>n.matches('p.soft')),jc=kids.find(n=>n.classList.contains('jc')),go=kids.find(n=>n.classList.contains('go2')),fp=kids.find(n=>n.classList.contains('fp'));

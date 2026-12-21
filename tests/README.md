@@ -6,6 +6,7 @@
 | `scales` | 14 scales x 12 keys x 5 positions in the arcade, and the ones the theory cards have: right notes, no repeated pitch, playable frets |
 | `pages` | all five pages at 390 and 360 px: no error, no sideways scroll, nothing loaded from another site |
 | `menus` | every arcade menu follows the template (K-047); the top bar holds a 5-digit score and a combo (K-028) |
+| `tips` | the first-time technique card (K-051): shows once, before the round, in every technique game and mode; the Journey still starts as a Journey; not in demos |
 | `bots` | the bot plays every game for 12 s and must score |
 | `mic` | generated plucks through a fake microphone: open strings, silence, and Stepping Stones' legato cases, 10 different takes each |
 
