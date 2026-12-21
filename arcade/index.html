@@ -1518,7 +1518,7 @@ const MENU={
  slide:{i:'Pick the first station, then slide to the next without picking again.',h:['Pick the first station, then slide to the next without picking again. The car rides your pitch.']},
  harm:{i:'Touch the string lightly over the fret, pick, lift. Each harmonic lights a star.',h:['Lay a finger lightly on the string right over the fret, pick, and lift. Each harmonic lights a star.']},
  run:{i:'Pick the note as fast as you can to run. Mute the strings to jump the gap.',h:['Pick the note as fast as you can to run. When the gap comes, mute the strings to jump.']},
- dyn:{i:'Strum soft, then loud, to teach the kite your range. Then fly it through the lanterns.',h:['First strum soft, then loud, so the kite learns your range. Then fly it through soft, medium and loud lanterns. Hush means mute.']}};
+ dyn:{i:'Strum soft, then loud, to set your range. Then fly the kite through the lanterns.',h:['First strum soft, then loud, so the kite learns your range. Then fly it through soft, medium and loud lanterns. Hush means mute.']}};
 /* the six technique games keep the game's own one-line text (G.how) as the intro when it is short enough */
 function menuHow(id){const m=MENU[id]||{},G2=GAMES.find(x=>x.id==id),own=G2&&G2.how||'',h=(m.h||[]).slice();
  if(TJL[id])h.push(`Journey: rounds of ${TJN} notes. Land 90%${TJBEAT[id]?', with half on the beat,':''} to move up a level.`);return{i:m.i||own,h}}
