@@ -34,3 +34,8 @@ make('hammer', 6, [pick, (2.3, B5, P * .45, P * .05, None)], 10)
 make('repick_high', 6, [pick, (2.3, B5, P, P * .6, None)], 10)
 make('trill', 6, [(T, B3, P, 0, 1.75), (1.75, B5, P * .45, P * .05, 2.0), (2.0, B3, P * .4, P * .2, 2.25), (2.25, B5, P * .45, P * .05, 2.5), (2.5, B3, P * .4, P * .2, None)], 10)
 make('died', 6, [(T, B3, P, 0, 1.9)], 10)
+# ---- chords: every string plucked 12 ms after the last, like a downstrum. Shapes are written out by hand, low E first.
+OPEN = [40, 45, 50, 55, 59, 64]
+SHAPES = {'Gmaj': '320003', 'Cmaj': 'x32010', 'Dmaj': 'xx0232', 'Amaj': 'x02220', 'Emaj': '022100', 'Fmaj': '133211', 'Emin': '022000', 'Amin': 'x02210', 'Dmin': 'xx0231', 'E5': '02xxxx', 'A5': 'x02xxx'}
+for name, sh in SHAPES.items():
+    make('ch_' + name, 2.6, [(.3 + .012 * k, OPEN[s] + int(f), .16, .05, 2.3) for k, (s, f) in enumerate((s, f) for s, f in enumerate(sh) if f != 'x')], 4)
