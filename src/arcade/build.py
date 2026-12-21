@@ -145,7 +145,6 @@ r("i+(Math.random()<.5?1:2)*","i+(TJRUN&&TJRUN.l.far==1?1:Math.random()<.5?1:2)*
 r("s.last6=[...s.last6,ok?1:0].slice(-6);if(s.last6.length==6){","s.last6=[...s.last6,ok?1:0].slice(-6);if(s.last6.length==6&&!s.jn){")
 r("const lv=s.hits<6?[12]:","const lv=TJRUN&&TJRUN.l.hl?[12,7,5,4].slice(0,TJRUN.l.hl):s.hits<6?[12]:")
 # K-022 Moonfall Castle
-r("Math.min(W/190,H/128)","Math.min(W/(s.lw||190),H/(s.lh||128))")
 r("TJL[GAMES[gi].id]?tpick(GAMES[gi].id):start(gi)}};","GAMES[gi].id=='moon'?mfPick():TJL[GAMES[gi].id]?tpick(GAMES[gi].id):start(gi)}};")
 r("(G.id!='blast'&&!/^(road|keep|gal|slide|harm|run|dyn)$/.test(G.id))||!s.bt)return;","(G.id!='blast'&&!/^(road|keep|gal|slide|harm|run|dyn|moon)$/.test(G.id))||!s.bt)return;")
 r("/^(road|keep|gal|slide|harm|run|dyn)$/.test(GAMES[i].id)?.01:3;","/^(road|keep|gal|slide|harm|run|dyn|moon)$/.test(GAMES[i].id)?.01:3;")
@@ -162,6 +161,11 @@ r("inp.onset=true;lastOn=now;cnt=0;held=null}","inp.onset=true;lastOn=now;cnt=0;
 r("if(cnt>=3&&r!==held){held=r;inp.note=r}}else if(++lost>5){inp.midi=null;cand=null;cnt=0;if(rms<gate)held=null}","if(cnt>=3&&r!==held){held=r;inp.note=r}}else if(++lost>5){inp.midi=null;cand=null;cnt=0;if(rms<gate)held=null}if(!xd&&inp.since<.6&&rms>gate&&window.EXPECT)xHear();")
 r("step(s,dt){s.next-=dt;const cap=s.hits<8?1:s.hits<20?2:3;","step(s,dt){s.next-=dt;const cap=s.hits<5?1:s.hits<14?2:3;")
 r("s.L.push(a);s.next=1.4}for(const a of s.L)a.x-=dt/pace(9,3.5,s);","s.L.push(a);s.next=Math.max(.55,1.3*.95**((s.dd||0)/3))}for(const a of s.L)a.x-=dt/(Math.max(2.4,6.5*.92**((s.dd||0)/3))*O.pace);")
+# K-034 Hollowstring at the top of the arcade (owner 2026-12-21: "put Hollowstring on same launch page as the others? Put on top it's my fav so far")
+import base64 as _b64
+_hj=_b64.b64encode(open('img/hollow.jpg','rb').read()).decode()
+r('<h1>Guitar arcade</h1></div>','<h1>Guitar arcade</h1></div><a class="feat" href="../hollowstring/"><img alt="" src="data:image/jpeg;base64,'+_hj+'"><span><b>Hollowstring</b><small>The chord RPG: twelve lands round the circle of fifths. Your progress is saved.</small><i>Play</i></span></a>')
+r("</head>","<style>.feat{display:flex;gap:14px;align-items:center;margin:0 0 18px;padding:10px;border-radius:14px;background:#1c655c;color:#fff6e0;text-decoration:none;border:2px solid #2f9a8a}.feat img{width:42%;max-width:220px;aspect-ratio:3/2;object-fit:cover;border-radius:8px;image-rendering:pixelated}.feat span{display:flex;flex-direction:column;gap:4px;flex:1}.feat b{font-size:22px}.feat small{font-size:14px;opacity:.9}.feat i{font-style:normal;align-self:flex-start;margin-top:4px;padding:8px 16px;border-radius:8px;background:#fff6e0;color:#1d1238;font-weight:700}.feat:focus-visible{outline:3px solid #ffe27a}</style></head>")
 r("</head>","<script>window.CLOUD={file:'arcade.json',match:/^ga-/}</script><script>"+open('../shared/sync.js').read()+"</script></head>")
 r('<h2 style="margin-top:38px">Settings</h2><section class="set" id="set"></section>','<h2 style="margin-top:38px">Settings</h2><section class="set" id="set"></section><h2 style="margin-top:30px">Cloud save</h2><section id="cloud"></section>')
 r("tiles();hero(1);if(document.fonts","if(window.CloudSave)CloudSave.panel($('#cloud'));tiles();hero(1);if(document.fonts")
