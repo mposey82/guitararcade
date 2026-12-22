@@ -27,4 +27,9 @@ head='''<!DOCTYPE html>
 '''
 R=lambda f:open(f).read()
 css=css.replace('#win .goal.up{border:2px solid #ffe27a}','').replace('#ffe27a','var(--key,#ffd98a)').replace('--rc:var(--key,#ffd98a)','--rc:#ffe27a')+open('lean.css').read()
-open('../../hollowstring/index.html','w').write(head+css+'</style><script>window.CLOUD={file:"hollowstring.json",match:/^hollow/}</script><script>'+open('../shared/sync.js').read()+'</script></head><body><div id="app"><canvas id="cv" role="img" aria-label="Game scene"></canvas><section id="win" aria-live="polite"></section></div>\n<script>\n'+th+hp+R('art.js')+R('art3.js')+R('mon.js')+R('world.js')+degs+R('land.js')+R('home.js')+R('magic.js')+R('combo.js')+R('hold.js')+R('tempo.js')+R('roster.js')+R('place.js')+R('room.js')+R('level.js')+g+'</script></body></html>\n')
+# K-054: the same quiet-level repair as the arcade's gFix (src/arcade/base.html): strumming while the mic opens must not leave it half deaf
+def gatefix(x):
+    a="gate=Math.min(.05,Math.max(.0025,qt[qt.length>>1]*3))}}";assert x.count(a)==1;x=x.replace(a,a[:-2]+";gFix()}}else gFix(r,now);")
+    b="function listen(now){inp.note=null;inp.on=false;";assert x.count(b)==1
+    return x.replace(b,"let gS=0,gN=0,gT=0;function gFix(r,now){if(r==null){gS=gN=gT=0;return}if(!gT)gT=now;gS+=r;gN++;if(now-gT<250)return;const f=gS/gN;gS=gN=0;gT=now;if(f*6<gate)gate=Math.max(.0025,f*3)}\n"+b)
+open('../../hollowstring/index.html','w').write(gatefix(head+css+'</style><script>window.CLOUD={file:"hollowstring.json",match:/^hollow/}</script><script>'+open('../shared/sync.js').read()+'</script></head><body><div id="app"><canvas id="cv" role="img" aria-label="Game scene"></canvas><section id="win" aria-live="polite"></section></div>\n<script>\n'+th+hp+R('art.js')+R('art3.js')+R('mon.js')+R('world.js')+degs+R('land.js')+R('home.js')+R('magic.js')+R('combo.js')+R('hold.js')+R('tempo.js')+R('roster.js')+R('place.js')+R('room.js')+R('level.js')+g+'</script></body></html>\n'))

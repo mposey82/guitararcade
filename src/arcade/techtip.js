@@ -14,7 +14,7 @@ const TECH={
  skip:['String skipping','Jump over a string on the way to the next note, and stop the last one ringing as you go.'],
  oct:['Octave','The same note, higher or lower: both have the same name.'],
  arp:['Arpeggio','A chord played one note at a time instead of strummed.'],
- power:['Power chord','A two-note chord: the root and its fifth. Strum only those two strings.']};
+ power:['Power chord','Just two notes, the root and its fifth, with the root again an octave higher. Three strings, one shape that slides anywhere. Strum only those three.']};
 let TSEEN={};try{TSEEN=JSON.parse(localStorage.getItem('ga-tech')||'{}')||{}}catch(e){}
 /* the techniques the round about to start will ask for */
 function techOf(id){return({leg:{1:['pull'],2:['hammer','pull'],3:['trill'],4:['legrun']}[O.lmode||'1'],bend:['bend'],slide:['slide'],harm:['harm'],run:['trem','mute'],dyn:['dyn','mute'],

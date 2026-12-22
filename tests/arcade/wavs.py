@@ -36,6 +36,6 @@ make('trill', 6, [(T, B3, P, 0, 1.75), (1.75, B5, P * .45, P * .05, 2.0), (2.0, 
 make('died', 6, [(T, B3, P, 0, 1.9)], 10)
 # ---- chords: every string plucked 12 ms after the last, like a downstrum. Shapes are written out by hand, low E first.
 OPEN = [40, 45, 50, 55, 59, 64]
-SHAPES = {'Gmaj': '320003', 'Cmaj': 'x32010', 'Dmaj': 'xx0232', 'Amaj': 'x02220', 'Emaj': '022100', 'Fmaj': '133211', 'Emin': '022000', 'Amin': 'x02210', 'Dmin': 'xx0231', 'E5': '02xxxx', 'A5': 'x02xxx'}
+SHAPES = {'Gmaj': '320003', 'Cmaj': 'x32010', 'Dmaj': 'xx0232', 'Amaj': 'x02220', 'Emaj': '022100', 'Fmaj': '133211', 'Emin': '022000', 'Amin': 'x02210', 'Dmin': 'xx0231', 'E5': '022xxx', 'A5': 'x022xx', 'G5': '355xxx', 'C5': 'x355xx', 'D5': 'x577xx'}
 for name, sh in SHAPES.items():
     make('ch_' + name, 2.6, [(.3 + .012 * k, OPEN[s] + int(f), .16, .05, 2.3) for k, (s, f) in enumerate((s, f) for s, f in enumerate(sh) if f != 'x')], 4)

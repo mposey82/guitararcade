@@ -1,5 +1,5 @@
 # Tests
-`node tests/run.js` runs everything (about 12 minutes, mostly the mic suite playing in real time). `node tests/run.js scales pages` runs only those. It starts its own server, prints each result and exits with an error if anything fails. Needs Playwright with Chromium, and Python with numpy for `mic`.
+`node tests/run.js` runs everything (about 20 minutes, mostly the mic suites playing in real time). `node tests/run.js scales pages` runs only those. It starts its own server, prints each result and exits with an error if anything fails. `node tests/run.js journey` plays Hollowstring from Begin to the ending (about 6 minutes; monsters at 1 health, cave mazes skipped). Needs Playwright with Chromium, and Python with numpy for `mic` and `chords`.
 
 | Suite | Checks |
 |---|---|
@@ -7,8 +7,10 @@
 | `pages` | all five pages at 390 and 360 px: no error, no sideways scroll, nothing loaded from another site |
 | `menus` | every arcade menu follows the template (K-047); the top bar holds a 5-digit score and a combo (K-028) |
 | `tips` | the first-time technique card (K-051): shows once, before the round, in every technique game and mode; the Journey still starts as a Journey; not in demos |
+| `hollow` | Hollowstring: a bot plays a new game to its first battle, wins, loses, saves, visits the town, meets every monster; all 84 chords have the right notes |
 | `bots` | the bot plays every game for 12 s and must score |
+| `chords` | generated strums through a fake microphone: 14 chords heard and not mistaken; Chord Blaster end to end; the mic recovers when you play while it starts (K-054) |
 | `mic` | generated plucks through a fake microphone: open strings, silence, and Stepping Stones' legato cases, 10 different takes each |
 
 A **known limit** is a weakness we have written on a card. It does not fail the run, and the run says so if it starts passing. Results near a limit move a little between runs.
-**Not covered:** a real guitar, a phone, chords through the mic, and Hollowstring beyond opening its page (`tests/hollowstring/` holds two older scripts with paths from before this repo; they don't run as they are).
+**Not covered:** a real guitar, a phone, and Hollowstring played through the mic (`tests/hollowstring/` holds two older scripts with paths from before this repo; they don't run as they are).
