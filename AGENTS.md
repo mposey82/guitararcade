@@ -52,6 +52,7 @@ Every piece of work has a card in `kanban/cards/K-###.md`, managed with `kanban/
 - **Key colour** (`KCOL`, one per key pair) is the neutral accent: strike lines, highlights, home/root markers, chord tones. Resting UI borders stay dark so a green key colour is never mistaken for "good".
 - Sprites scale with the screen (pixel art drawn at a multiple `z` of the floor or lane height); text drawn at full resolution with an outline.
 - Every game shows top right what is asked (key pair and current chord; for the two games not on a beat, Lantern Catch and Bell Tower, the fret range or the bend), on a dark backing. Every game on a beat also shows beat dots top left, on a dark backing, and a count-in.
+- **Your side and theirs never share a marker colour** (owner, 2026-12-22: "use a different color for bad guys, so it's super obvious"). Hollowstring battles: light blue for the hero whose turn it is, red for enemies.
 - Plain words on screen ("Strum softly", "Mute the A string: it was still ringing"), never codes.
 
 **Music and teaching**
