@@ -77,3 +77,16 @@ Every piece of work has a card in `kanban/cards/K-###.md`, managed with `kanban/
 - 2026-12-20: "please use same code as Kanban as other repositories" (RFDesignTools `kanban.py`, board page, hook and skill).
 - 2026-12-20: "In the Kanban can you also put a link to the GitHub IO live links. No need to maintain the Claude artifact for the game at this point. Shuttle all through the GitHub."
 - 2026-12-21: "make sure we adopt the rules from RF tools we just wrote about polling on long tasks" (section 1, No polling).
+- 2026-12-23: "Pass on some of these rule change improvements to our other leads" and, for this repo, "just edit the repo with rules" (section 8, from RFDesignTools).
+
+## 8. Nothing lost, nothing done twice
+Owner, 2026-12-23, in RFDesignTools: "when we are discussing questions need to actively decide what we do with that not just discuss in the chat and forget". Adapted from its AGENTS.md section 9.
+- **Every point the owner raises gets a home the same day, a question included,** and the reply says which: something to try = a card with its question and done-when; a feature or a fix = a card; an answer a player needs = the field guide or the game's own text; a lasting rule = this file; nothing = say so, with the reason. A chat answer or a note on an unrelated card is not a home.
+- **Once a session, compare** the owner's messages since the last one with the cards, and add what is missing.
+- **Search before asking and before building:** the cards (done ones too), this file, `src/` and what the owner has sent. Never ask for something they gave already.
+- **One owner per job:** before starting, check that no card, branch or open PR holds it. Pull before taking a card number, and push the card at once.
+- **Done means opened and used the way the owner will:** the live page on a phone-size screen, its links, real taps and typed values. Passing tests alone are not enough. Say what was not tried.
+- **Nothing approved is dropped or postponed silently:** it goes back to the owner as a question.
+- **Don't rule an idea out on an expectation.** Try it and show the result with its faults; stop early only for something plainly broken. This does not relax the measured mic and sound limits in section 6.
+- **Anything the owner will want to see again gets a fixed link** (the board, a page on the site), not only an image in chat.
+- **This repo and its site are public.** Before each push, check for private text: names, email addresses, tokens, employer or product names, anything from the owner's other projects. Look at what is not visible too: data embedded in a page, file names, and the metadata of images and PDFs.
