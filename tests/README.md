@@ -10,7 +10,8 @@
 | `hollow` | Hollowstring: a bot plays a new game to its first battle, wins, loses, saves, visits the town, meets every monster; all 84 chords have the right notes |
 | `bots` | the bot plays every game for 12 s and must score |
 | `chords` | generated strums through a fake microphone: 14 chords heard and not mistaken; Chord Blaster end to end; the mic recovers when you play while it starts (K-054) |
+| `hollowmic` | Hollowstring by ear (K-059): a generated guitar plays into its mic on cue: right, wrong, silent and ringing chords, combos, strums 1 to 5 a second, Ondra's strikes, Pell's Mend, with and without speaker leak |
 | `mic` | generated plucks through a fake microphone: open strings, silence, and Stepping Stones' legato cases, 10 different takes each |
 
 A **known limit** is a weakness we have written on a card. It does not fail the run, and the run says so if it starts passing. Results near a limit move a little between runs.
-**Not covered:** a real guitar, a phone, and Hollowstring played through the mic (`tests/hollowstring/` holds two older scripts with paths from before this repo; they don't run as they are).
+**Not covered:** a real guitar, a phone, and Hollowstring's scales, timed runs and Legato by ear (`tests/hollowstring/` holds two older scripts with paths from before this repo; they don't run as they are).
