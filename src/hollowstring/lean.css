@@ -20,3 +20,9 @@ dl{margin:10px 0 0}dl>div{display:grid;grid-template-columns:6.2em 1fr;gap:8px;p
 .bt .fl{float:left;margin-right:12px}.bt .rn{text-align:right;color:var(--soft);margin:0}.bt .fl~.neck{clear:both}
 @media(max-aspect-ratio:11/10){.cvb{display:grid!important;grid-template-columns:1fr 1fr;left:12px!important;right:12px!important;transform:none!important;gap:8px}.cvb button{width:100%}}
 .cvb .hubl{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;background:#150d2bcc;border:2px solid #3d3a6e;color:#fff6e0;font:700 15px/1 "Trebuchet MS",Verdana,sans-serif;text-decoration:none}.cvb .hubl:focus-visible{outline:3px solid #ffe27a}
+/* K-060: a short last row (Close, Back, Done) stays in view when a list is taller than its panel. Not where it would cover a fretboard or a long row */
+#win:not(:has(.neck))>.row:last-child:not(:has(button:nth-of-type(4))){position:sticky;bottom:-12px;z-index:2;background:var(--win);padding-bottom:12px;margin-bottom:-12px;box-shadow:0 -6px 0 var(--win)}#win.bt:not(:has(.neck))>.row:last-child:not(:has(button:nth-of-type(4))){bottom:-9px;padding-bottom:9px;margin-bottom:-9px;box-shadow:0 -4px 0 var(--win)}
+#win .fpl button{padding:4px 1px}#win .fpl small{font-size:12px}.bt .tabs button{min-height:40px}
+#win :focus-visible{outline-color:var(--key,#ffd98a)}#win.good :focus-visible,#win.part :focus-visible,#win.bad :focus-visible{outline-color:var(--rc)}
+/* K-060: a full meter puts Ensemble on its own line, so five buttons don't squeeze each other */
+.bt .ac:has(.hot){flex-wrap:wrap}.bt .ac .hot{flex:1 0 100%}
