@@ -85,7 +85,7 @@ Owner, 2026-12-23, in RFDesignTools: "when we are discussing questions need to a
 - **Once a session, compare** the owner's messages since the last one with the cards, and add what is missing.
 - **Search before asking and before building:** the cards (done ones too), this file, `src/` and what the owner has sent. Never ask for something they gave already.
 - **One owner per job:** before starting, check that no card, branch or open PR holds it. Pull before taking a card number, and push the card at once.
-- **Done means opened and used the way the owner will:** the live page on a phone-size screen, its links, real taps and typed values. Passing tests alone are not enough. Say what was not tried.
+- **Done means opened and used the way the owner will:** the live page on a phone-size screen, its links, real taps and typed values. Passing tests alone are not enough. Say what was not tried. (An agent whose workspace can't reach github.io uses the built page from the same commit in a phone-size browser, confirms the Pages run for that commit succeeded, and says the live page itself was not opened.)
 - **Nothing approved is dropped or postponed silently:** it goes back to the owner as a question.
 - **Don't rule an idea out on an expectation.** Try it and show the result with its faults; stop early only for something plainly broken. This does not relax the measured mic and sound limits in section 6.
 - **Anything the owner will want to see again gets a fixed link** (the board, a page on the site), not only an image in chat.
