@@ -214,4 +214,13 @@ r("if(sh>gate*1.3&&sh>env*1.7&&now-lastOn>90&&!(window.selfHit&&selfHit(now))){"
 r("&&inp.since<.6&&rms>gate&&window.EXPECT)xHear();","&&inp.since<(G&&G.id=='leg'?3:.6)&&rms>gate&&window.EXPECT)xHear();")
 r("const KEEP=['note','midi','onset','chroma','since'];","const KEEP=['note','midi','onset','chroma','since','onDone','onK','sh'];")
 r("function botStep(g,s,dt){const o=KEEP.map(k=>inp[k]);inp.note=null;inp.onset=false;","function botStep(g,s,dt){const o=KEEP.map(k=>inp[k]);inp.note=null;inp.onset=false;inp.onDone=false;")
+# K-063: a strum was heard only if it was 1.7 times louder than what still rang, so strums in a row were missed. A pick's attack also jumps in the high
+# frequencies. The pitch path is filtered (K-024), so this listens to the raw mic (ar), and not just after a sound of the game's own (selfHits), which jumps
+# there too: then only the old rule counts. Left out: Stepping Stones, Cable Line and Bell Tower, where a finger noise taken for a pick is marked wrong.
+r("s.connect(af);tb=new","s.connect(af);ar=AC.createAnalyser();ar.fftSize=2048;s.connect(ar);hfL=[];tb=new")
+r("function listen(now){","""let ar=null,hfL=[];const hfB=new Float32Array(2048);
+function hfJump(now){if(!ar)return 0;ar.getFloatTimeDomainData(hfB);let h=0;/* the loudest quarter of the last 43 ms, so a slow frame can't skip a pick */for(let k=0;k<4;k++){let e=0;for(let i=k*512+2;i<k*512+512;i++){const v=hfB[i]-2*hfB[i-1]+hfB[i-2];e+=v*v}h=Math.max(h,e)}h=Math.sqrt(h/510);hfL=hfL.filter(q=>now-q[0]<130);const lo=hfL.length>1?Math.min(...hfL.map(q=>q[1])):h;hfL.push([now,h]);
+ if(!G||paused||/^(leg|slide|bend)$/.test(G.id)||selfHits.some(t=>now-t>-30&&now-t<230))return 0;return h/Math.max(3e-4,lo)}
+function listen(now){""")
+r("if(sh>gate*1.3&&sh>env*1.7&&now-lastOn>90&&!(window.selfHit&&selfHit(now))){onE","const hj=hfJump(now);if(sh>gate*1.3&&now-lastOn>90&&(sh>env*1.7||hj>5&&now-lastOn>(G.id=='run'?90:150))&&!(window.selfHit&&selfHit(now))){hfL=[];onE")
 open('../../arcade/index.html','w').write(o)

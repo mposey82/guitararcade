@@ -10,6 +10,7 @@
 | `hollow` | Hollowstring: a bot plays a new game to its first battle, wins, loses, saves, visits the town, meets every monster; all 84 chords have the right notes |
 | `bots` | the bot plays every game for 12 s and must score |
 | `chords` | generated strums through a fake microphone: 14 chords heard and not mistaken; Chord Blaster end to end; the mic recovers when you play while it starts (K-054) |
+| `strums` | the arcade by ear (K-063): strums 1 to 5 a second all heard, damped and ringing; its own sound effects through a speaker never counted, in 8 games; again with the game looking at the mic only 20 times a second |
 | `hollowmic` | Hollowstring by ear (K-059): a generated guitar plays into its mic on cue: right, wrong, silent and ringing chords, combos, strums 1 to 5 a second, Ondra's strikes, Pell's Mend, with and without speaker leak |
 | `mic` | generated plucks through a fake microphone: open strings, silence, and Stepping Stones' legato cases, 10 different takes each |
 
