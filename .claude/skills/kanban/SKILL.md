@@ -5,7 +5,7 @@ description: Read and update the Guitar arcade Kanban board (kanban/cards/K-###.
 
 # Kanban
 
-One board holds all work for the owner, the lead, Sonnet devs and QA. It is the RFDesignTools board code (`kanban/kanban.py`, see its header); only the roles, types and links differ. Roles and rules are in `AGENTS.md`; this skill is
+One board holds all work for the owner, the lead, Sonnet devs and QA. It is the board code of the owner's other Kanban repo (`kanban/kanban.py`, see its header); only the roles, types and links differ. Roles and rules are in `AGENTS.md`; this skill is
 the mechanics. Everything runs from the repository root with the standard library only.
 
 ## Read the board
@@ -93,7 +93,7 @@ the header when the PR opens; write the branch as a note.
 with the card change. GitHub Pages serves the page at https://mposey82.github.io/guitararcade/kanban/board.html after each merge,
 with the live links at the top. It is read-only there: the owner's answers come in chat and the lead files them on the cards.
 The pinned board, https://claude.ai/artifact/8mBo3E6JCi2QHVSQhK4CDT, is the same page with the Artifact database declared
-(`capabilities: {db: {}}`, as RFDesignTools' board). There the owner can move cards, Approve or Reject in Verify and comment; it all
+(`capabilities: {db: {}}`, as the owner's other board). There the owner can move cards, Approve or Reject in Verify and comment; it all
 lands in the db collection `actions`. Republish it (run `page`, then publish `kanban/board.html` to that Artifact, keeping the
 declaration) when a card goes to Verify and when the owner asks.
 

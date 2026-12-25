@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DIR-028 (owner, 2026-12-21: "anyone doing regular frequent checkins stop those that's crazy wasteful").
+"""No polling (owner, 2026-12-21: "anyone doing regular frequent checkins stop those that's crazy wasteful").
 
 Claude Code PreToolUse hook for Bash (.claude/settings.json). Reads the tool call as JSON on stdin; exit 2 refuses it.
 Refused: a sleep of LONG seconds or more (foreground, or a bare background timer), and a foreground while/until loop that sleeps LOOP
@@ -11,7 +11,7 @@ import json, re, sys
 LONG, LOOP = 60, 10
 UNIT = {'': 1, 's': 1, 'm': 60, 'h': 3600, 'd': 86400}
 SLEEP = re.compile(r'(?:^|[;&|(\n{]|\bdo\b|\bthen\b|\belse\b)\s*(?:command\s+|exec\s+)?sleep\s+(\d+(?:\.\d+)?)([smhd]?)(?![\w.])')
-MSG = ("Refused (DIR-028, owner 2026-12-21): no sleep-and-check loops. Start the long run itself with run_in_background and end your turn; "
+MSG = ("Refused (no polling, owner 2026-12-21): no sleep-and-check loops. Start the long run itself with run_in_background and end your turn; "
        "its completion wakes you. A worker with only a run left to wait for commits, reports and ends.")
 
 def code(cmd):
