@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Kanban for Guitar arcade: one file per card, a generated board, a cumulative flow diagram, daily reports.
 
-The same code as RFDesignTools kanban/kanban.py (branch `board`, commit ae7ce73, 2026-12-20; owner 2026-12-20: "please use same
+The same code as kanban/kanban.py in the owner's other Kanban repo (as of 2026-12-20; owner 2026-12-20: "please use same
 code as Kanban as other repositories"). Only the lines marked "guitararcade:" differ: the roles, the card types, the links and
-the board text. Take later fixes from RFDesignTools the same way.
+the board text, and names from the owner's other work, taken out because this repo is public. Take later fixes the same way.
 
 Standard library only, so every agent can run it anywhere. Run from the repo root:
 
@@ -47,7 +47,7 @@ TYPES = ['feature', 'model', 'report', 'verification', 'bug', 'process', 'decisi
 ASSIGNEES = ['owner', 'lead', 'dev', 'qa']   # guitararcade: AGENTS.md section 1 (owner, lead, Sonnet dev, independent QA)
 TEAMS = {'top': ['lead'], 'arcade': ['dev', 'qa']}   # guitararcade: one team
 WIP_IN_PROGRESS = {'lead': 2, 'dev': 1, 'qa': 1}    # guitararcade: AGENTS.md section 2; owner cards are not limited
-# Flow limits: RFDesignTools' (owner, 2026-12-13, K-392), unchanged.
+# Flow limits: the shared ones (owner, 2026-12-13, K-392), unchanged.
 LIMITS = {  # limit: (soft, hard); per team unless named board; hard None = none
     'flow': (4, 6),          # In progress + Review per team
     'review': (2, 4),        # Review per team
@@ -337,12 +337,12 @@ def conflict_markers():
     """the generated board and the report list when they still hold git conflict markers (a merge committed unresolved)"""
     import re
     here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(here)
-    paths = [os.path.join(here, 'BOARD.md'), os.path.join(root, 'switch-matrix', 'analysis', 'reports.json')]   # cards: problems()
+    paths = [os.path.join(here, 'BOARD.md')]   # cards: problems()   guitararcade: no report list
     pat = re.compile(r'^(<{7}|={7}|>{7})( |$)', re.M)
     return [os.path.relpath(f, root) for f in paths if os.path.exists(f) and pat.search(open(f, encoding='utf-8').read())]
 
 def untracked_evidence(cards):
-    """A log, result or record a card cites by path must be committed (K-385, ebdlead 2026-10-27: 114 cited logs were never
+    """A log, result or record a card cites by path must be committed (K-385, 2026-10-27: 114 cited logs were never
     committed because .gitignore ignores *.log). Checks only files present in this checkout: a cited path that exists on disk
     but is not tracked by git is an error."""
     import subprocess
@@ -353,7 +353,7 @@ def untracked_evidence(cards):
         return []
     top = os.path.normpath(os.path.join(ROOT, '..'))
     out, seen = [], set()
-    pat = re.compile(r'(?<![\w/.-])((?:ebd|switch-matrix|qa|style|tools|kanban|rf-chain)/[\w./-]+\.(?:log|json|txt|csv|jsonl))')
+    pat = re.compile(r'(?<![\w/.-])((?:qa|style|tools|tests|kanban)/[\w./-]+\.(?:log|json|txt|csv|jsonl))')
     for c in cards:
         try:
             body = open(c['path'], encoding='utf8').read()
@@ -369,8 +369,8 @@ def untracked_evidence(cards):
     return out
 
 RULE_PATHS = ['CLAUDE.md', '.claude', 'kanban/kanban.py', 'tools', 'style/STYLE_GUIDE.md']
-RULE_EXCLUDE = ['tools/artifacts.json']   # a registry of each branch's live Artifacts (vdac lists its own pages), checked by check_links, not a rule
-OLD_BRANCHES = {'add-switch-matrix-1p10a': 'switch', 'claude/ebd-analysis': 'ebd', 'claude/admiring-volta-1vug31': 'vdac'}
+RULE_EXCLUDE = ['tools/artifacts.json']   # a registry of each branch's live Artifacts (a branch may list its own pages), checked by check_links, not a rule
+OLD_BRANCHES = {}   # guitararcade: none
 
 def rules_drift():
     """K-452 (owner, 2026-11-07): the process files have one source, origin/switch. On any other branch, list the ones whose
@@ -460,7 +460,7 @@ def joined_cards():
 
 def branch_card_ids():
     """Card ids on every remote branch (after a fetch), so a card made here never takes an id an unmerged branch already
-    uses (K-095: K-091 and K-093 collided with cards on the EBD branch)."""
+    uses (K-095: K-091 and K-093 collided with cards on another branch)."""
     import re
     git_out('fetch', '-q', 'origin')
     ids = set()
@@ -493,7 +493,7 @@ def cmd_move(a):
     c = find(cards, a.id)
     if a.column not in COLUMNS:
         sys.exit(f'column must be one of {COLUMNS}')
-    if c['column'] == a.column:                    # K-187 (ebd, 2026-10-18): a same-column move appended a duplicate line
+    if c['column'] == a.column:                    # K-187 (2026-10-18): a same-column move appended a duplicate line
         print(f'{a.id} is already in {a.column}; nothing moved'); return
     c['column'] = a.column
     c['moves'].append((max(today(), c['moves'][-1][0]) if c['moves'] else today(), a.column))   # never before the last move, as apply
@@ -1279,11 +1279,11 @@ def board_page(cards, day, commit):
     light = {'surface': '#fcfcfb', 'bg': '#f3f2ef', 'lane': '#ebeae6', 'card': '#ffffff', 'ink': '#0b0b0b', 'ink2': '#52514e',
              'line': '#d6d4ce', 'grid': '#e4e3df', 'warn': '#b3261e', 'warnbg': '#fbeceb', 'accent': '#1c5cab',
              'on-accent': '#ffffff', 'pendbg': '#fdeee6', 'link': '#1c5cab', 'ok': '#2f7d3a', 'on-strong': '#ffffff',
-             'w-owner': COLOR['verify'], 'w-lead': '#1c5cab', 'w-dev': COLOR['in-progress'], 'w-modeler': COLOR['in-progress'], 'w-ebd': '#2f7d6a', 'w-ebdreport': '#3f8f5a', 'w-ebdcalc': '#4f7f2f', 'w-baseband': '#9a4f2a', 'w-rfchain': '#7a4cc2', 'w-writer': '#8a6d1f', 'w-qa': '#a3324f', 'w-ebdlead': '#1f6f5c', 'w-ebdwriter': '#6d5a1a', 'w-ebdqa': '#8a2a44', 'w-ebdbuild': '#4a5a6a', 'w-swbuild': '#3a4f7a', 'w-swlead': '#2a6fb0', 'w-swcoder': '#4a6a9a', 'w-swtest': '#5a5a8a', 'w-swui': '#3a6a8a', 'w-swux': '#6a5a8a', 'w-ebdresearch': '#5f6f2a', 'w-ebdcoder': '#3a6a5a', 'w-ebdtest': '#4a6a4a', 'w-ebdui': '#2a6a6a', 'w-ebdux': '#5a6a3a', 'blk-owner': '#b3261e', 'blk-ownerbg': '#fbeceb', 'blk-other': '#6f42c1', 'blk-otherbg': '#f2edfa', **{f'c-{k}': v for k, v in COLOR.items()}}
+             'w-owner': COLOR['verify'], 'w-lead': '#1c5cab', 'w-dev': COLOR['in-progress'], 'w-qa': '#a3324f', 'blk-owner': '#b3261e', 'blk-ownerbg': '#fbeceb', 'blk-other': '#6f42c1', 'blk-otherbg': '#f2edfa', **{f'c-{k}': v for k, v in COLOR.items()}}
     dark = {'surface': '#1a1a19', 'bg': '#121211', 'lane': '#181817', 'card': '#232321', 'ink': '#ffffff', 'ink2': '#c3c2b7',
             'line': '#3a3936', 'grid': '#2f2e2c', 'warn': '#ff8a80', 'warnbg': '#3a1f1d', 'accent': '#3987e5',
             'on-accent': '#0b0b0b', 'pendbg': '#3a2418', 'link': '#86b6ef', 'ok': '#6cc177', 'on-strong': '#10161d',
-            'w-owner': DARK_COLOR['verify'], 'w-lead': '#86b6ef', 'w-dev': DARK_COLOR['in-progress'], 'w-modeler': DARK_COLOR['in-progress'], 'w-ebd': '#6cc1ad', 'w-ebdreport': '#83c99a', 'w-ebdcalc': '#a3c97a', 'w-baseband': '#e09a72', 'w-rfchain': '#b394ea', 'w-writer': '#d6b45a', 'w-qa': '#f08aa0', 'w-ebdlead': '#5fc4a8', 'w-ebdwriter': '#c9ad5a', 'w-ebdqa': '#e88aa2', 'w-ebdbuild': '#9fb0c2', 'w-swbuild': '#9cb0de', 'w-swlead': '#7fb2e8', 'w-swcoder': '#a0b8e0', 'w-swtest': '#b0b0e0', 'w-swui': '#90c0e0', 'w-swux': '#c0b0e0', 'w-ebdresearch': '#c4d07a', 'w-ebdcoder': '#8ccab4', 'w-ebdtest': '#a4c8a4', 'w-ebdui': '#7ccaca', 'w-ebdux': '#b8c890', 'blk-owner': '#ff8a80', 'blk-ownerbg': '#3a1f1d', 'blk-other': '#b394ea', 'blk-otherbg': '#2a2238', **{f'c-{k}': v for k, v in DARK_COLOR.items()}}
+            'w-owner': DARK_COLOR['verify'], 'w-lead': '#86b6ef', 'w-dev': DARK_COLOR['in-progress'], 'w-qa': '#f08aa0', 'blk-owner': '#ff8a80', 'blk-ownerbg': '#3a1f1d', 'blk-other': '#b394ea', 'blk-otherbg': '#2a2238', **{f'c-{k}': v for k, v in DARK_COLOR.items()}}
     tok = lambda d: ';'.join(f'--{k}:{v}' for k, v in d.items())
     js = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
     t = open(os.path.join(ROOT, 'board_template.html'), encoding='utf-8').read()
@@ -1474,7 +1474,7 @@ def board_mode(argv):
             sys.exit('board: push rejected and the merge conflicts; resolve in .board/, then push')
     sys.exit('board: push failed')
 
-MOVED = os.path.join(ROOT, 'MOVED_TO_BOARD')    # K-501 cutover marker: present on switch/ebd/vdac, absent on `board`
+MOVED = os.path.join(ROOT, 'MOVED_TO_BOARD')    # K-501 cutover marker: not used in this repo
 
 def main():
     if '--board' in sys.argv[1:] or (os.path.exists(MOVED) and '--here' not in sys.argv[1:]):

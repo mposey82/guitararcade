@@ -1,7 +1,7 @@
 # AGENTS.md: rules for the Guitar arcade repo
 
 Guitar-learning games for one player (the owner), played on a phone with a real guitar through the mic: the **arcade** (12 games and a tuner), **Hollowstring** (a JRPG), the **field guide**, the **theory cards** and the **hub**. Served by GitHub Pages from `main`, the **only** place the games ship: hub https://mposey82.github.io/guitararcade/ · arcade `arcade/` · Hollowstring `hollowstring/` · field guide `guide/` · theory cards `cards/`.
-Adopted 2026-12-20 from the owner's standards in RFDesignTools (board, card format, commit hook) and The Quest Giver (short rules, roles, merging, talking to the owner), cut to what a one-player game repo needs. `CLAUDE.md` imports this file; edit the rules here.
+Adopted 2026-12-20 from the owner's standards in two private repos (board, card format, commit hook; short rules, roles, merging, talking to the owner), cut to what a one-player game repo needs. `CLAUDE.md` imports this file; edit the rules here.
 
 ## 1. Roles
 | Role | Who | Does |
@@ -11,16 +11,16 @@ Adopted 2026-12-20 from the owner's standards in RFDesignTools (board, card form
 | **Dev** | Sonnet subagent, one per card, started by the lead | Builds from the lead's written spec on the card. Never merges, never starts other agents. |
 | **QA** | a fresh subagent that did not write the work | Independent check before a release or a big change goes to Verify: plays it (bots, fake mic), screenshots, reads the diff. |
 Workers start on Sonnet; Opus only for a need written on the card. At most one subagent per card. Never stop an agent mid-step.
-- **No polling** (owner, 2026-12-21; RFDesignTools DIR-028): no sleep-and-check loops and no frequent scheduled check-ins. Start a long run (the full test suite, a subagent) as **one background task and end the turn**; its completion wakes the session. A worker with only a run left to wait for commits, reports and ends. Every brief says so. Short retries of a few seconds (a server starting, a PR becoming mergeable) are fine. `tools/hooks/no_polling.py`, a Claude Code hook set in `.claude/settings.json`, refuses sleeps of 60 s or more and foreground wait loops.
+- **No polling** (owner, 2026-12-21): no sleep-and-check loops and no frequent scheduled check-ins. Start a long run (the full test suite, a subagent) as **one background task and end the turn**; its completion wakes the session. A worker with only a run left to wait for commits, reports and ends. Every brief says so. Short retries of a few seconds (a server starting, a PR becoming mergeable) are fine. `tools/hooks/no_polling.py`, a Claude Code hook set in `.claude/settings.json`, refuses sleeps of 60 s or more and foreground wait loops.
 
 ## 2. The board (most important)
-Every piece of work has a card in `kanban/cards/K-###.md`, managed with `kanban/kanban.py` (standard library): the **same code as RFDesignTools** (owner, 2026-12-20: "please use same code as Kanban as other repositories"), with only the lines marked `guitararcade:` changed (roles, types, links). The `kanban` skill has the mechanics.
+Every piece of work has a card in `kanban/cards/K-###.md`, managed with `kanban/kanban.py` (standard library): the **same code as the owner's other Kanban repo** (owner, 2026-12-20: "please use same code as Kanban as other repositories"), with only the lines marked `guitararcade:` changed (roles, types, links). The `kanban` skill has the mechanics.
 - Columns: `backlog`, `ready`, `in-progress`, `review`, `verify`, `done`. WIP: lead 2, dev 1, qa 1 in progress.
 - **Take a card before starting** (move to In progress; note the branch on the card). New work found along the way gets its own card; don't widen the one you're on.
 - **Waiting on someone:** `kanban.py block K-### "owner: <the exact question>"`. Only the header field counts; a "blocked:" line in the notes is invisible (check fails on it). Keep working on something else.
 - **Finished:** move to Review with the PR number (`pr: 12` in the card header). After merge and deploy, anything the owner should try on the guitar goes to **Verify** with what to try and the link; the owner's OK moves it to Done. Pure process or invisible work goes straight to Done.
 - Notes are dated lines under `## Notes` (`- 2026-12-20 lead: …`), with results, numbers, the build commit and what was **not** tested.
-- `kanban.py check` must pass (it also warns at the soft flow limits, e.g. more than 4 cards in Verify). `kanban/BOARD.md` and `kanban/board.html` are generated (`board`, `page`). A merge conflict in them is fixed by regenerating, never by hand. The board page is live on GitHub at https://mposey82.github.io/guitararcade/kanban/board.html (it updates with every merge) and carries the live links. The **pinned board** (https://claude.ai/artifact/8mBo3E6JCi2QHVSQhK4CDT, the same page with a database, as in RFDesignTools) is where the owner moves cards, approves, rejects and comments; republish it (`page`, then the Artifact) when a card goes to Verify and when the owner asks, and file the owner's actions with `kanban.py apply` at the start of each session (the kanban skill has the steps). The GitHub Pages copy is read-only.
+- `kanban.py check` must pass (it also warns at the soft flow limits, e.g. more than 4 cards in Verify). `kanban/BOARD.md` and `kanban/board.html` are generated (`board`, `page`). A merge conflict in them is fixed by regenerating, never by hand. The board page is live on GitHub at https://mposey82.github.io/guitararcade/kanban/board.html (it updates with every merge) and carries the live links. The **pinned board** (https://claude.ai/artifact/8mBo3E6JCi2QHVSQhK4CDT, the same page with a database, as in the owner's other repo) is where the owner moves cards, approves, rejects and comments; republish it (`page`, then the Artifact) when a card goes to Verify and when the owner asks, and file the owner's actions with `kanban.py apply` at the start of each session (the kanban skill has the steps). The GitHub Pages copy is read-only.
 
 ## 3. Branches, commits, PRs, merging
 - Branch per card from `main`: `claude/k###-<topic>`. Merge `main` in; never rebase or force-push shared branches.
@@ -73,14 +73,14 @@ Every piece of work has a card in `kanban/cards/K-###.md`, managed with `kanban/
 - December 2026 (date not recorded): test anything with the mic on the GitHub Pages link, not in an Artifact.
 - 2026-12-20: the arcade covers all 11 Rocksmith Guitarcade skills, in our own style, not 1:1 copies.
 - 2026-12-20: progress saves to a private GitHub repo (cloud save, option A), shared by every app on the site.
-- 2026-12-20: adopt the RFDesignTools / Quest Giver standards here; the board is the most important part, to manage merges and PRs.
-- 2026-12-20: "please use same code as Kanban as other repositories" (RFDesignTools `kanban.py`, board page, hook and skill).
+- 2026-12-20: adopt the standards of the owner's other repos here; the board is the most important part, to manage merges and PRs.
+- 2026-12-20: "please use same code as Kanban as other repositories" (`kanban.py`, board page, hook and skill).
 - 2026-12-20: "In the Kanban can you also put a link to the GitHub IO live links. No need to maintain the Claude artifact for the game at this point. Shuttle all through the GitHub."
-- 2026-12-21: "make sure we adopt the rules from RF tools we just wrote about polling on long tasks" (section 1, No polling).
-- 2026-12-23: "Pass on some of these rule change improvements to our other leads" and, for this repo, "just edit the repo with rules" (section 8, from RFDesignTools).
+- 2026-12-21: "make sure we adopt the rules […] we just wrote about polling on long tasks" (section 1, No polling).
+- 2026-12-23: "Pass on some of these rule change improvements to our other leads" and, for this repo, "just edit the repo with rules" (section 8).
 
 ## 8. Nothing lost, nothing done twice
-Owner, 2026-12-23, in RFDesignTools: "when we are discussing questions need to actively decide what we do with that not just discuss in the chat and forget". Adapted from its AGENTS.md section 9.
+Owner, 2026-12-23, in another of their repos: "when we are discussing questions need to actively decide what we do with that not just discuss in the chat and forget". Adapted from that repo's rules.
 - **Every point the owner raises gets a home the same day, a question included,** and the reply says which: something to try = a card with its question and done-when; a feature or a fix = a card; an answer a player needs = the field guide or the game's own text; a lasting rule = this file; nothing = say so, with the reason. A chat answer or a note on an unrelated card is not a home.
 - **Once a session, compare** the owner's messages since the last one with the cards, and add what is missing.
 - **Search before asking and before building:** the cards (done ones too), this file, `src/` and what the owner has sent. Never ask for something they gave already.
@@ -89,4 +89,4 @@ Owner, 2026-12-23, in RFDesignTools: "when we are discussing questions need to a
 - **Nothing approved is dropped or postponed silently:** it goes back to the owner as a question.
 - **Don't rule an idea out on an expectation.** Try it and show the result with its faults; stop early only for something plainly broken. This does not relax the measured mic and sound limits in section 6.
 - **Anything the owner will want to see again gets a fixed link** (the board, a page on the site), not only an image in chat.
-- **This repo and its site are public.** Before each push, check for private text: names, email addresses, tokens, employer or product names, anything from the owner's other projects. Look at what is not visible too: data embedded in a page, file names, and the metadata of images and PDFs.
+- **This repo and its site are public.** Before each push, check for private text: names, email addresses, tokens, employer or product names, anything from the owner's other projects, their names included (owner, 2026-12-25; write "the owner's other repo"). Look at what is not visible too: data embedded in a page, file names, and the metadata of images and PDFs.
