@@ -57,7 +57,7 @@ function bandTick(s){if(!BM||s!==S||!G||G.id!='blast'||!s.bt)return;const spb=60
   if(md=='shaker'&&h>=first-4&&h<first)countInMusic(s,at,h-(first-4),spb);
   if(h>=first){if(md=='shaker'){if(h%1==.5){shk(at,.05);selfHits.push(performance.now()+(h-s.tb)*spb*1000)}}
    else{if(bt==0||bt==2.5)kick(at);if(bt==1||bt==3)snare(at);if(h%1==.5||Math.random()<.3)shk(at,h%1?.05:.03);const e=s.chordAt(h);if(e&&h==e.b)playChord(at,e,spb);if(e&&(bt==2)&&h-e.b>=1)bassN(at,e.root+(Math.random()<.4?7:0),spb*1.6)}}
-  s.sch=h+.5}while(selfHits.length&&selfHits[0]<performance.now()-200)selfHits.shift()}
+  s.sch=h+.5}while(selfHits.length&&selfHits[0]<performance.now()-300)selfHits.shift()}
 const tone2=(type,f,at,dur,v,dest=BM)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(v,at+.01);g.gain.exponentialRampToValueAtTime(.0001,at+dur);o.connect(g);g.connect(dest);o.start(at);o.stop(at+dur+.05);return o};
 function click(at,f){tone2('square',f,at,.05,.12)}
 function kick(at){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(130,at);o.frequency.exponentialRampToValueAtTime(42,at+.14);g.gain.setValueAtTime(.55,at);g.gain.exponentialRampToValueAtTime(.001,at+.3);o.connect(g);g.connect(BM);o.start(at);o.stop(at+.32)}
