@@ -211,14 +211,14 @@ function micOff(m){if(str)str.getTracks().forEach(t=>{t.onended=null;t.stop()});
 /* K-054: the quiet level is measured as the mic opens. Play during that second and the guitar itself is taken for the room, so soft notes go unheard all session.
    So keep checking: a quarter second far below the level we started from shows the real room, and the gate comes down to it. It never goes up here. */
 let gS=0,gN=0,gT=0;function gFix(r,now){if(r==null){gS=gN=gT=0;return}if(!gT)gT=now;gS+=r;gN++;if(now-gT<250)return;const f=gS/gN;gS=gN=0;gT=now;if(f*6<gate)gate=Math.max(.0025,f*3)}
-let ar=null,hfL=[];const hfB=new Float32Array(2048);
+let ar=null,hfL=[],hiS=0,loS=0,dipd=false;const hfB=new Float32Array(2048);
 function hfJump(now){if(!ar)return 0;ar.getFloatTimeDomainData(hfB);let h=0;/* the loudest quarter of the last 43 ms, so a slow frame can't skip a pick */for(let k=0;k<4;k++){let e=0;for(let i=k*512+2;i<k*512+512;i++){const v=hfB[i]-2*hfB[i-1]+hfB[i-2];e+=v*v}h=Math.max(h,e)}h=Math.sqrt(h/510);hfL=hfL.filter(q=>now-q[0]<130);const lo=hfL.length>1?Math.min(...hfL.map(q=>q[1])):h;hfL.push([now,h]);
  if(!G||paused||/^(leg|slide|bend)$/.test(G.id)||selfHits.some(t=>now-t>-30&&now-t<230))return 0;return h/Math.max(3e-4,lo)}
 function listen(now){inp.note=null;inp.onset=false;inp.onDone=false;if(!an)return;an.getFloatTimeDomainData(tb);let e=0,h=0;for(let i=0;i<2048;i++){const v=tb[i]*tb[i];e+=v;if(i>=1536)h+=v}const rms=inp.rms=Math.sqrt(e/2048),sh=Math.sqrt(h/512);
  if(auto){quiet.push(rms);if(now>auto){auto=0;quiet.sort((a,b)=>a-b);gate=Math.min(.05,Math.max(.0025,quiet[quiet.length>>1]*3));gFix()}}else gFix(rms,now);
  top_=Math.max(gate*8,top_*.9997,rms);inp.level=rms<gate?0:Math.min(1,Math.log(rms/gate)/Math.log(top_/gate));
  inp.sh=sh;if(onN>0){onP=Math.max(onP,sh);if(--onN==0){inp.onK=onP;inp.onDone=true}}/* K-043: the strength of an onset = the loudest short-window level (sh, the last 512 samples) in its first four frames, so a pull-off or hammer-on can be compared with the pick that started the note; inp.onDone is true once, on the frame it is known */
-const hj=hfJump(now);if(sh>gate*1.3&&now-lastOn>90&&(sh>env*1.7||hj>5&&now-lastOn>(G.id=='run'?90:150))&&!(window.selfHit&&selfHit(now))){hfL=[];onE=env;onP=sh;onN=4;inp.onset=true;lastOn=now;cnt=0;held=null;xd=0;xc=null;xn=0}env=env*.86+sh*.14;inp.since=(now-lastOn)/1000;
+const hj=hfJump(now);if(loS<hiS*.4)dipd=true;if(sh>hiS){hiS=sh;loS=sh}else loS=Math.min(loS,sh);if(sh>gate*1.3&&now-lastOn>90&&(sh>env*1.7&&(now-lastOn>200||dipd)||hj>5&&now-lastOn>(G.id=='run'?90:150))&&!(window.selfHit&&selfHit(now))){hfL=[];hiS=loS=sh;dipd=false;onE=env;onP=sh;onN=4;inp.onset=true;lastOn=now;cnt=0;held=null;xd=0;xc=null;xn=0}env=env*.86+sh*.14;inp.since=(now-lastOn)/1000;
  const p=rms>gate?pitch(tb,AC.sampleRate):null;if(p&&p.clear>.82){lost=0;inp.midi=p.midi;inp.clear=p.clear;const r=Math.round(p.midi);if(r===cand)cnt++;else{cand=r;cnt=1}if(cnt>=3&&r!==held){held=r;inp.note=r}}else if(++lost>5){inp.midi=null;cand=null;cnt=0;if(rms<gate)held=null}if(!xd&&inp.since<(G&&G.id=='leg'?3:.6)&&rms>gate&&window.EXPECT)xHear();
  if(rms>gate&&inp.since>.16&&inp.since<2.5){af.getFloatFrequencyData(fb);inp.chroma=chroma(fb,AC.sampleRate,16384)}else inp.chroma=null}
 /* ---------- settings and scores ---------- */
@@ -975,12 +975,10 @@ Object.assign(GNAME,{slide:'Cable Line',harm:'Star Chimes',run:'Rooftop Runner',
 /* ---------- K-043 Stepping Stones: legato. Pick once, then let the fretting hand do the rest: pull-offs, hammer-ons, trills and runs.
    Each note is a stone in a river. A pick is a jump with a splash; a hammer-on or pull-off is a light skip to the next stone.
    The detection is Cable Line's (a pitch that arrives with no new pick) with one change: a pull-off snaps the string and can fire an onset,
-   so each onset's strength (inp.onK, from listen()) is compared with the strength of this phrase's own pick. ---------- */
-const LEGS={f:.8,n:.6,s:.4};/* a snap weaker than this share of your own pick counts as legato. One constant (and the "Legato strictness" choice): it is tuned on the owner's guitar, K-017 style */
+   so a pick is told apart by the short drop in level it makes when it touches the string (K-049). ---------- */
+const LEGS={f:16,n:12,s:9};/* dB. K-049, measured on a real guitar: a pick stops the string for a moment, so the level drops and jumps back (13 dB or more in 89 of 90 picks); under a hammer-on or pull-off it keeps ringing (under 12 dB in 43 of 45). How loud the new note is says nothing: a good hammer-on can be 3 times louder than its pick */
 const LEG=()=>LEGS[O.leg]||LEGS.n;
 O={lmode:'1',lop:'mix',ltr:'2',ltb:'1',leg:'n',...O};
-const LGLVL=()=>LEG()+.1;/* the second rule: a hammered or pulled note is quieter than your pick. A new note louder than this share of the pick is a pick on top (it needs no onset, which a pick on a ringing string often lacks) */
-const LGREF=250;/* ms after your pick in which another onset is the same pick ringing in (a pick often triggers the detector twice, about 100 ms apart) */
 const lgF=f=>f?`fret ${f}`:'open';
 /* where the stones sit (fractions of the width). A trill hops between two stones */
 function lgSX(E,i){const n=E.mode=='3'?2:E.seq.length,k=E.mode=='3'?i%2:i,sp=Math.min(.26,.72/Math.max(1,n-1));return .5+(k-(n-1)/2)*sp}
@@ -1007,9 +1005,9 @@ function lgFail(s,E,msg,red){E.ph=2;E.fail=1;E.dn=s.tb;s.combo=0;tRes(s,0);if(re
 function lgHome(s){s.hf=s.hx==null?.07:s.hx;s.ht=.07;s.hk=0;s.hb=0;s.hdelay=.35}
 function lgDone(s,E){const spb=60/s.bpm,ob=Math.abs((tOnB(s,E.pt)-E.b0)*spb)<tWin(s),n=E.seq.length;E.ph=2;E.dn=s.tb;E.ok=1;tRes(s,1,ob);const p=hit(s,10+(n-1)*4);rimK(ob?'good':'part');boom(s,lgSX(E,E.seq.length-1),.42,DK(),ob?18:10,p);
  s.say=ob?(E.mode=='3'?'Smooth trill, and on the beat':'Smooth, and on the beat'):'Smooth. Pick on the beat for the bonus';lgHome(s)}
-/* an onset has been measured: a pick, or the snap of a pull-off? */
+/* an onset has been measured. Only the one that starts the phrase counts here: a pull-off's snap looks the same (K-049) */
 function lgOn(s,E){const po=s.po;if(E.ph==0){s.pk={t:po.t,k:po.k,used:0};return}
- if(E.ph==1){if(po.t-E.pt<LGREF){E.P=Math.max(E.P,po.k);return}/* the pick's own second trigger */if(po.k<E.P*LEG()&&po.rg){E.snaps++;return}lgFail(s,E,'That was a new pick. Let the finger do it.')}}
+}
 const LG={id:'leg',name:'Stepping Stones',c:'#38c8c0',skill:'Legato',how:'Pick once, then pull off, hammer on or trill with your fretting hand. No second pick.',
  make:()=>({nb:6,E:null,hx:.07,hf:.07,ht:.07,hk:1,hb:0,rgp:0,po:null,pk:null}),
  bot(s,dt){const E=s.E;if(s.bq>0){s.bq-=dt;if(s.bq<=0){inp.onDone=true;inp.onK=s.bk}}
@@ -1022,13 +1020,13 @@ const LG={id:'leg',name:'Stepping Stones',c:'#38c8c0',skill:'Legato',how:'Pick o
   if(inp.onset)s.po={t:now,rg:s.rgp,done:0};if(inp.onDone&&s.po&&!s.po.done){s.po.done=1;s.po.k=Math.max(1e-5,inp.onK||0);lgOn(s,E)}
   const pend=s.po&&!s.po.done;
   if(E.ph==0){const t=E.seq[0];
-   if(m!=null&&Math.abs(m-t.m)<.45&&s.pk&&!s.pk.used&&now-s.pk.t<600&&s.tb>E.b0-.6){s.pk.used=1;E.ph=1;E.i=1;E.P=s.pk.k;E.pt=s.pk.t;E.hist=[];E.hold=0;E.quiet=0;lgHop(s,E,0,1);s.say=E.mode=='3'?`Now trill, ${E.need} changes`:`Now ${E.mode=='4'?(E.dir=='up'?'hammer':'pull off'):E.mode=='2'?'hammer on':E.mode=='1'?'pull off':'change'} to ${lgF(E.seq[1].f)}`}
+   if(m!=null&&Math.abs(m-t.m)<.45&&s.pk&&!s.pk.used&&now-s.pk.t<600&&s.tb>E.b0-.6){s.pk.used=1;E.ph=1;E.i=1;E.P=s.pk.k;E.pt=s.pk.t;E.hist=[inp.sh||0];E.hold=0;E.quiet=0;lgHop(s,E,0,1);s.say=E.mode=='3'?`Now trill, ${E.need} changes`:`Now ${E.mode=='4'?(E.dir=='up'?'hammer':'pull off'):E.mode=='2'?'hammer on':E.mode=='1'?'pull off':'change'} to ${lgF(E.seq[1].f)}`}
    else if(s.tb>E.b0+1){lgFail(s,E,`Start on ${lgF(t.f)} of the ${STR[t.s]} string`,1)}}
   else if(E.ph==1){const t=E.seq[E.i];
    if(m==null){E.quiet+=dt;if(E.quiet>.45)lgFail(s,E,'The note died. Keep the string ringing',1)}else E.quiet=0;
    if(E.ph==1){const on=(m!=null&&Math.abs(m-t.m)<.4)||inp.note===t.m;
     E.hist.push(inp.sh||0);if(E.hist.length>18)E.hist.shift();/* the level of the last 18 frames */
-    if(on&&!pend){E.hold+=dt;if(E.hold>.05||inp.note===t.m){{const now=Math.max(...E.hist.slice(-4));E.rise=E.P?now/E.P:0;if(E.rise>LGLVL()){lgFail(s,E,'That was a new pick. Let the finger do it.');return}}E.i++;E.hold=0;xd=0;xc=null;xn=0;lgHop(s,E,E.i-1,0);s.cnt=E.i-1;if(E.i>=E.seq.length)lgDone(s,E)}}else E.hold=0;
+    if(on&&!pend){E.hold+=dt;if(E.hold>.05||inp.note===t.m){const hi=Math.max(...E.hist.slice(-4)),lo=Math.min(...E.hist);E.dip=20*Math.log10(Math.max(hi,1e-5)/Math.max(lo,1e-5));if(E.dip>LEG()){lgFail(s,E,'That was a new pick. Let the finger do it.');return}E.i++;E.hold=0;xd=0;xc=null;xn=0;lgHop(s,E,E.i-1,0);s.cnt=E.i-1;if(E.i>=E.seq.length)lgDone(s,E)}}else E.hold=0;
     if(E.ph==1&&s.tb>E.dl){const t2=E.seq[E.i];lgFail(s,E,E.mode=='3'?`Only ${E.i-1} of ${E.need} changes. Keep the fingers going`:`Missed ${lgF(t2.f)}. Keep pressing and ${E.seq[E.i].m>E.seq[E.i-1].m?'hammer on':'pull off'}`,1)}}}
   s.rgp=inp.level>0},
  draw(c,s,W,H){const kc=DK(),E=s.fin&&s.tb<s.fin.dn+.45?s.fin:s.E,z0=s.hx==null?.07:s.hx;
