@@ -1287,7 +1287,9 @@ def board_page(cards, day, commit):
     tok = lambda d: ';'.join(f'--{k}:{v}' for k, v in d.items())
     js = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
     t = open(os.path.join(ROOT, 'board_template.html'), encoding='utf-8').read()
-    t = t.replace('__LIVE__', ' &middot; '.join(f'<a href="{u}" target="_blank" rel="noopener">{n}</a>' for n, u in LIVE))   # guitararcade
+    a = lambda n, u, c='': f'<a{c} href="{u}" target="_blank" rel="noopener">{n}</a>'   # guitararcade: the games as buttons, the rest as links (K-067, owner 2026-12-29)
+    play = ('Hollowstring', 'Arcade', 'Theory cards', 'Field guide')
+    t = t.replace('__PLAY__', ''.join(a(n, dict(LIVE)[n], ' class="play"') for n in play)).replace('__LIVE__', ' &middot; '.join(a(n, u) for n, u in LIVE if n not in play))
     for k, v in (('__LIGHT__', tok(light)), ('__DARK__', tok(dark)), ('__DATA__', js)):
         assert k in t, k
         t = t.replace(k, v)

@@ -14,7 +14,7 @@ Live: [Hub](https://mposey82.github.io/guitararcade/) · [Arcade](https://mposey
 
 ## Waiting on someone
 
-- **K-067** The pinned Guitar games page opens old copies of the games (Ready): owner: may I unpin the old Guitar games page, and were the 27 December approvals tried on the GitHub page?
+- **K-067** The pinned Guitar games page opens old copies of the games (Ready): owner: were the nine cards approved on 27 December tried on the GitHub page, or on the old pinned one?
 
 ## Backlog (3)
 

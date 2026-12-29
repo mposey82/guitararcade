@@ -20,6 +20,7 @@ header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end;justify-content
 header h1{margin:0;font-size:22px;font-weight:600;text-wrap:balance}
 header p{margin:4px 0 0;color:var(--ink2);font-size:13px;max-width:78ch}
 button,select,textarea{font:inherit;color:inherit}
+.plays{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0;max-width:680px}@media(min-width:700px){.plays{grid-template-columns:repeat(4,minmax(0,1fr))}}.play{display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 12px;border-radius:8px;background:#1d56a5;color:#fff;font-weight:600;font-size:16px;text-decoration:none}.play:hover{background:#17478a}.play:focus-visible{outline:3px solid var(--link);outline-offset:2px}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:6px 12px;cursor:pointer;font-size:13px;font-weight:500}
 .btn:hover{border-color:var(--ink2)}
 .btn:focus-visible,.chip:focus-visible,.ib:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -125,7 +126,8 @@ footer{color:var(--ink2);font-size:12px;display:grid;gap:4px}
   <p>Work moves left to right: Backlog → Ready → In progress → Review → Verify → Done. Review is an agent's check.
   A card in Verify waits for you: Approve sends it to Done, Reject sends it back to In progress with your reason, and a
   comment goes to the agent that owns the card.</p>
-  <p>Live: __LIVE__</p></div>
+  <nav class="plays" aria-label="Play the live games">__PLAY__</nav>
+  <p>The buttons always open the current version. Also: __LIVE__</p></div>
   <button class="btn" id="team-note" type="button">Note to the team</button>
 </header>
 <div class="chartpair">
