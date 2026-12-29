@@ -21,7 +21,7 @@ function landCombo(C,S,b0){const{cs,H,p}=C,N=cs.length,k=S.length,full=k==N,mix=
  const step=()=>{if(B!==b0)return;if(j<k&&alive().length){const c=cs[j],t=aim();B.act.tam=.35;tag='';let x=.66*{maj:1.15,min:.85,dim:.7}[c.q]*(full?1.6:1)*(S[j].hint?.7:1)*(V.num?1.15:1);
    if(B.shield&&B.ask&&(B.ask.d?famChord(B.ask.f,B.ask.d).id==c.id:('|'+cids(cs.slice(0,j+1))).endsWith('|'+seq))){B.shield=false;tag='Shield broken!';ran=' The shield breaks.'}
    if(t.wf==c.f){x*=1.4;V.seen[t.id]=1;tag=tag||'Weak spot!'}castFx(c.f,t,j,c.q);if(c.q=='min')t.chill=Math.max(t.chill,1);if(c.q=='dim')t.crack=Math.max(t.crack,2);sum+=hit(t,atk()*x,tag,void 0,S[j].hint?.35:full?.6+.4*C.lf:.45);charge(7);strumF(c.fr);j++;return setTimeout(step,360)}
-  if(!full){save();return pass(`They land for ${sum}.${ran} Finish all ${N} to call ${C.mg}.${tres('ch',-1)}`,.5,`${k} of ${N} chords in time`)}
+  if(!full){save();return pass(`They land for ${sum}.${ran} Finish all ${N} to call ${C.mg}.${tres('ch',-1)}`,k*2<N?0:.5,`${k} of ${N} chords in time`)}
   let m='';const u=B.used[C.id]||0,pow=C.m*Math.max(.4,1-u*.2);B.used[C.id]=u+1;const first=p&&!V.pg.includes(p.id);if(first)V.pg.push(p.id);B.gl=null;ban(mix?C.mg:C.n+(first?' found!':''),FAM[H[0]].c,1.9);B.act.tam=.6;charge(6*N);
   H.forEach((f,q)=>castMag(f,s0,s0?[aim()?aim().i:0]:(alive().length?alive():b0.foes).map(e=>e.i),{w:q?.28*q:.08,t:1.9+q*.6,d:1.9+q*.6,nt:N,sh:1}));
   if(alive().length){sum+=hit(aim(),atk()*.6*pow);for(const f of H)if(alive().length)m+=magic(f,s0,aim(),pow*(H.length>2?.5:H.length>1?.7:1))}
