@@ -213,7 +213,7 @@ function micOff(m){if(str)str.getTracks().forEach(t=>{t.onended=null;t.stop()});
 let gS=0,gN=0,gT=0;function gFix(r,now){if(r==null){gS=gN=gT=0;return}if(!gT)gT=now;gS+=r;gN++;if(now-gT<250)return;const f=gS/gN;gS=gN=0;gT=now;if(f*6<gate)gate=Math.max(.0025,f*3)}
 let ar=null,hfL=[],hiS=0,loS=0,dipd=false;const hfB=new Float32Array(2048);
 function hfJump(now){if(!ar)return 0;ar.getFloatTimeDomainData(hfB);let h=0;/* the loudest quarter of the last 43 ms, so a slow frame can't skip a pick */for(let k=0;k<4;k++){let e=0;for(let i=k*512+2;i<k*512+512;i++){const v=hfB[i]-2*hfB[i-1]+hfB[i-2];e+=v*v}h=Math.max(h,e)}h=Math.sqrt(h/510);hfL=hfL.filter(q=>now-q[0]<130);const lo=hfL.length>1?Math.min(...hfL.map(q=>q[1])):h;hfL.push([now,h]);
- if(!G||paused||/^(leg|slide|bend)$/.test(G.id)||selfHits.some(t=>now-t>-30&&now-t<230))return 0;return h/Math.max(3e-4,lo)}
+ const j=selfHits.some(t=>now-t>-30&&now-t<230)?0:h/Math.max(3e-5,lo);inp.hj=j;/* K-049: Stepping Stones reads it to tell a pick from a pull-off */return !G||paused||/^(leg|slide|bend)$/.test(G.id)?0:j}
 function listen(now){inp.note=null;inp.onset=false;inp.onDone=false;if(!an)return;an.getFloatTimeDomainData(tb);let e=0,h=0;for(let i=0;i<2048;i++){const v=tb[i]*tb[i];e+=v;if(i>=1536)h+=v}const rms=inp.rms=Math.sqrt(e/2048),sh=Math.sqrt(h/512);
  if(auto){quiet.push(rms);if(now>auto){auto=0;quiet.sort((a,b)=>a-b);gate=Math.min(.05,Math.max(.0025,quiet[quiet.length>>1]*3));gFix()}}else gFix(rms,now);
  top_=Math.max(gate*8,top_*.9997,rms);inp.level=rms<gate?0:Math.min(1,Math.log(rms/gate)/Math.log(top_/gate));
@@ -463,7 +463,7 @@ function bandTick(s){if(!BM||s!==S||!G||(G.id!='blast'&&!/^(road|keep|gal|slide|
  for(let h=Math.max(s.sch,Math.ceil(s.tb*2)/2);h<=ahead;h+=.5){const at=AC.currentTime+(h-s.tb)*spb-lat;if(at<AC.currentTime-.01){s.sch=h+.5;continue}const first=s.firstB??(s.firstB=s.L+4),bt=h-Math.floor(h/4)*4;
   if(h>=first-4&&h<first&&h%1==0){click(at,h%4==first%4?1500:1000);selfHits.push(performance.now()+(h-s.tb)*spb*1000);clickAt.push(performance.now()+(h-s.tb)*spb*1000)}
   if(md=='shaker'&&h>=first-4&&h<first)countInMusic(s,at,h-(first-4),spb);
-  if(h>=first){if(md=='shaker'){if(h%1==.5){shk(at,.05);selfHits.push(performance.now()+(h-s.tb)*spb*1000)}}
+  if(h>=first){if(md=='shaker'){if(h%1==.5&&G.id!='leg'){/* K-049: not in Stepping Stones, where it hid the attack of a second pick */shk(at,.05);selfHits.push(performance.now()+(h-s.tb)*spb*1000)}}
    else{if(bt==0||bt==2.5)kick(at);if(bt==1||bt==3)snare(at);if(h%1==.5||Math.random()<.3)shk(at,h%1?.05:.03);const e=s.chordAt(h);if(e&&h==e.b)playChord(at,e,spb);if(e&&(bt==2)&&h-e.b>=1)bassN(at,e.root+(Math.random()<.4?7:0),spb*1.6)}}
   s.sch=h+.5}while(selfHits.length&&selfHits[0]<performance.now()-300)selfHits.shift()}
 const tone2=(type,f,at,dur,v,dest=BM)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(v,at+.01);g.gain.exponentialRampToValueAtTime(.0001,at+dur);o.connect(g);g.connect(dest);o.start(at);o.stop(at+dur+.05);return o};
@@ -975,8 +975,8 @@ Object.assign(GNAME,{slide:'Cable Line',harm:'Star Chimes',run:'Rooftop Runner',
 /* ---------- K-043 Stepping Stones: legato. Pick once, then let the fretting hand do the rest: pull-offs, hammer-ons, trills and runs.
    Each note is a stone in a river. A pick is a jump with a splash; a hammer-on or pull-off is a light skip to the next stone.
    The detection is Cable Line's (a pitch that arrives with no new pick) with one change: a pull-off snaps the string and can fire an onset,
-   so a pick is told apart by the short drop in level it makes when it touches the string (K-049). ---------- */
-const LEGS={f:16,n:12,s:9};/* dB. K-049, measured on a real guitar: a pick stops the string for a moment, so the level drops and jumps back (13 dB or more in 89 of 90 picks); under a hammer-on or pull-off it keeps ringing (under 12 dB in 43 of 45). How loud the new note is says nothing: a good hammer-on can be 3 times louder than its pick */
+   so a pick is told apart by a gap before the note or a sharp attack (K-049). ---------- */
+const LEGS={f:[16,9],n:[12,7],s:[9,5]};/* K-049, measured on a real guitar. A second pick gives itself away in one of two ways: the string stops first (the level drops and comes back by 12 dB or more: 89 of 91 separately picked notes, 2 of 47 hammer-ons and pull-offs), or, picked while it rings, it starts with a sharp attack (the high frequencies jump 7 times or more: 44 of 49 quick picks, 3 of 47 hammer-ons and pull-offs). How loud the new note is says nothing: a good hammer-on can be 3 times louder than its pick */
 const LEG=()=>LEGS[O.leg]||LEGS.n;
 O={lmode:'1',lop:'mix',ltr:'2',ltb:'1',leg:'n',...O};
 const lgF=f=>f?`fret ${f}`:'open';
@@ -1020,13 +1020,13 @@ const LG={id:'leg',name:'Stepping Stones',c:'#38c8c0',skill:'Legato',how:'Pick o
   if(inp.onset)s.po={t:now,rg:s.rgp,done:0};if(inp.onDone&&s.po&&!s.po.done){s.po.done=1;s.po.k=Math.max(1e-5,inp.onK||0);lgOn(s,E)}
   const pend=s.po&&!s.po.done;
   if(E.ph==0){const t=E.seq[0];
-   if(m!=null&&Math.abs(m-t.m)<.45&&s.pk&&!s.pk.used&&now-s.pk.t<600&&s.tb>E.b0-.6){s.pk.used=1;E.ph=1;E.i=1;E.P=s.pk.k;E.pt=s.pk.t;E.hist=[inp.sh||0];E.hold=0;E.quiet=0;lgHop(s,E,0,1);s.say=E.mode=='3'?`Now trill, ${E.need} changes`:`Now ${E.mode=='4'?(E.dir=='up'?'hammer':'pull off'):E.mode=='2'?'hammer on':E.mode=='1'?'pull off':'change'} to ${lgF(E.seq[1].f)}`}
+   if(m!=null&&Math.abs(m-t.m)<.45&&s.pk&&!s.pk.used&&now-s.pk.t<600&&s.tb>E.b0-.6){s.pk.used=1;E.ph=1;E.i=1;E.P=s.pk.k;E.pt=s.pk.t;E.hist=[inp.sh||0];E.att=[0];E.hold=0;E.quiet=0;lgHop(s,E,0,1);s.say=E.mode=='3'?`Now trill, ${E.need} changes`:`Now ${E.mode=='4'?(E.dir=='up'?'hammer':'pull off'):E.mode=='2'?'hammer on':E.mode=='1'?'pull off':'change'} to ${lgF(E.seq[1].f)}`}
    else if(s.tb>E.b0+1){lgFail(s,E,`Start on ${lgF(t.f)} of the ${STR[t.s]} string`,1)}}
   else if(E.ph==1){const t=E.seq[E.i];
    if(m==null){E.quiet+=dt;if(E.quiet>.45)lgFail(s,E,'The note died. Keep the string ringing',1)}else E.quiet=0;
    if(E.ph==1){const on=(m!=null&&Math.abs(m-t.m)<.4)||inp.note===t.m;
-    E.hist.push(inp.sh||0);if(E.hist.length>18)E.hist.shift();/* the level of the last 18 frames */
-    if(on&&!pend){E.hold+=dt;if(E.hold>.05||inp.note===t.m){const hi=Math.max(...E.hist.slice(-4)),lo=Math.min(...E.hist);E.dip=20*Math.log10(Math.max(hi,1e-5)/Math.max(lo,1e-5));if(E.dip>LEG()){lgFail(s,E,'That was a new pick. Let the finger do it.');return}E.i++;E.hold=0;xd=0;xc=null;xn=0;lgHop(s,E,E.i-1,0);s.cnt=E.i-1;if(E.i>=E.seq.length)lgDone(s,E)}}else E.hold=0;
+    E.hist.push(inp.sh||0);if(E.hist.length>18)E.hist.shift();E.att.push(now-E.pt>200?inp.hj||0:0);if(E.att.length>14)E.att.shift();/* the level of the last 18 frames */
+    if(on&&!pend){E.hold+=dt;if(E.hold>.05||inp.note===t.m){const hi=Math.max(...E.hist.slice(-4)),lo=Math.min(...E.hist);E.dip=20*Math.log10(Math.max(hi,1e-5)/Math.max(lo,1e-5));if(E.dip>LEG()[0]||Math.max(...E.att)>LEG()[1]){lgFail(s,E,'That was a new pick. Let the finger do it.');return}E.i++;E.hold=0;xd=0;xc=null;xn=0;lgHop(s,E,E.i-1,0);s.cnt=E.i-1;if(E.i>=E.seq.length)lgDone(s,E)}}else E.hold=0;
     if(E.ph==1&&s.tb>E.dl){const t2=E.seq[E.i];lgFail(s,E,E.mode=='3'?`Only ${E.i-1} of ${E.need} changes. Keep the fingers going`:`Missed ${lgF(t2.f)}. Keep pressing and ${E.seq[E.i].m>E.seq[E.i-1].m?'hammer on':'pull off'}`,1)}}}
   s.rgp=inp.level>0},
  draw(c,s,W,H){const kc=DK(),E=s.fin&&s.tb<s.fin.dn+.45?s.fin:s.E,z0=s.hx==null?.07:s.hx;

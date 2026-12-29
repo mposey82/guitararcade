@@ -221,7 +221,7 @@ r("function botStep(g,s,dt){const o=KEEP.map(k=>inp[k]);inp.note=null;inp.onset=
 r("s.connect(af);tb=new","s.connect(af);ar=AC.createAnalyser();ar.fftSize=2048;s.connect(ar);hfL=[];tb=new")
 r("function listen(now){","""let ar=null,hfL=[],hiS=0,loS=0,dipd=false;const hfB=new Float32Array(2048);
 function hfJump(now){if(!ar)return 0;ar.getFloatTimeDomainData(hfB);let h=0;/* the loudest quarter of the last 43 ms, so a slow frame can't skip a pick */for(let k=0;k<4;k++){let e=0;for(let i=k*512+2;i<k*512+512;i++){const v=hfB[i]-2*hfB[i-1]+hfB[i-2];e+=v*v}h=Math.max(h,e)}h=Math.sqrt(h/510);hfL=hfL.filter(q=>now-q[0]<130);const lo=hfL.length>1?Math.min(...hfL.map(q=>q[1])):h;hfL.push([now,h]);
- if(!G||paused||/^(leg|slide|bend)$/.test(G.id)||selfHits.some(t=>now-t>-30&&now-t<230))return 0;return h/Math.max(3e-4,lo)}
+ const j=selfHits.some(t=>now-t>-30&&now-t<230)?0:h/Math.max(3e-5,lo);inp.hj=j;/* K-049: Stepping Stones reads it to tell a pick from a pull-off */return !G||paused||/^(leg|slide|bend)$/.test(G.id)?0:j}
 function listen(now){""")
 r("if(sh>gate*1.3&&sh>env*1.7&&now-lastOn>90&&!(window.selfHit&&selfHit(now))){onE","const hj=hfJump(now);if(loS<hiS*.4)dipd=true;if(sh>hiS){hiS=sh;loS=sh}else loS=Math.min(loS,sh);if(sh>gate*1.3&&now-lastOn>90&&(sh>env*1.7&&(now-lastOn>200||dipd)||hj>5&&now-lastOn>(G.id=='run'?90:150))&&!(window.selfHit&&selfHit(now))){hfL=[];hiS=loS=sh;dipd=false;onE")
 open('../../arcade/index.html','w').write(o)

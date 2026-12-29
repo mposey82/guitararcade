@@ -1,8 +1,8 @@
 /* ---------- K-043 Stepping Stones: legato. Pick once, then let the fretting hand do the rest: pull-offs, hammer-ons, trills and runs.
    Each note is a stone in a river. A pick is a jump with a splash; a hammer-on or pull-off is a light skip to the next stone.
    The detection is Cable Line's (a pitch that arrives with no new pick) with one change: a pull-off snaps the string and can fire an onset,
-   so a pick is told apart by the short drop in level it makes when it touches the string (K-049). ---------- */
-const LEGS={f:16,n:12,s:9};/* dB. K-049, measured on a real guitar: a pick stops the string for a moment, so the level drops and jumps back (13 dB or more in 89 of 90 picks); under a hammer-on or pull-off it keeps ringing (under 12 dB in 43 of 45). How loud the new note is says nothing: a good hammer-on can be 3 times louder than its pick */
+   so a pick is told apart by a gap before the note or a sharp attack (K-049). ---------- */
+const LEGS={f:[16,9],n:[12,7],s:[9,5]};/* K-049, measured on a real guitar. A second pick gives itself away in one of two ways: the string stops first (the level drops and comes back by 12 dB or more: 89 of 91 separately picked notes, 2 of 47 hammer-ons and pull-offs), or, picked while it rings, it starts with a sharp attack (the high frequencies jump 7 times or more: 44 of 49 quick picks, 3 of 47 hammer-ons and pull-offs). How loud the new note is says nothing: a good hammer-on can be 3 times louder than its pick */
 const LEG=()=>LEGS[O.leg]||LEGS.n;
 O={lmode:'1',lop:'mix',ltr:'2',ltb:'1',leg:'n',...O};
 const lgF=f=>f?`fret ${f}`:'open';
@@ -46,13 +46,13 @@ const LG={id:'leg',name:'Stepping Stones',c:'#38c8c0',skill:'Legato',how:'Pick o
   if(inp.onset)s.po={t:now,rg:s.rgp,done:0};if(inp.onDone&&s.po&&!s.po.done){s.po.done=1;s.po.k=Math.max(1e-5,inp.onK||0);lgOn(s,E)}
   const pend=s.po&&!s.po.done;
   if(E.ph==0){const t=E.seq[0];
-   if(m!=null&&Math.abs(m-t.m)<.45&&s.pk&&!s.pk.used&&now-s.pk.t<600&&s.tb>E.b0-.6){s.pk.used=1;E.ph=1;E.i=1;E.P=s.pk.k;E.pt=s.pk.t;E.hist=[inp.sh||0];E.hold=0;E.quiet=0;lgHop(s,E,0,1);s.say=E.mode=='3'?`Now trill, ${E.need} changes`:`Now ${E.mode=='4'?(E.dir=='up'?'hammer':'pull off'):E.mode=='2'?'hammer on':E.mode=='1'?'pull off':'change'} to ${lgF(E.seq[1].f)}`}
+   if(m!=null&&Math.abs(m-t.m)<.45&&s.pk&&!s.pk.used&&now-s.pk.t<600&&s.tb>E.b0-.6){s.pk.used=1;E.ph=1;E.i=1;E.P=s.pk.k;E.pt=s.pk.t;E.hist=[inp.sh||0];E.att=[0];E.hold=0;E.quiet=0;lgHop(s,E,0,1);s.say=E.mode=='3'?`Now trill, ${E.need} changes`:`Now ${E.mode=='4'?(E.dir=='up'?'hammer':'pull off'):E.mode=='2'?'hammer on':E.mode=='1'?'pull off':'change'} to ${lgF(E.seq[1].f)}`}
    else if(s.tb>E.b0+1){lgFail(s,E,`Start on ${lgF(t.f)} of the ${STR[t.s]} string`,1)}}
   else if(E.ph==1){const t=E.seq[E.i];
    if(m==null){E.quiet+=dt;if(E.quiet>.45)lgFail(s,E,'The note died. Keep the string ringing',1)}else E.quiet=0;
    if(E.ph==1){const on=(m!=null&&Math.abs(m-t.m)<.4)||inp.note===t.m;
-    E.hist.push(inp.sh||0);if(E.hist.length>18)E.hist.shift();/* the level of the last 18 frames */
-    if(on&&!pend){E.hold+=dt;if(E.hold>.05||inp.note===t.m){const hi=Math.max(...E.hist.slice(-4)),lo=Math.min(...E.hist);E.dip=20*Math.log10(Math.max(hi,1e-5)/Math.max(lo,1e-5));if(E.dip>LEG()){lgFail(s,E,'That was a new pick. Let the finger do it.');return}E.i++;E.hold=0;xd=0;xc=null;xn=0;lgHop(s,E,E.i-1,0);s.cnt=E.i-1;if(E.i>=E.seq.length)lgDone(s,E)}}else E.hold=0;
+    E.hist.push(inp.sh||0);if(E.hist.length>18)E.hist.shift();E.att.push(now-E.pt>200?inp.hj||0:0);if(E.att.length>14)E.att.shift();/* the level of the last 18 frames */
+    if(on&&!pend){E.hold+=dt;if(E.hold>.05||inp.note===t.m){const hi=Math.max(...E.hist.slice(-4)),lo=Math.min(...E.hist);E.dip=20*Math.log10(Math.max(hi,1e-5)/Math.max(lo,1e-5));if(E.dip>LEG()[0]||Math.max(...E.att)>LEG()[1]){lgFail(s,E,'That was a new pick. Let the finger do it.');return}E.i++;E.hold=0;xd=0;xc=null;xn=0;lgHop(s,E,E.i-1,0);s.cnt=E.i-1;if(E.i>=E.seq.length)lgDone(s,E)}}else E.hold=0;
     if(E.ph==1&&s.tb>E.dl){const t2=E.seq[E.i];lgFail(s,E,E.mode=='3'?`Only ${E.i-1} of ${E.need} changes. Keep the fingers going`:`Missed ${lgF(t2.f)}. Keep pressing and ${E.seq[E.i].m>E.seq[E.i-1].m?'hammer on':'pull off'}`,1)}}}
   s.rgp=inp.level>0},
  draw(c,s,W,H){const kc=DK(),E=s.fin&&s.tb<s.fin.dn+.45?s.fin:s.E,z0=s.hx==null?.07:s.hx;
