@@ -224,4 +224,6 @@ function hfJump(now){if(!ar)return 0;ar.getFloatTimeDomainData(hfB);let h=0;/* t
  const j=selfHits.some(t=>now-t>-30&&now-t<230)?0:h/Math.max(3e-5,lo);inp.hj=j;/* K-049: Stepping Stones reads it to tell a pick from a pull-off */return !G||paused||/^(leg|slide|bend)$/.test(G.id)?0:j}
 function listen(now){""")
 r("if(sh>gate*1.3&&sh>env*1.7&&now-lastOn>90&&!(window.selfHit&&selfHit(now))){onE","const hj=hfJump(now);if(loS<hiS*.4)dipd=true;if(sh>hiS){hiS=sh;loS=sh}else loS=Math.min(loS,sh);if(sh>gate*1.3&&now-lastOn>90&&(sh>env*1.7&&(now-lastOn>200||dipd)||hj>5&&now-lastOn>(G.id=='run'?90:150))&&!(window.selfHit&&selfHit(now))){hfL=[];hiS=loS=sh;dipd=false;onE")
+# K-066: read the chord a quarter second after the strum, not .16 s. The false second count used to delay it by .1 s, and sooner a real Am was read as A
+r("inp.since>.16&&inp.since<2.5","inp.since>.25&&inp.since<2.5")
 open('../../arcade/index.html','w').write(o)
