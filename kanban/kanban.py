@@ -1289,7 +1289,11 @@ def board_page(cards, day, commit):
     t = open(os.path.join(ROOT, 'board_template.html'), encoding='utf-8').read()
     a = lambda n, u, c='': f'<a{c} href="{u}" target="_blank" rel="noopener">{n}</a>'   # guitararcade: the games as buttons, the rest as links (K-067, owner 2026-12-29)
     play = ('Hollowstring', 'Arcade', 'Theory cards', 'Field guide')
-    t = t.replace('__PLAY__', ''.join(a(n, dict(LIVE)[n], ' class="play"') for n in play)).replace('__LIVE__', ' &middot; '.join(a(n, u) for n, u in LIVE if n not in play))
+    vs = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src', 'versions.json'), encoding='utf-8'))   # guitararcade: K-068: written by tools/build_all.py
+    def ver(n):
+        v = vs[{'Hollowstring': 'hollowstring', 'Arcade': 'arcade', 'Theory cards': 'cards', 'Field guide': 'guide'}[n]]
+        d = dt.datetime.fromisoformat(v['at']); return f"<small>Version {v['rev']} &middot; {d:%b} {d.day}, {d.hour % 12 or 12}:{d:%M} {'AM' if d.hour < 12 else 'PM'}</small>"
+    t = t.replace('__PLAY__', ''.join(a(n + ver(n), dict(LIVE)[n], ' class="play"') for n in play)).replace('__LIVE__', ' &middot; '.join(a(n, u) for n, u in LIVE if n not in play))
     for k, v in (('__LIGHT__', tok(light)), ('__DARK__', tok(dark)), ('__DATA__', js)):
         assert k in t, k
         t = t.replace(k, v)

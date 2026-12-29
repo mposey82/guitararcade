@@ -32,6 +32,7 @@ Every piece of work has a card in `kanban/cards/K-###.md`, managed with `kanban/
 
 ## 4. Code layout
 - Sources live in `src/<app>/` (`arcade`, `hollowstring`, `hub`, `guide`), each with a `build.py` that runs from anywhere. `python3 tools/build_all.py` rebuilds every served page (`arcade/index.html`, `hollowstring/index.html`, `index.html`, `guide/index.html`); they are committed, and must match a fresh build. Never edit a built page by hand.
+- **Every live page shows its version and last edit** (owner, 2026-12-29: "so I can at a glance know last edit"). `build_all.py` writes them from `src/versions.json`: the number goes up by one over `main` only when that page's content changed. Always build with `build_all.py`, never one app's `build.py` alone (it leaves the version out). Conflict in `versions.json`: take `main`'s and build again.
 - `src/shared/` holds code and fonts used by several apps (`sync.js` cloud save). `src/vendor/` holds frozen earlier builds that the builds still take code from (`rpg1.html`, `rpg2.html`, `rpg2-game.js`, `rpg4.html`: chord templates, music theory, older Hollowstring parts); don't edit them, move what you need into `src/` instead.
 - `src/cards/index.html` is the theory-cards app, served at `cards/` with cloud save added by its build. `src/guide/shots.js` regenerates the guide's screenshots into `data.json`.
 - Each page is one self-contained HTML file. No CDN fonts or scripts that the mic page depends on.

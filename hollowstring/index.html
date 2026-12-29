@@ -1318,7 +1318,7 @@ function caveWin(i){const L=REG[i],todo=need4(i),n=stones(i).length,h=n-todo.fil
 let caveB=null;
 
 /* ---------- cover: the wheel in the sky, its strings, and three people about to walk toward it ---------- */
-let cover=document.createElement('div');cover.id='cover';cover.innerHTML='<canvas id="cc" role="img" aria-label="Hollowstring. Three travelers look up at a dark tower inside a ring of twelve glowing keys."></canvas><h1 class="sr">Hollowstring</h1><div class="cvb"><button class="go" id="cgo">Begin</button><button id="cfp">Free play</button><button id="cmo">Options</button><button id="cgt" aria-pressed="false">Guitar: off</button><a class="hubl" href="../">All games</a></div>';document.body.append(cover);$('#app').inert=true;
+let cover=document.createElement('div');cover.id='cover';cover.innerHTML='<canvas id="cc" role="img" aria-label="Hollowstring. Three travelers look up at a dark tower inside a ring of twelve glowing keys."></canvas><h1 class="sr">Hollowstring</h1><div class="cvb"><button class="go" id="cgo">Begin</button><button id="cfp">Free play</button><button id="cmo">Options</button><button id="cgt" aria-pressed="false">Guitar: off</button><a class="hubl" href="../">All games</a><span class=ver style=white-space:nowrap;font-size:14px;grid-column:1/-1;text-align:center;color:#fff6e0;text-shadow:0&#32;1px&#32;3px&#32;#000,0&#32;0&#32;6px&#32;#000>Version 32 · Dec 28, 9:00 PM</span></div>';document.body.append(cover);$('#app').inert=true;
 let cvOut=0,cvFont=false;const CV={};
 function coverLabel(){const b=$('#cgo');if(b){b.innerHTML=wait?'Loading your save…':V.t?`Continue<small>${REG[V.loc].n}, level ${V.lvl}</small>`:'Begin';b.disabled=wait}}
 /* the logo is real type, cut to hard pixels, then given light, depth and an outline */
