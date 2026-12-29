@@ -1,12 +1,10 @@
 /* ---------- K-043 Stepping Stones: legato. Pick once, then let the fretting hand do the rest: pull-offs, hammer-ons, trills and runs.
    Each note is a stone in a river. A pick is a jump with a splash; a hammer-on or pull-off is a light skip to the next stone.
    The detection is Cable Line's (a pitch that arrives with no new pick) with one change: a pull-off snaps the string and can fire an onset,
-   so each onset's strength (inp.onK, from listen()) is compared with the strength of this phrase's own pick. ---------- */
-const LEGS={f:.8,n:.6,s:.4};/* a snap weaker than this share of your own pick counts as legato. One constant (and the "Legato strictness" choice): it is tuned on the owner's guitar, K-017 style */
+   so a pick is told apart by a gap before the note or a sharp attack (K-049). ---------- */
+const LEGS={f:[16,9],n:[12,7],s:[9,5]};/* K-049, measured on a real guitar. A second pick gives itself away in one of two ways: the string stops first (the level drops and comes back by 12 dB or more: 89 of 91 separately picked notes, 2 of 47 hammer-ons and pull-offs), or, picked while it rings, it starts with a sharp attack (the high frequencies jump 7 times or more: 44 of 49 quick picks, 3 of 47 hammer-ons and pull-offs). How loud the new note is says nothing: a good hammer-on can be 3 times louder than its pick */
 const LEG=()=>LEGS[O.leg]||LEGS.n;
 O={lmode:'1',lop:'mix',ltr:'2',ltb:'1',leg:'n',...O};
-const LGLVL=()=>LEG()+.1;/* the second rule: a hammered or pulled note is quieter than your pick. A new note louder than this share of the pick is a pick on top (it needs no onset, which a pick on a ringing string often lacks) */
-const LGREF=250;/* ms after your pick in which another onset is the same pick ringing in (a pick often triggers the detector twice, about 100 ms apart) */
 const lgF=f=>f?`fret ${f}`:'open';
 /* where the stones sit (fractions of the width). A trill hops between two stones */
 function lgSX(E,i){const n=E.mode=='3'?2:E.seq.length,k=E.mode=='3'?i%2:i,sp=Math.min(.26,.72/Math.max(1,n-1));return .5+(k-(n-1)/2)*sp}
@@ -33,9 +31,9 @@ function lgFail(s,E,msg,red){E.ph=2;E.fail=1;E.dn=s.tb;s.combo=0;tRes(s,0);if(re
 function lgHome(s){s.hf=s.hx==null?.07:s.hx;s.ht=.07;s.hk=0;s.hb=0;s.hdelay=.35}
 function lgDone(s,E){const spb=60/s.bpm,ob=Math.abs((tOnB(s,E.pt)-E.b0)*spb)<tWin(s),n=E.seq.length;E.ph=2;E.dn=s.tb;E.ok=1;tRes(s,1,ob);const p=hit(s,10+(n-1)*4);rimK(ob?'good':'part');boom(s,lgSX(E,E.seq.length-1),.42,DK(),ob?18:10,p);
  s.say=ob?(E.mode=='3'?'Smooth trill, and on the beat':'Smooth, and on the beat'):'Smooth. Pick on the beat for the bonus';lgHome(s)}
-/* an onset has been measured: a pick, or the snap of a pull-off? */
+/* an onset has been measured. Only the one that starts the phrase counts here: a pull-off's snap looks the same (K-049) */
 function lgOn(s,E){const po=s.po;if(E.ph==0){s.pk={t:po.t,k:po.k,used:0};return}
- if(E.ph==1){if(po.t-E.pt<LGREF){E.P=Math.max(E.P,po.k);return}/* the pick's own second trigger */if(po.k<E.P*LEG()&&po.rg){E.snaps++;return}lgFail(s,E,'That was a new pick. Let the finger do it.')}}
+}
 const LG={id:'leg',name:'Stepping Stones',c:'#38c8c0',skill:'Legato',how:'Pick once, then pull off, hammer on or trill with your fretting hand. No second pick.',
  make:()=>({nb:6,E:null,hx:.07,hf:.07,ht:.07,hk:1,hb:0,rgp:0,po:null,pk:null}),
  bot(s,dt){const E=s.E;if(s.bq>0){s.bq-=dt;if(s.bq<=0){inp.onDone=true;inp.onK=s.bk}}
@@ -48,13 +46,13 @@ const LG={id:'leg',name:'Stepping Stones',c:'#38c8c0',skill:'Legato',how:'Pick o
   if(inp.onset)s.po={t:now,rg:s.rgp,done:0};if(inp.onDone&&s.po&&!s.po.done){s.po.done=1;s.po.k=Math.max(1e-5,inp.onK||0);lgOn(s,E)}
   const pend=s.po&&!s.po.done;
   if(E.ph==0){const t=E.seq[0];
-   if(m!=null&&Math.abs(m-t.m)<.45&&s.pk&&!s.pk.used&&now-s.pk.t<600&&s.tb>E.b0-.6){s.pk.used=1;E.ph=1;E.i=1;E.P=s.pk.k;E.pt=s.pk.t;E.hist=[];E.hold=0;E.quiet=0;lgHop(s,E,0,1);s.say=E.mode=='3'?`Now trill, ${E.need} changes`:`Now ${E.mode=='4'?(E.dir=='up'?'hammer':'pull off'):E.mode=='2'?'hammer on':E.mode=='1'?'pull off':'change'} to ${lgF(E.seq[1].f)}`}
+   if(m!=null&&Math.abs(m-t.m)<.45&&s.pk&&!s.pk.used&&now-s.pk.t<600&&s.tb>E.b0-.6){s.pk.used=1;E.ph=1;E.i=1;E.P=s.pk.k;E.pt=s.pk.t;E.hist=[inp.sh||0];E.att=[0];E.hold=0;E.quiet=0;lgHop(s,E,0,1);s.say=E.mode=='3'?`Now trill, ${E.need} changes`:`Now ${E.mode=='4'?(E.dir=='up'?'hammer':'pull off'):E.mode=='2'?'hammer on':E.mode=='1'?'pull off':'change'} to ${lgF(E.seq[1].f)}`}
    else if(s.tb>E.b0+1){lgFail(s,E,`Start on ${lgF(t.f)} of the ${STR[t.s]} string`,1)}}
   else if(E.ph==1){const t=E.seq[E.i];
    if(m==null){E.quiet+=dt;if(E.quiet>.45)lgFail(s,E,'The note died. Keep the string ringing',1)}else E.quiet=0;
    if(E.ph==1){const on=(m!=null&&Math.abs(m-t.m)<.4)||inp.note===t.m;
-    E.hist.push(inp.sh||0);if(E.hist.length>18)E.hist.shift();/* the level of the last 18 frames */
-    if(on&&!pend){E.hold+=dt;if(E.hold>.05||inp.note===t.m){{const now=Math.max(...E.hist.slice(-4));E.rise=E.P?now/E.P:0;if(E.rise>LGLVL()){lgFail(s,E,'That was a new pick. Let the finger do it.');return}}E.i++;E.hold=0;xd=0;xc=null;xn=0;lgHop(s,E,E.i-1,0);s.cnt=E.i-1;if(E.i>=E.seq.length)lgDone(s,E)}}else E.hold=0;
+    E.hist.push(inp.sh||0);if(E.hist.length>18)E.hist.shift();E.att.push(now-E.pt>200?inp.hj||0:0);if(E.att.length>14)E.att.shift();/* the level of the last 18 frames */
+    if(on&&!pend){E.hold+=dt;if(E.hold>.05||inp.note===t.m){const hi=Math.max(...E.hist.slice(-4)),lo=Math.min(...E.hist);E.dip=20*Math.log10(Math.max(hi,1e-5)/Math.max(lo,1e-5));if(E.dip>LEG()[0]||Math.max(...E.att)>LEG()[1]){lgFail(s,E,'That was a new pick. Let the finger do it.');return}E.i++;E.hold=0;xd=0;xc=null;xn=0;lgHop(s,E,E.i-1,0);s.cnt=E.i-1;if(E.i>=E.seq.length)lgDone(s,E)}}else E.hold=0;
     if(E.ph==1&&s.tb>E.dl){const t2=E.seq[E.i];lgFail(s,E,E.mode=='3'?`Only ${E.i-1} of ${E.need} changes. Keep the fingers going`:`Missed ${lgF(t2.f)}. Keep pressing and ${E.seq[E.i].m>E.seq[E.i-1].m?'hammer on':'pull off'}`,1)}}}
   s.rgp=inp.level>0},
  draw(c,s,W,H){const kc=DK(),E=s.fin&&s.tb<s.fin.dn+.45?s.fin:s.E,z0=s.hx==null?.07:s.hx;
