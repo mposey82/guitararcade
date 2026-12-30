@@ -7,7 +7,7 @@ function comboOf(cs){const H=holds(cs),s=side();let p=null,n='',m;if(H.length==1
 /* a walk from this key into its neighbor: one chord only the old key has, then the new key's cadence */
 function crossings(f){const F=fams(),o=[],has=(x,ds)=>F.includes(x)&&ds.every(d=>V.deg[x].includes(d));for(const[st,a,b]of[[1,4,[5,1]],[11,5,[4,1]]]){const g=(f+st)%12;if(has(f,[a])&&has(g,b))o.push({cs:[famChord(f,a),...b.map(d=>famChord(g,d))],n:`Crossing to ${FAM[g].k}`,m:1.7})}return o}
 const chip=(c,cl='',mix)=>`<b class="${cl}">${mix?`${c.nm}<small>in ${FAM[c.f].k}</small>`:`${c.num}${V.num?'':`<small>${c.nm}</small>`}`}</b>`,chips=(cs,i=-1,mix)=>`<span class="gs">${cs.map((c,j)=>chip(c,j<i?'dn':j==i?'nw':'',mix)).join('<i>→</i>')}</span>`;
-function combo(C){const{cs,H}=C,mix=H.length>1,N=cs.length,T=cTime(N),S=[],b0=B;let i=0,sel={},hint=!V.k[cs[0].id]||newBar(cs[0]),over=false,n=0;hush();
+function combo(C){const{cs,H}=C,mix=H.length>1,N=cs.length,T=cTime(N),S=[],b0=B;let i=0,sel={},hint=!V.k[cs[0].id]||newBar(cs[0]),over=false,n=0;hush();WF=()=>over?null:wChord(cs[i]);
  const stop=()=>{over=true;Cbo=null},fin=()=>{if(over)return;C.lf=Cbo&&Cbo.t0?Math.max(0,1-(performance.now()-Cbo.t0)/1000/T):0;stop();landCombo(C,S,b0)},
  good=()=>{const c=cs[i],fresh=!V.k[c.id]||newBar(c);if(newBar(c))V.bar[c.id]=3;if(!hint||fresh)rote(c.id,true);S.push({hint:hint&&!fresh});strumF(c.fr);i++;sel={};n=-8;if(i==N)return fin();hint=!V.k[cs[i].id]||newBar(cs[i]);show()},
  start=()=>{if(Cbo&&!Cbo.t0){Cbo.t0=performance.now();const x=$('[data-a=b]');if(x)x.textContent='Stop here'}},
