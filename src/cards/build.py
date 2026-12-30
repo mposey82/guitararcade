@@ -1,6 +1,8 @@
 import os;os.chdir(os.path.dirname(os.path.abspath(__file__)))  # run from anywhere; paths below are relative to this folder
 # Theory cards: the app is index.html here; the build adds cloud save (keys gtc*) and serves it at cards/.
 s = open('index.html', encoding='utf-8').read()
+assert s.count('/*BUILDER*/') == 1
+s = s.replace('/*BUILDER*/', open('builder.js', encoding='utf-8').read())  # K-076
 sync = open('../shared/sync.js', encoding='utf-8').read()
 import sys;sys.path.insert(0,'../shared');from fontface import style
 G='<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap">'

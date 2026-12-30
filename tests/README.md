@@ -18,3 +18,4 @@ A **known limit** is a weakness we have written on a card. It does not fail the 
 **Not covered:** a real guitar, a phone, and Hollowstring's scales, timed runs and Legato by ear (`tests/hollowstring/` holds two older scripts with paths from before this repo; they don't run as they are).
 
 `record` (K-070, K-072): Record mode; needs ffmpeg. `robust` (K-061): two devices, no connection, a lost microphone. `REC=1` before any suite runs it with recording on.
+`builder` (K-076): the Chord builder in the theory cards.
