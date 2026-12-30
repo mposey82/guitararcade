@@ -70,6 +70,7 @@ Every piece of work has a card in `kanban/cards/K-###.md`, managed with `kanban/
 - **Sound effects** play only after a note or chord was recognized (owner: "only after my note was recognized like on the rpg"), never on misses or wrong notes, and are "distinctly not the chords": noise and tones above a 2.2 kHz high-pass, marked as the game's own sound. Every new effect is measured against chord and note detection at 1x and 3x before it ships.
 - Detection limits found so far: power chords need their own two-note test; loudness needs a per-player calibration (soft and loud strums), not a fixed scale; harmonics at fret 12 sound the same as the fretted note.
 - **The simulated guitar must match a real one** (K-049): `tests/arcade/wavs.py` follows values measured on the owner's guitar. A pass on made-up sounds proved nothing: the first legato rule passed there and failed on 35 of 47 real notes. When a real recording disagrees with the simulation, the recording is right.
+- **Record mode** (K-070) puts the guitar and what the game heard in one file: ask the owner for one when something is misheard, and read it with `tools/session_read.py`. Recordings are private and never enter this repo. `REC=1 node tests/run.js mic` runs a suite with recording on.
 - Every feature that hears the guitar is tested with a **fake mic** (Chromium `--use-file-for-fake-audio-capture` with a generated WAV) as well as a bot, and the card says plainly that a real guitar was not tested until the owner has.
 
 ## 7. Owner decisions that stand
