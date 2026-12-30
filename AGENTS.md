@@ -27,6 +27,7 @@ Every piece of work has a card in `kanban/cards/K-###.md`, managed with `kanban/
 - Commit messages start with the card: `[K-012] what changed`. The hook checks the card exists: `git config core.hooksPath tools/hooks` once per clone.
 - Push at every finished step (idle containers are deleted). Open the PR early as a **draft**; mark it ready when done. One card per PR where possible; the PR body names the card and lists what was and wasn't tested.
 - **Before merge:** `kanban.py check` passes; every page builds from source (`python3 tools/build_all.py`) and the built files in the PR match the build; the tests for what changed pass (`node tests/run.js`, suites in `tests/README.md`), with screenshots at 390×844 and 360×740 for visible changes.
+- **A failing check stops the release** (30 December: one slipped through because tests and merge ran in one script). Run the tests first, read the result, then merge; in a script, join them with `&&`.
 - **Who merges:** the lead, when the checks above pass and it has read the whole diff. It lists what it merged for the owner. Other agents never merge. Anything outside this repo (other repos, accounts, credits, sharing) needs the owner's own word.
 - Merging to `main` deploys GitHub Pages; confirm the Pages run succeeded and give the owner the live link. **No Claude Artifacts for the games** (owner, 2026-12-20); the old ones are left as they are.
 
