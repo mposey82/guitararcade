@@ -59,5 +59,11 @@ if(on())sync().then(ch=>{if(ch&&!sessionStorage.getItem('cs-rl')){sessionStorage
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden'&&on()&&Object.keys(meta.mt).some(k=>meta.mt[k]>meta.at))sync({keepalive:true})});
 /* coming back to a page left open: fetch what the other device did before this one can save over it */
 let left=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden'){left=Date.now();return}if(on()&&left&&Date.now()-left>20000)sync().then(ch=>{if(ch)location.reload()})});
-window.CloudSave={panel,open,sync,connect,disconnect,on};
+/* K-074: put one file on its own branch of the same private repo, away from the saves. Checks each time that the repo is still private */
+async function put(path,blob,branch,msg){if(!on())throw new Error('Cloud save is off.');const R=`${API}/repos/${cfg.repo}`,j=async(u,o={})=>{const r=await fetch(R+u,{headers:{...hdr(),...(o.body?{'Content-Type':'application/json'}:{})},cache:'no-store',...o});return{s:r.status,ok:r.ok,j:await r.json().catch(()=>({}))}};
+ const i=await j('');if(!i.ok)throw new Error(`GitHub said ${i.s}`);if(!i.j.private)throw new Error('That repo is public now, so nothing was sent.');
+ let b=await j('/git/ref/heads/'+branch);if(b.s==404){const m=await j('/git/ref/heads/'+(i.j.default_branch||'main'));if(!m.ok)throw new Error(`GitHub said ${m.s}`);b=await j('/git/refs',{method:'POST',body:JSON.stringify({ref:'refs/heads/'+branch,sha:m.j.object.sha})});if(!b.ok&&b.s!=422)throw new Error(`GitHub said ${b.s}`)}else if(!b.ok)throw new Error(`GitHub said ${b.s}`);
+ const data=await new Promise((y,n)=>{const f=new FileReader();f.onload=()=>y(String(f.result).split(',')[1]);f.onerror=()=>n(f.error);f.readAsDataURL(blob)});
+ const p=await j('/contents/'+path.split('/').map(encodeURIComponent).join('/'),{method:'PUT',body:JSON.stringify({message:msg,content:data,branch})});if(!p.ok&&p.s!=422)throw new Error(`GitHub said ${p.s}`);/* 422: it is there already, from a try whose answer got lost */return true}
+window.CloudSave={put,get repo(){return cfg.repo},panel,open,sync,connect,disconnect,on};
 })();
