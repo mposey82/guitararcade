@@ -87,10 +87,13 @@ const hdr=()=>({Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github
 const b64e=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=8192)o+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(o)};
 const b64d=s=>{const t=atob(s.replace(/\s/g,'')),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);return new TextDecoder().decode(b)};
 function local(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(C.match.test(k))data[k]=localStorage.getItem(k)}return{v:1,file:C.file,at:Date.now(),mt:{...meta.mt},data}}
+/* K-061: two devices changed the same save since they last met (one was left open). The later clock is then no guide: an old game that saved last would wipe the better one. CLOUD.better(a,b) says whether a is further along; the other copy is kept on this device under cloud-old-<key> */
+const clash=(k,lt,rt)=>meta.base&&meta.base[k]!=null&&lt>meta.base[k]&&rt>meta.base[k];
 /* newer edit wins, key by key. Best scores keep the higher of the two */
 function merge(L,R){if(!R)return{out:L,changedLocal:false};const out={v:1,file:C.file,at:Date.now(),mt:{},data:{}},keys=new Set([...Object.keys(L.data),...Object.keys(R.data),...Object.keys(L.mt),...Object.keys(R.mt)]);let ch=false;
  for(const k of keys){const lt=L.mt[k]||0,rt=(R.mt||{})[k]||0,lv=L.data[k],rv=R.data[k];let v,t;
   if(/best$/.test(k)&&lv!=null&&rv!=null){try{const a=JSON.parse(lv),b=JSON.parse(rv),m={...a};for(const g in b)m[g]=Math.max(+a[g]||0,+b[g]||0);v=JSON.stringify(m);t=Math.max(lt,rt)}catch(e){v=rt>lt?rv:lv;t=Math.max(lt,rt)}}
+  else if(C.better&&lv!=null&&rv!=null&&lv!==rv&&clash(k,lt,rt)){let l=true;try{l=C.better(lv,rv)}catch(e){l=lt>=rt}v=l?lv:rv;t=Math.max(lt,rt)+1;try{raw.call(localStorage,'cloud-old-'+k,l?rv:lv)}catch(e){}}
   else if(rt>lt){v=rv;t=rt}else{v=lv;t=lt}
   if(v!==undefined&&v!==null)out.data[k]=v;out.mt[k]=t;if((v??null)!==(lv??null))ch=true}
  return{out,changedLocal:ch}}
@@ -102,7 +105,7 @@ async function sync(opts={}){if(!on()||busy)return false;busy=true;clearTimeout(
  try{for(let tries=0;tries<2;tries++){const R=await getRemote(),{out,changedLocal}=merge(local(),R.json);
    if(changedLocal){for(const k of Object.keys(out.data))if(localStorage.getItem(k)!==out.data[k])raw.call(localStorage,k,out.data[k]);changed=true}
    meta.mt=out.mt;const same=R.json&&JSON.stringify(R.json.data)===JSON.stringify(out.data);let res={sha:R.sha};if(!same)res=await putRemote(out,R.sha,opts.keepalive);if(res.conflict)continue;
-   meta.sha=res.sha;meta.at=Date.now();wr(MK,meta);say('Saved to GitHub');break}}
+   meta.sha=res.sha;meta.at=Date.now();meta.base={...out.mt};wr(MK,meta);say('Saved to GitHub');break}}
  catch(e){say('Not saved: '+(e.message||'no connection')+' Your progress is still on this device.')}
  busy=false;return changed}
 async function connect(repo,token){cfg={repo:repo.trim().replace(/^https:\/\/github.com\//,'').replace(/\/$/,''),token:token.trim()};say('Checking…');
@@ -125,11 +128,13 @@ const css=document.createElement('style');css.textContent=`.cs p{margin:6px 0}.c
 /* sync on load (reload once if another device had newer progress), and when the page is hidden */
 if(on())sync().then(ch=>{if(ch&&!sessionStorage.getItem('cs-rl')){sessionStorage.setItem('cs-rl','1');location.reload()}else sessionStorage.removeItem('cs-rl')});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden'&&on()&&Object.keys(meta.mt).some(k=>meta.mt[k]>meta.at))sync({keepalive:true})});
+/* coming back to a page left open: fetch what the other device did before this one can save over it */
+let left=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden'){left=Date.now();return}if(on()&&left&&Date.now()-left>20000)sync().then(ch=>{if(ch)location.reload()})});
 window.CloudSave={panel,open,sync,connect,disconnect,on};
 })();
 </script></head><body>
 <div class="wrap">
-<header><a class="hubl" href="../">All games</a><span class=ver style=white-space:nowrap;font-size:14px;margin-left:4px;color:#fff>Version 4 · Dec 21, 11:53 AM</span><h1>Guitar theory cards</h1><nav aria-label="Views"><a href="#practice">Practice</a><a href="#play">Play</a><a href="#explore">Explore</a><a href="#progress">Progress</a></nav></header>
+<header><a class="hubl" href="../">All games</a><span class=ver style=white-space:nowrap;font-size:14px;margin-left:4px;color:#fff>Version 5 · Dec 29, 8:03 PM</span><h1>Guitar theory cards</h1><nav aria-label="Views"><a href="#practice">Practice</a><a href="#play">Play</a><a href="#explore">Explore</a><a href="#progress">Progress</a></nav></header>
 <main>
 <section id="v-practice"><div class="tracks" id="tracks" role="group" aria-label="Tracks to practice"></div><div class="card" id="card"></div></section>
 <section id="v-play" hidden><div class="games" id="play"></div></section>
