@@ -55,7 +55,7 @@ dl{margin:10px 0 0}dl>div{display:grid;grid-template-columns:6.2em 1fr;gap:8px;p
 .bt .ac:has(.hot){flex-wrap:wrap}.bt .ac .hot{flex:1 0 100%}
 .ct b.late{background:#ff5a4a}
 .say.near{min-height:0}
-</style><script>window.CLOUD={file:"hollowstring.json",match:/^hollow/}</script><script>/* ---------- Cloud save: keeps this app's saves in a private GitHub repo, so progress follows you between devices and survives browser clean-ups.
+</style><script>window.CLOUD={file:"hollowstring.json",match:/^hollow/,better:(a,b)=>{const f=s=>{const v=JSON.parse(s);return[v.won||0,v.lvl||0,v.xp||0,v.t||0]},A=f(a),B=f(b);for(let i=0;i<4;i++)if(A[i]!=B[i])return A[i]>B[i];return true}}</script><script>/* ---------- Cloud save: keeps this app's saves in a private GitHub repo, so progress follows you between devices and survives browser clean-ups.
    Set window.CLOUD={file:'arcade.json',match:/^ga-/} before this runs. The token and repo are shared by every app on this site. ---------- */
 (function(){
 const C=window.CLOUD||{file:'save.json',match:/^save/},CK='cloud-save',MK='cloud-meta-'+C.file,API='https://api.github.com';
@@ -73,10 +73,13 @@ const hdr=()=>({Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github
 const b64e=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=8192)o+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(o)};
 const b64d=s=>{const t=atob(s.replace(/\s/g,'')),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);return new TextDecoder().decode(b)};
 function local(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(C.match.test(k))data[k]=localStorage.getItem(k)}return{v:1,file:C.file,at:Date.now(),mt:{...meta.mt},data}}
+/* K-061: two devices changed the same save since they last met (one was left open). The later clock is then no guide: an old game that saved last would wipe the better one. CLOUD.better(a,b) says whether a is further along; the other copy is kept on this device under cloud-old-<key> */
+const clash=(k,lt,rt)=>meta.base&&meta.base[k]!=null&&lt>meta.base[k]&&rt>meta.base[k];
 /* newer edit wins, key by key. Best scores keep the higher of the two */
 function merge(L,R){if(!R)return{out:L,changedLocal:false};const out={v:1,file:C.file,at:Date.now(),mt:{},data:{}},keys=new Set([...Object.keys(L.data),...Object.keys(R.data),...Object.keys(L.mt),...Object.keys(R.mt)]);let ch=false;
  for(const k of keys){const lt=L.mt[k]||0,rt=(R.mt||{})[k]||0,lv=L.data[k],rv=R.data[k];let v,t;
   if(/best$/.test(k)&&lv!=null&&rv!=null){try{const a=JSON.parse(lv),b=JSON.parse(rv),m={...a};for(const g in b)m[g]=Math.max(+a[g]||0,+b[g]||0);v=JSON.stringify(m);t=Math.max(lt,rt)}catch(e){v=rt>lt?rv:lv;t=Math.max(lt,rt)}}
+  else if(C.better&&lv!=null&&rv!=null&&lv!==rv&&clash(k,lt,rt)){let l=true;try{l=C.better(lv,rv)}catch(e){l=lt>=rt}v=l?lv:rv;t=Math.max(lt,rt)+1;try{raw.call(localStorage,'cloud-old-'+k,l?rv:lv)}catch(e){}}
   else if(rt>lt){v=rv;t=rt}else{v=lv;t=lt}
   if(v!==undefined&&v!==null)out.data[k]=v;out.mt[k]=t;if((v??null)!==(lv??null))ch=true}
  return{out,changedLocal:ch}}
@@ -88,7 +91,7 @@ async function sync(opts={}){if(!on()||busy)return false;busy=true;clearTimeout(
  try{for(let tries=0;tries<2;tries++){const R=await getRemote(),{out,changedLocal}=merge(local(),R.json);
    if(changedLocal){for(const k of Object.keys(out.data))if(localStorage.getItem(k)!==out.data[k])raw.call(localStorage,k,out.data[k]);changed=true}
    meta.mt=out.mt;const same=R.json&&JSON.stringify(R.json.data)===JSON.stringify(out.data);let res={sha:R.sha};if(!same)res=await putRemote(out,R.sha,opts.keepalive);if(res.conflict)continue;
-   meta.sha=res.sha;meta.at=Date.now();wr(MK,meta);say('Saved to GitHub');break}}
+   meta.sha=res.sha;meta.at=Date.now();meta.base={...out.mt};wr(MK,meta);say('Saved to GitHub');break}}
  catch(e){say('Not saved: '+(e.message||'no connection')+' Your progress is still on this device.')}
  busy=false;return changed}
 async function connect(repo,token){cfg={repo:repo.trim().replace(/^https:\/\/github.com\//,'').replace(/\/$/,''),token:token.trim()};say('Checking…');
@@ -111,6 +114,8 @@ const css=document.createElement('style');css.textContent=`.cs p{margin:6px 0}.c
 /* sync on load (reload once if another device had newer progress), and when the page is hidden */
 if(on())sync().then(ch=>{if(ch&&!sessionStorage.getItem('cs-rl')){sessionStorage.setItem('cs-rl','1');location.reload()}else sessionStorage.removeItem('cs-rl')});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden'&&on()&&Object.keys(meta.mt).some(k=>meta.mt[k]>meta.at))sync({keepalive:true})});
+/* coming back to a page left open: fetch what the other device did before this one can save over it */
+let left=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden'){left=Date.now();return}if(on()&&left&&Date.now()-left>20000)sync().then(ch=>{if(ch)location.reload()})});
 window.CloudSave={panel,open,sync,connect,disconnect,on};
 })();
 /* ---------- Record mode (K-070, owner 2026-12-29: "add a record mode so easier to tie to an exact session when playing as diagnostics"): the microphone's sound and,
@@ -173,6 +178,16 @@ const css=document.createElement('style');css.textContent=`.cs label.reca{displa
 #recdlg{position:fixed;inset:0;z-index:100;background:#0009;display:grid;place-items:center;padding:16px}#recdlg[hidden]{display:none}#recdlg .csb{background:#231a46;color:#fff6e0;border-radius:14px;padding:16px 18px;max-width:520px;width:100%;max-height:90vh;overflow:auto}#recdlg h2{margin:0 0 6px}`;document.head.append(css);
 document.addEventListener('DOMContentLoaded',()=>{VER=ver()});
 window.Rec={mic(s){str=s;if(auto()){want=true;VER=ver()||VER}if(want)begin()},tick,panel,open,start,stop,list,file,mark:()=>ev('mark'),get on(){return!!mr}};
+})();
+/* ---------- K-061: a call, another app or a lost headset can take the microphone away in the middle of a game. Then: say so, stop the clocks (MICOUT), and open it again, by itself if the phone allows it, else with a tap ---------- */
+(function(){
+let cur=null,open=null,busy=false,bar=null;window.MICOUT=false;
+const dead=()=>cur&&cur.getAudioTracks().every(t=>t.readyState=='ended'||t._gone),show=v=>{window.MICOUT=v;if(v&&!bar){bar=document.createElement('button');bar.className='micout';bar.innerHTML='<b>The microphone stopped.</b> Tap to turn it on again.';bar.addEventListener('click',e=>{e.stopPropagation();again()});document.body.append(bar)}else if(!v&&bar){bar.remove();bar=null}};
+async function again(){if(busy||!open)return;busy=true;const was=cur;try{await open()}catch(e){}busy=false;show(cur===was&&dead())}
+const gone=t=>{t._gone=1;if(!dead())return;show(true);if(window.onMicOut)onMicOut();if(!document.hidden)again()};
+window.MicWatch=(str,reopen)=>{cur=str;open=reopen;show(false);for(const t of str.getAudioTracks())t.addEventListener('ended',()=>{if(cur===str)gone(t)})};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur&&dead()&&cur.getAudioTracks().some(t=>t._gone))again()});
+const css=document.createElement('style');css.textContent='.micout{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:120;width:min(420px,calc(100vw - 24px));min-height:52px;padding:8px 16px;border:3px solid #ff5a4a;border-radius:12px;background:#1a1236;color:#fff6e0;font:500 16px/1.3 system-ui,sans-serif}';document.head.append(css);
 })();
 </script></head><body><div id="app"><canvas id="cv" role="img" aria-label="Game scene"></canvas><section id="win" aria-live="polite"></section></div>
 <script>
@@ -240,7 +255,7 @@ function play(ev){try{ctx();if(bus)bus.gain.setTargetAtTime(0,AC.currentTime,.02
 const strumF=fr=>play(fr.map((f,s)=>f==null?null:[OPEN[s]+f,s*.03]).filter(Boolean));
 /* ---------- microphone: works only on a page the browser allows ---------- */
 let an=null,af,tb,fb,str,gate=.006,cal=0,qt=[],env=0,lastOn=0,cand=null,cnt=0,held=null,lost=0;const inp={note:null,chroma:null,since:9};
-async function mic(){try{ctx();str=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const s=AC.createMediaStreamSource(str);an=AC.createAnalyser();an.fftSize=2048;af=AC.createAnalyser();af.fftSize=16384;af.smoothingTimeConstant=0;s.connect(an);s.connect(af);if(window.Rec)Rec.mic(str);tb=new Float32Array(2048);fb=new Float32Array(8192);cal=performance.now()+900;return''}catch(e){an=null;return'No microphone here. Inside Claude it is always blocked, so tap the fretboard instead. To use your real guitar, open the downloaded file in Chrome on a computer.'}}
+async function mic(){try{ctx();str=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const s=AC.createMediaStreamSource(str);an=AC.createAnalyser();an.fftSize=2048;af=AC.createAnalyser();af.fftSize=16384;af.smoothingTimeConstant=0;s.connect(an);s.connect(af);if(window.Rec)Rec.mic(str);if(window.MicWatch)MicWatch(str,()=>mic());tb=new Float32Array(2048);fb=new Float32Array(8192);cal=performance.now()+900;return''}catch(e){an=null;return'No microphone here. Inside Claude it is always blocked, so tap the fretboard instead. To use your real guitar, open the downloaded file in Chrome on a computer.'}}
 let hfL=[],hiS=0,loS=0,dipd=false;function hfJump(now){let h=0;/* K-063: the loudest quarter of the last 43 ms, so a slow frame can't skip a pick */for(let k=0;k<4;k++){let e=0;for(let i=k*512+2;i<k*512+512;i++){const v=tb[i]-2*tb[i-1]+tb[i-2];e+=v*v}h=Math.max(h,e)}h=Math.sqrt(h/510);hfL=hfL.filter(q=>now-q[0]<130);const lo=hfL.length>1?Math.min(...hfL.map(q=>q[1])):h;hfL.push([now,h]);return h/Math.max(3e-5,lo)}
 let gS=0,gN=0,gT=0;function gFix(r,now){if(r==null){gS=gN=gT=0;return}if(!gT)gT=now;gS+=r;gN++;if(now-gT<250)return;const f=gS/gN;gS=gN=0;gT=now;if(f*6<gate)gate=Math.max(.0025,f*3)}
 function listen(now){inp.note=null;inp.on=false;if(!an)return;an.getFloatTimeDomainData(tb);let e=0,h=0;for(let i=0;i<2048;i++){const v=tb[i]*tb[i];e+=v;if(i>=1536)h+=v}const r=inp.rms=Math.sqrt(e/2048),sh=Math.sqrt(h/512);if(cal){qt.push(r);if(now>cal){cal=0;qt.sort((a,b)=>a-b);gate=Math.min(.05,Math.max(.0025,qt[qt.length>>1]*3));gFix()}}else gFix(r,now);
@@ -1319,7 +1334,7 @@ function drawFrame(){const r=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=
 let WF=null;const wNote=q=>q?{k:'note',m:OPEN[q.s]+q.f,p:'EADGBe'[q.s]+' string, fret '+q.f}:null,wChord=c=>c?{k:'chord',n:c.nm,fr:c.fr.map(f=>f==null?'x':f).join(' ')}:null;
 const recW=()=>{const t=performance.now()/1000;if(Tr&&Tr.i<Tr.rn.length)return{...wNote(Tr.rn[Tr.i]),d:(Tr.t0+Tr.i*Tr.bt-t)*1000};if(Rh){const h=Rh.h.find(h=>h.r==null&&Rh.t0+h.b*Rh.bt>t-.2);return h?{k:'strike',n:h.b,d:(Rh.t0+h.b*Rh.bt-t)*1000}:null}return WF&&WF()};
 const recS=()=>{const wt=recW(),due=wt&&wt.d!=null?wt.d:null;if(wt)delete wt.d;const w=$('#win'),T=q=>[...w.querySelectorAll(q)].map(e=>e.textContent.trim()).join(' / ').slice(0,160);return{want:wt,due,mode:B?'battle':mode,turn:B?B.who||(B.en?'enemy':''):'',title:T('h2'),chord:T('.gs .nw'),result:T('.res .rt'),clock:B&&CT?CX&&performance.now()-CT>QUICK()*1000?'late':'on':'',rim:['good','part','bad'].find(k=>w.classList.contains(k))||'',hp:B?V.party.map(h=>V.hp[h]).join():'',foes:B?B.foes.map(f=>f.hp).join():'',bpm:B?bpm('ch'):0,gate:+gate.toFixed(4)}};
-let pt=0;function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-pt)/1000||0);pt=t;clock=t/1000;listen(t);if(window.Rec&&Rec.on)Rec.tick({on:inp.on,note:inp.note,rms:inp.rms,chroma:inp.chroma},recS);if(onMic&&an)onMic();if(B){for(const h of ORD){if(B.act[h]>0)B.act[h]-=dt;if(B.hurt[h]>0)B.hurt[h]-=dt}for(const f of B.foes){f.hurt=Math.max(0,f.hurt-dt);f.lunge=Math.max(0,(f.lunge||0)-dt)}}fx=fx.filter(f=>(f.t-=dt)>0);if(cover){drawCover();return}if(Cn){drawCine();return}mode=='place'&&Pl?pwalk(dt):(roamTick(dt),walk(dt));castClock();drawFrame();drawLane();trTick();drawT()}
+let pt=0;function frame(t){requestAnimationFrame(frame);if(window.MICOUT){const q=t-pt;if(CT)CT+=q;if(Cbo&&Cbo.t0)Cbo.t0+=q}const dt=Math.min(.05,(t-pt)/1000||0);pt=t;clock=t/1000;listen(t);if(window.Rec&&Rec.on)Rec.tick({on:inp.on,note:inp.note,rms:inp.rms,chroma:inp.chroma},recS);if(onMic&&an)onMic();if(B){for(const h of ORD){if(B.act[h]>0)B.act[h]-=dt;if(B.hurt[h]>0)B.hurt[h]-=dt}for(const f of B.foes){f.hurt=Math.max(0,f.hurt-dt);f.lunge=Math.max(0,(f.lunge||0)-dt)}}fx=fx.filter(f=>(f.t-=dt)>0);if(cover){drawCover();return}if(Cn){drawCine();return}mode=='place'&&Pl?pwalk(dt):(roamTick(dt),walk(dt));castClock();drawFrame();drawLane();trTick();drawT()}
 $('#win').addEventListener('pointerdown',e=>{const d=e.target.closest('[data-dir]');if(d){pdir=d.dataset.dir;PL.goal=null;return}if(Tm&&!Tm.gt&&e.target.closest('[data-a=hit],#lane')){e.preventDefault();tmHit();return}if(Rh&&e.target.closest('[data-a=hit],#lane')){e.preventDefault();Rh.tap(LAG.tap)}});for(const n of['pointerup','pointercancel','blur'])addEventListener(n,()=>{pdir=null});
 $('#win').addEventListener('click',e=>{const dr=e.target.closest('[data-dir]');if(dr){if(!e.detail){if(mode=='place'){if(!Pl.mv)ptry(dr.dataset.dir)}else if(!PL.mv)try1(dr.dataset.dir)};return}const b=e.target.closest('[data-a],[data-k]');if(!b){if(adv&&!e.target.closest('textarea,label')&&!String(getSelection()))adv();return}if(b.disabled)return;if(b.dataset.k!=null){if(tapK)tapK(b.dataset.k)}else if(on[b.dataset.a])on[b.dataset.a]()});
 cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/S,y=(e.clientY-r.top)/S;if(adv)return adv();if(mode=='battle'&&B){let b=-1,d=1e9;pos.forEach((p,i)=>{const q=Math.abs(p[0]-x);if(B.foes[i].hp>0&&q<d&&q<p[3]*.6){d=q;b=i}});if(b>=0){showNm(b);if(B.who&&$('#win .gz')&&b!=B.t){B.t=b;menu()}}return}if(mode=='atlas'&&At){if(performance.now()-pmv>250)atTap(x,y);return}if(mode=='place'&&$('#win .pad')){Dm?pmTap(x,y):ptap(x+Pl.ox,y+Pl.oy);return}if(mode=='world'&&!B&&$('#win .pad'))tapWorld(x+PL.ox,y+PL.oy);if(mode=='map'&&!B&&on.sel){let b=-1,d=22;REG.forEach((l,i)=>{const[a,c]=node(i),q=Math.hypot(a-x,c-y);if(i<=V.open&&q<d){d=q;b=i}});if(b>=0)on.sel(b)}});
@@ -1417,7 +1432,7 @@ function caveWin(i){const L=REG[i],todo=need4(i),n=stones(i).length,h=n-todo.fil
 let caveB=null;
 
 /* ---------- cover: the wheel in the sky, its strings, and three people about to walk toward it ---------- */
-let cover=document.createElement('div');cover.id='cover';cover.innerHTML='<canvas id="cc" role="img" aria-label="Hollowstring. Three travelers look up at a dark tower inside a ring of twelve glowing keys."></canvas><h1 class="sr">Hollowstring</h1><div class="cvb"><button class="go" id="cgo">Begin</button><button id="cfp">Free play</button><button id="cmo">Options</button><button id="cgt" aria-pressed="false">Guitar: off</button><a class="hubl" href="../">All games</a><span class=ver style=white-space:nowrap;font-size:14px;grid-column:1/-1;text-align:center;color:#fff6e0;text-shadow:0&#32;1px&#32;3px&#32;#000,0&#32;0&#32;6px&#32;#000>Version 36 · Dec 29, 7:53 PM</span></div>';document.body.append(cover);$('#app').inert=true;
+let cover=document.createElement('div');cover.id='cover';cover.innerHTML='<canvas id="cc" role="img" aria-label="Hollowstring. Three travelers look up at a dark tower inside a ring of twelve glowing keys."></canvas><h1 class="sr">Hollowstring</h1><div class="cvb"><button class="go" id="cgo">Begin</button><button id="cfp">Free play</button><button id="cmo">Options</button><button id="cgt" aria-pressed="false">Guitar: off</button><a class="hubl" href="../">All games</a><span class=ver style=white-space:nowrap;font-size:14px;grid-column:1/-1;text-align:center;color:#fff6e0;text-shadow:0&#32;1px&#32;3px&#32;#000,0&#32;0&#32;6px&#32;#000>Version 37 · Dec 29, 8:03 PM</span></div>';document.body.append(cover);$('#app').inert=true;
 let cvOut=0,cvFont=false;const CV={};
 function coverLabel(){const b=$('#cgo');if(b){b.innerHTML=wait?'Loading your save…':V.t?`Continue<small>${REG[V.loc].n}, level ${V.lvl}</small>`:'Begin';b.disabled=wait}}
 /* the logo is real type, cut to hard pixels, then given light, depth and an outline */
