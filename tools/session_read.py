@@ -13,6 +13,9 @@ log = json.loads(raw[i + 10:].decode()); name = os.path.join(out, 'session')
 json.dump(log, open(name + '.json', 'w'))
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-ac', '1', '-ar', '48000', name + '.wav'], check=True)
 ev = log['ev']; count = lambda k: sum(e[1] == k for e in ev)
+import base64
+for e in ev:
+    if e[1] == 'pic': open(f'{name}-mark-{e[0] / 1000:.1f}s.jpg', 'wb').write(base64.b64decode(e[2].split(',')[1])); e[2] = 'picture'
 with open(name + '.txt', 'w') as f:
     for e in ev: f.write(f"{e[0] / 1000:8.2f}  {e[1]:7} {e[2] if len(e) > 2 else ''}\n")
 print(f"{log['app']}, {log['version']}, {log['at']}, {log['seconds']:.1f} s; {count('on')} picks, {count('note')} notes, {count('mark')} marked, {count('gap')} slow frames")
@@ -20,7 +23,7 @@ for e in ev:
     if e[1] == 'mark':
         print(f"\nMarked at {e[0] / 1000:.2f} s. The 6 seconds before:")
         for x in ev:
-            if e[0] - 6000 <= x[0] <= e[0] and x[1] != 'mark': print(f"  {x[0] / 1000:8.2f}  {x[1]:7} {x[2] if len(x) > 2 else ''}")
+            if e[0] - 6000 <= x[0] <= e[0] and x[1] not in ('mark', 'pic', 'chroma'): print(f"  {x[0] / 1000:8.2f}  {x[1]:7} {x[2] if len(x) > 2 else ''}")
 
 # ---- what was asked against what was played (K-072). The 12 notes come from the microphone, not from the game's verdict, so the two can disagree; the disagreements are the point.
 # It sorts, it does not prove: listen to the sound at a CHECK before calling it a bug.
