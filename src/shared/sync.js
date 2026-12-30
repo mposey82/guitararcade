@@ -20,8 +20,9 @@ function local(){const data={};for(let i=0;i<localStorage.length;i++){const k=lo
 const clash=(k,lt,rt)=>meta.base&&meta.base[k]!=null&&lt>meta.base[k]&&rt>meta.base[k];
 /* newer edit wins, key by key. Best scores keep the higher of the two */
 function merge(L,R){if(!R)return{out:L,changedLocal:false};const out={v:1,file:C.file,at:Date.now(),mt:{},data:{}},keys=new Set([...Object.keys(L.data),...Object.keys(R.data),...Object.keys(L.mt),...Object.keys(R.mt)]);let ch=false;
- for(const k of keys){const lt=L.mt[k]||0,rt=(R.mt||{})[k]||0,lv=L.data[k],rv=R.data[k];let v,t;
-  if(/best$/.test(k)&&lv!=null&&rv!=null){try{const a=JSON.parse(lv),b=JSON.parse(rv),m={...a};for(const g in b)m[g]=Math.max(+a[g]||0,+b[g]||0);v=JSON.stringify(m);t=Math.max(lt,rt)}catch(e){v=rt>lt?rv:lv;t=Math.max(lt,rt)}}
+ for(const k of keys){const lt=L.mt[k]||0,rt=(R.mt||{})[k]||0,lv=L.data[k],rv=R.data[k];let v,t,jn;
+  /* K-078: an app can join two versions of one save (theory cards: card by card) instead of choosing one */if(C.join&&lv!=null&&rv!=null&&lv!==rv)try{jn=C.join(k,lv,rv)}catch(e){}
+  if(jn!=null){v=jn;t=Math.max(lt,rt)}else if(/best$/.test(k)&&lv!=null&&rv!=null){try{const a=JSON.parse(lv),b=JSON.parse(rv),m={...a};for(const g in b)m[g]=Math.max(+a[g]||0,+b[g]||0);v=JSON.stringify(m);t=Math.max(lt,rt)}catch(e){v=rt>lt?rv:lv;t=Math.max(lt,rt)}}
   /* K-075: a browser that never met this repo (new, or cleared) has nothing to say about which is newer: whatever was started in the meantime must not replace the saved progress */
   else if(!meta.at&&lv!=null&&rv!=null&&lv!==rv){let l=false;if(C.better)try{l=C.better(lv,rv)}catch(e){}v=l?lv:rv;t=Math.max(lt,rt)+1;try{raw.call(localStorage,'cloud-old-'+k,l?rv:lv)}catch(e){}}
   else if(C.better&&lv!=null&&rv!=null&&lv!==rv&&clash(k,lt,rt)){let l=true;try{l=C.better(lv,rv)}catch(e){l=lt>=rt}v=l?lv:rv;t=Math.max(lt,rt)+1;try{raw.call(localStorage,'cloud-old-'+k,l?rv:lv)}catch(e){}}
@@ -69,5 +70,5 @@ async function put(path,blob,branch,msg){if(!on())throw new Error('Cloud save is
  let b=await j('/git/ref/heads/'+branch);if(b.s==404){const m=await j('/git/ref/heads/'+(i.j.default_branch||'main'));if(!m.ok)throw new Error(`GitHub said ${m.s}`);b=await j('/git/refs',{method:'POST',body:JSON.stringify({ref:'refs/heads/'+branch,sha:m.j.object.sha})});if(!b.ok&&b.s!=422)throw new Error(`GitHub said ${b.s}`)}else if(!b.ok)throw new Error(`GitHub said ${b.s}`);
  const data=await new Promise((y,n)=>{const f=new FileReader();f.onload=()=>y(String(f.result).split(',')[1]);f.onerror=()=>n(f.error);f.readAsDataURL(blob)});
  const p=await j('/contents/'+path.split('/').map(encodeURIComponent).join('/'),{method:'PUT',body:JSON.stringify({message:msg,content:data,branch})});if(!p.ok&&p.s!=422)throw new Error(`GitHub said ${p.s}`);/* 422: it is there already, from a try whose answer got lost */return true}
-window.CloudSave={put,get repo(){return cfg.repo},panel,open,sync,connect,disconnect,on};
+window.CloudSave={put,onStatus(f){listeners.push(()=>f(status))},get repo(){return cfg.repo},panel,open,sync,connect,disconnect,on};
 })();
