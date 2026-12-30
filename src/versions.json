@@ -1,13 +1,13 @@
 {
  "arcade": {
-  "rev": 57,
-  "at": "2026-12-29T22:08",
-  "hash": "6799a5b293978ea0"
+  "rev": 58,
+  "at": "2026-12-30T06:41",
+  "hash": "c435d8a8df873e96"
  },
  "hollowstring": {
-  "rev": 39,
-  "at": "2026-12-29T22:08",
-  "hash": "be12227fd80eed3e"
+  "rev": 40,
+  "at": "2026-12-30T06:41",
+  "hash": "22d76c183159f1fd"
  },
  "guide": {
   "rev": 6,
@@ -15,9 +15,9 @@
   "hash": "7fc9589e37aa8fd7"
  },
  "cards": {
-  "rev": 7,
-  "at": "2026-12-29T22:08",
-  "hash": "9bcc8eceadcc65f5"
+  "rev": 8,
+  "at": "2026-12-30T06:41",
+  "hash": "4c05d963ad87fad4"
  },
  "hub": {
   "rev": 11,
