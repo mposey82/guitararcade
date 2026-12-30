@@ -28,3 +28,4 @@ dl{margin:10px 0 0}dl>div{display:grid;grid-template-columns:6.2em 1fr;gap:8px;p
 .bt .ac:has(.hot){flex-wrap:wrap}.bt .ac .hot{flex:1 0 100%}
 .ct b.late{background:#ff5a4a}
 .say.near{min-height:0}
+#ccs{grid-column:1/-1}#ccs[hidden]{display:none}
