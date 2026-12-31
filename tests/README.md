@@ -19,3 +19,6 @@ A **known limit** is a weakness we have written on a card. It does not fail the 
 
 `record` (K-070, K-072): Record mode; needs ffmpeg. `robust` (K-061): two devices, no connection, a lost microphone. `REC=1` before any suite runs it with recording on.
 `builder` (K-076): the Chord builder in the theory cards.
+
+- `bosses` (K-081, K-082): every Hollowstring boss has its own drawing; its move is answered rightly, wrongly and not at all by a tapping bot. About 6 minutes.
+- `bossmic` (K-082): the moves answered by the simulated guitar, with and without speaker leak. About 3 minutes.
