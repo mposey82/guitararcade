@@ -22,6 +22,8 @@ function lgNext(s){const M=O.lmode||'1',bpm=s.bpm;let E;
   E.l1=`${STR[st]} string, frets ${lo} and ${hi}`;E.l2=`Pick ${lo}, then trill ${need} changes`;E.tag='trill'}
  else if(M=='2'){const st=lgString(s,[1,2,3,4,5]),lo=5+(Math.random()*3|0),hi=Math.min(8,lo+1+(Math.random()*3|0)),h=hi>lo?hi:lo+1;
   E={mode:'2',seq:[lgN(st,lo),lgN(st,h),lgN(st,lo)],adv:3,sb:.7,dl:2.7,pos:[lgN(st,lo),lgN(st,h)]};E.l1=`${STR[st]} string, frets ${lo} and ${h}`;E.l2=`Pick ${lo}, hammer to ${h}, pull back to ${lo}`}
+ else if(M=='5'){/* K-083 (owner 2026-12-31: "Yes add"): a hammer-on alone, from an open string or a fretted note */const open=O.lop=='open'||(O.lop!='fret'&&Math.random()<.5),st=lgString(s,open?[2,3,4,5]:[1,2,3,4,5]),lo=open?0:3+(Math.random()*4|0),hi=open?2+(Math.random()<.5?1:0):lo+(Math.random()<.5?1:2);
+  E={mode:'5',seq:[lgN(st,lo),lgN(st,hi)],adv:2,sb:.8,dl:1.7,pos:[lgN(st,lo),lgN(st,hi)]};E.l1=`${STR[st]} string, ${open?`open, then fret ${hi}`:`frets ${lo} and ${hi}`}`;E.l2=`Pick ${lo||'open'}, hammer on to ${hi}`;E.tag='hammer'}
  else{const open=O.lop=='open'||(O.lop!='fret'&&Math.random()<.5),st=lgString(s,open?[2,3,4,5]:[1,2,3,4,5]),lo=open?0:3+(Math.random()*4|0),hi=open?2+(Math.random()<.5?1:0):lo+(Math.random()<.5?1:2);
   E={mode:'1',seq:[lgN(st,hi),lgN(st,lo)],adv:2,sb:.8,dl:1.7,pos:[lgN(st,lo),lgN(st,hi)]};E.l1=`${STR[st]} string, ${open?`fret ${hi} only`:`frets ${lo} and ${hi}`}`;E.l2=`Pick ${hi}, pull off to ${lo?lo:'open'}`;E.tag='pull'}
  E.b0=s.nb;E.dl+=E.b0;E.ph=0;E.i=0;E.hold=0;E.quiet=0;E.snaps=0;s.nb+=E.adv;s.E=E;
@@ -34,10 +36,10 @@ function lgDone(s,E){const spb=60/s.bpm,ob=Math.abs((tOnB(s,E.pt)-E.b0)*spb)<tWi
 /* an onset has been measured. Only the one that starts the phrase counts here: a pull-off's snap looks the same (K-049) */
 function lgOn(s,E){const po=s.po;if(E.ph==0){s.pk={t:po.t,k:po.k,used:0};return}
 }
-const LG={id:'leg',name:'Stepping Stones',c:'#38c8c0',skill:'Legato',how:'Pick once, then pull off, hammer on or trill with your fretting hand. No second pick.',
+const LG={id:'leg',name:'Stepping Stones',c:'#38c8c0',skill:'Hammer-ons and pull-offs',how:'Pick once, then hammer on, pull off or trill with your fretting hand (legato). No second pick.',
  make:()=>({nb:6,E:null,hx:.07,hf:.07,ht:.07,hk:1,hb:0,rgp:0,po:null,pk:null}),
  bot(s,dt){const E=s.E;if(s.bq>0){s.bq-=dt;if(s.bq<=0){inp.onDone=true;inp.onK=s.bk}}
-  inp.sh=0;if(!E||E.ph==2){inp.midi=null;return}const u=s.tb-E.b0;if(u<-.05){inp.midi=null;return}
+  inp.sh=0;inp.hj=0;/* the bot (and the demo) must not hear the room */if(!E||E.ph==2){inp.midi=null;return}const u=s.tb-E.b0;if(u<-.05){inp.midi=null;return}
   const i=Math.min(E.seq.length-1,Math.floor(Math.max(0,u)/E.sb)),t=E.seq[i];inp.midi=t.m;inp.level=.6;inp.sh=.3;
   if(!E.bp){E.bp=1;E.bi=0;inp.onset=true;s.bq=.066;s.bk=1}else if(i!=E.bi){E.bi=i;if(i%2==0){inp.onset=true;s.bq=.066;s.bk=.3}}},
  step(s,dt){tBeat(s,dt);if(s.tb<s.firstB-.6){s.rgp=inp.level>0;return}
@@ -46,7 +48,7 @@ const LG={id:'leg',name:'Stepping Stones',c:'#38c8c0',skill:'Legato',how:'Pick o
   if(inp.onset)s.po={t:now,rg:s.rgp,done:0};if(inp.onDone&&s.po&&!s.po.done){s.po.done=1;s.po.k=Math.max(1e-5,inp.onK||0);lgOn(s,E)}
   const pend=s.po&&!s.po.done;
   if(E.ph==0){const t=E.seq[0];
-   if(m!=null&&Math.abs(m-t.m)<.45&&s.pk&&!s.pk.used&&now-s.pk.t<600&&s.tb>E.b0-.6){s.pk.used=1;E.ph=1;E.i=1;E.P=s.pk.k;E.pt=s.pk.t;E.hist=[inp.sh||0];E.att=[0];E.hold=0;E.quiet=0;lgHop(s,E,0,1);s.say=E.mode=='3'?`Now trill, ${E.need} changes`:`Now ${E.mode=='4'?(E.dir=='up'?'hammer':'pull off'):E.mode=='2'?'hammer on':E.mode=='1'?'pull off':'change'} to ${lgF(E.seq[1].f)}`}
+   if(m!=null&&Math.abs(m-t.m)<.45&&s.pk&&!s.pk.used&&now-s.pk.t<600&&s.tb>E.b0-.6){s.pk.used=1;E.ph=1;E.i=1;E.P=s.pk.k;E.pt=s.pk.t;E.hist=[inp.sh||0];E.att=[0];E.hold=0;E.quiet=0;lgHop(s,E,0,1);s.say=E.mode=='3'?`Now trill, ${E.need} changes`:`Now ${E.mode=='4'?(E.dir=='up'?'hammer':'pull off'):E.mode=='2'||E.mode=='5'?'hammer on':E.mode=='1'?'pull off':'change'} to ${lgF(E.seq[1].f)}`}
    else if(s.tb>E.b0+1){lgFail(s,E,`Start on ${lgF(t.f)} of the ${STR[t.s]} string`,1)}}
   else if(E.ph==1){const t=E.seq[E.i];
    if(m==null){E.quiet+=dt;if(E.quiet>.45)lgFail(s,E,'The note died. Keep the string ringing',1)}else E.quiet=0;

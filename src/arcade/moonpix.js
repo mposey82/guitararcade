@@ -29,7 +29,6 @@ function pxSprite(key,w,h,ox,oy,draw){let e=PXC.get(key);if(e)return e;if(PXC.si
 const pxPut=(g,e,x,y,flip)=>{if(flip){g.save();g.translate(Math.round(x),0);g.scale(-1,1);g.drawImage(e.c,-e.ox,Math.round(y)-e.oy);g.restore()}else g.drawImage(e.c,Math.round(x)-e.ox,Math.round(y)-e.oy)};
 /* sprite frames */
 const TAU=Math.PI*2;
-function pxHero(u,f,mode){const k=mode=='walk'?f/8*TAU/7:f/4*TAU/3.1;return pxSprite(`h${u}|${mode}|${f}`,Math.ceil(46*u),Math.ceil(46*u),Math.ceil(18*u),Math.ceil(44*u),(g,ox,oy)=>mHero(g,ox,oy,u,k,mode=='walk',mode=='atk',false))}
 function pxBones(u,f,ct,kc){return pxSprite(`b${u}|${f}|${ct?kc:''}`,Math.ceil(16*u),Math.ceil(40*u),Math.ceil(8*u),Math.ceil(38*u),(g,ox,oy)=>mBones(g,ox,oy,u,f/6*TAU/6,ct,kc))}
 function pxBat(u,f){return pxSprite(`t${u}|${f}`,Math.ceil(26*u),Math.ceil(16*u),Math.ceil(13*u),Math.ceil(8*u),(g,ox,oy)=>mBat(g,ox,oy,u,Math.asin([1,.4,-1,.4][f])/14))}
 function pxKnight(u,f,kc){return pxSprite(`k${u}|${f}|${kc}`,Math.ceil(28*u),Math.ceil(52*u),Math.ceil(14*u),Math.ceil(50*u),(g,ox,oy)=>mKnight(g,ox,oy,u,f/4*TAU/3,kc))}
@@ -75,7 +74,7 @@ function pxTrackFloor(s){if(!s.FL)s.FL=[];for(const a of s.N||[]){if(a.fl)contin
  const hx=s.hwx||0;while(s.FL.length>2&&s.FL[1].x<hx-300)s.FL.shift()}
 /* ---------- the scene ---------- */
 let PXB=null;
-function pxScene(g,s,w,h){const kc=DK(),spb=60/s.bpm,boss=s.boss,u=Math.max(1,Math.round(h*.2/40*4)/4),gy=Math.round(h*.82);
+function pxScene(g,s,w,h,q,r){const kc=DK(),spb=60/s.bpm,boss=s.boss,u=Math.max(1,Math.round(h*.2/40*4)/4),gy=Math.round(h*.82);
  pxTrackFloor(s);if(boss&&boss.hx0==null)boss.hx0=Math.max(0,s.tb)*PXBP;
  const tbx=Math.max(0,s.tb)*PXBP,hwx=boss?Math.min(boss.hx0,tbx):tbx;s.hwx=hwx;const hlv=pxFloor(s,hwx);
  s.camY=s.camY==null?-hlv*PXST:s.camY+((-hlv*PXST)-s.camY)*.08;const camX=hwx-Math.round(w*.26),Y=wy=>Math.round(gy+(wy-s.camY));
@@ -102,19 +101,18 @@ function pxScene(g,s,w,h){const kc=DK(),spb=60/s.bpm,boss=s.boss,u=Math.max(1,Ma
   for(let i=0;i<3;i++){const hx=bx-12+i*9,hy=by-Math.round(26*u);['11011','11111','11111','01110','00100'].forEach((row,yy)=>{for(let xx=0;xx<5;xx++)if(row[xx]=='1'){g.fillStyle=i<boss.hp?(yy==0&&xx<2?'#ff9aa8':'#e03040'):'#3a2a3a';g.fillRect(hx+xx,hy+yy,1,1)}})}}
  /* the hunter */
  const htop=Y(-hlv*PXST),hx=Math.round(w*.26),walk=!boss&&!s.over&&s.tb>=s.firstB,atk=s.wh>0;
- const he=atk?pxHero(u,0,'atk'):walk?pxHero(u,Math.floor(s.k*7/TAU*8)%8,'walk'):pxHero(u,Math.floor(s.k*3.1/TAU*4)%4,'idle');
- if(!(s.hurt>0&&Math.floor(s.k*20)%2))pxPut(g,he,hx,htop);
+ const hd=s.hurt>0&&Math.floor(s.k*20)%2,hand=huPut(s,u,q,r,walk?'walk':'idle',walk?Math.floor(s.k*7/TAU*8)%8:Math.floor(s.k*3.1/TAU*4)%4,atk,hx,htop);if(hd)s.hq=null;
  /* the whip: a pixel cord, light on dark, with a spark at the tip */
- if(s.wh>0&&s.wt){const t=1-s.wh/.2,x0=hx+Math.round(10*u),y0=htop-Math.round(27*u),x1=s.wt.x,y1=s.wt.y,n=Math.max(8,Math.round(Math.hypot(x1-x0,y1-y0))),reach=Math.min(1,t*2.4);
-  for(let i=0;i<=n*reach;i++){const q=i/n,x=Math.round(x0+(x1-x0)*q),y=Math.round(y0+(y1-y0)*q-Math.sin(q*Math.PI)*6*(1-t));g.fillStyle='#2a2238';g.fillRect(x,y+1,1,1);g.fillStyle=s.pw>0?'#ffd870':'#d8d8ec';g.fillRect(x,y,1,1)}
+ if(s.wh>0&&s.wt){const t=1-s.wh/.2,x0=hand.x,y0=hand.y,x1=s.wt.x,y1=s.wt.y,n=Math.max(8,Math.round(Math.hypot(x1-x0,y1-y0))),reach=Math.min(1,t*2.4);
+  for(let i=0;i<=n*reach;i++){const q=i/n,x=Math.round(x0+(x1-x0)*q),y=Math.round(y0+(y1-y0)*q-Math.sin(q*Math.PI)*6*(1-t));g.fillStyle='#2a2238';g.fillRect(x,y+1,1,1);g.fillStyle=s.pw>0?'#ffd870':'#e8c898';g.fillRect(x,y,1,1)}
   if(reach>=1){g.fillStyle='#ffffff';g.fillRect(x1-1,y1,3,1);g.fillRect(x1,y1-1,1,3)}}
  if(s.pw>0&&s.pt){const r=Math.round((1-s.pw/.5)*22)+3;g.fillStyle=kc;for(let i=0;i<8;i++){const a=i*TAU/8+s.k;for(let d=r-3;d<r;d++)g.fillRect(Math.round(s.pt.x+Math.cos(a)*d),Math.round(s.pt.y+Math.sin(a)*d),1,1)}g.fillStyle='#fff6d0';g.fillRect(s.pt.x-1,s.pt.y-1,3,3)}
  /* sparks */for(const p of s.fx){if(p.ring||p.lite)continue;const a=1-p.t/p.d,x=Math.round(p.x*w),y=Math.round(p.y*h),z=Math.max(1,Math.round(p.z*(1-a*.7)*.35));g.fillStyle=a<.3?'#fff8dc':p.c;g.fillRect(x,y,z,z)}
  s.pxU=u;s.pxHx=hx;s.pxHy=htop}
 function mfDraw(c,s,W,H){const kc=DK();if(!s.dr){c.fillStyle='#0c0b1e';c.fillRect(0,0,W,H);return}
  const r=c.getTransform().a||1,q=Math.max(1,Math.round(H/232*r)/r),w=Math.ceil(W/q),h=Math.ceil(H/q);s.lw=w;s.lh=h;s.mfQ=q;
- if(!PXB||PXB.width!==w||PXB.height!==h)PXB=mkc(w,h);const g=PXB.getContext('2d');g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.globalAlpha=1;pxScene(g,s,w,h);
- const j=s.shake>0&&!calm?Math.round(Math.sin(s.k*90)*s.shake*4):0;c.imageSmoothingEnabled=false;c.drawImage(PXB,j*q,0,w*q,h*q);mfPops(c,s,W,H);
+ if(!PXB||PXB.width!==w||PXB.height!==h)PXB=mkc(w,h);const g=PXB.getContext('2d');g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.globalAlpha=1;pxScene(g,s,w,h,q,r);
+ const j=s.shake>0&&!calm?Math.round(Math.sin(s.k*90)*s.shake*4):0;c.imageSmoothingEnabled=false;c.drawImage(PXB,j*q,0,w*q,h*q);huShow(c,s,q,j);mfPops(c,s,W,H);
  const lz=Math.max(13,Math.min(17,W*.038));
  for(const l of s.mfL||[])if(l.l!=='')tx(c,l.l,l.x*q,l.y*q,lz,l.ct?kc:'#fffaf0','center','#0a0610');
  for(const k of s.mfK||[])tx(c,k.l,k.x*q,k.y*q,lz+4,kc,'center','#0a0610');
