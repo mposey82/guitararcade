@@ -17,7 +17,7 @@ const TECH={
  power:['Power chord','Just two notes, the root and its fifth, with the root again an octave higher. Three strings, one shape that slides anywhere. Strum only those three.']};
 let TSEEN={};try{TSEEN=JSON.parse(localStorage.getItem('ga-tech')||'{}')||{}}catch(e){}
 /* the techniques the round about to start will ask for */
-function techOf(id){return({leg:{1:['pull'],2:['hammer','pull'],3:['trill'],4:['legrun']}[O.lmode||'1'],bend:['bend'],slide:['slide'],harm:['harm'],run:['trem','mute'],dyn:['dyn','mute'],
+function techOf(id){return({leg:{1:['pull'],2:['hammer','pull'],3:['trill'],4:['legrun'],5:['hammer']}[O.lmode||'1'],bend:['bend'],slide:['slide'],harm:['harm'],run:['trem','mute'],dyn:['dyn','mute'],
  gal:[{oct:'oct',arp:'arp'}[DSTART&&JD.jn?JD.jn.pat:O.gpat]||'skip'],blast:O.stg=='pow'?['power']:[]})[id]||[]}
 /* every technique a game can ask for, for its How it works fold */
 const TECHALL={leg:['pull','hammer','trill','legrun'],bend:['bend'],slide:['slide'],harm:['harm'],run:['trem','mute'],dyn:['dyn','mute'],gal:['skip','oct','arp'],blast:['power']};

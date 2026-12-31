@@ -2,7 +2,7 @@
    style still." Same castle-as-fretboard and the same rules; now bevelled stone floors and fret pillars, gothic windows,
    candelabra, the shaded hunter from Moonfall Castle and shaded bats. ---------- */
 let KPB=null;
-function kPaint(g,s,w,h){const kc=DK(),gap=kY(0,h)-kY(1,h),u=Math.max(.75,Math.round(gap*.82/40*4)/4),pf=w/s.vw,X=f=>(f-s.cam)*pf,top=Math.round(kY(5,h)-gap*.9),bot=Math.round(kY(0,h)+6);
+function kPaint(g,s,w,h,q,r){const kc=DK(),gap=kY(0,h)-kY(1,h),u=Math.max(.75,Math.round(gap*.82/40*4)/4),pf=w/s.vw,X=f=>(f-s.cam)*pf,top=Math.round(kY(5,h)-gap*.9),bot=Math.round(kY(0,h)+6);
  /* the wall: gothic bays drifting slowly with the view */
  const bw=Math.round(w*.62),bh=Math.round(h*.9),ox=Math.round(s.cam*pf*.45);for(let i=Math.floor(ox/bw)-1;i<=Math.floor((ox+w)/bw)+1;i++)g.drawImage(pxBay(bw,bh,(i&3)==1),i*bw-ox,0);
  g.fillStyle='rgba(10,6,24,0.35)';g.fillRect(0,0,w,h);
@@ -28,13 +28,13 @@ function kPaint(g,s,w,h){const kc=DK(),gap=kY(0,h)-kY(1,h),u=Math.max(.75,Math.r
  const spb=60/s.bpm,LA=Math.max(1.2,Math.min(2.4,spb*3)),bu=Math.max(1,u*1.15);
  for(const a of s.N){if(a.ok||a.t>LA)continue;const cx=X(a.f),cy=kY(a.s,h)-gap*.55,p=Math.max(0,Math.min(1,1-a.t/LA)),ep=1-(1-p)*(1-p),sx=w+14,sy=cy-h*.12*Math.sin(p*3.14),x=sx+(cx+6-sx)*ep,y=a.t>0?sy+(cy-sy)*ep:cy+Math.sin(s.k*14)*1.5;pxPut(g,pxBat(bu,Math.floor(s.k*10+a.b)%4),x,y)}
  /* the hunter from Moonfall Castle, walking the floor of the next note */
- if(s.hx!=null){const x=Math.max(Math.round(10*u),Math.round(X(s.hx))),fy=kY(s.hy,h),y=Math.round(fy-(s.jt!=null?Math.sin(s.jt*3.14)*gap*.35:0)),atk=s.wh>0,mode=atk?'atk':s.walk?'walk':'idle',fr=mode=='walk'?Math.floor(s.k*9)%8:mode=='idle'?Math.floor(s.k*2.5)%4:0;pxPut(g,pxHero(u,fr,mode),x,y);
-  if(atk&&s.wt){const tx2=Math.round(X(s.wt.f)),ty=Math.round(kY(s.wt.s,h)-14),t=1-s.wh/.22,x0=x+Math.round(10*u),y0=y-Math.round(27*u),n=Math.max(8,Math.round(Math.hypot(tx2-x0,ty-y0))),reach=Math.min(1,t*2.4);
+ if(s.hx!=null){const x=Math.max(Math.round(10*u),Math.round(X(s.hx))),fy=kY(s.hy,h),y=Math.round(fy-(s.jt!=null?Math.sin(s.jt*3.14)*gap*.35:0)),atk=s.wh>0,mode=s.walk?'walk':'idle',hand=huPut(s,u*.86,q,r,mode,s.walk?Math.floor(s.k*9)%8:Math.floor(s.k*2.5)%4,atk,x,y);
+  if(atk&&s.wt){const tx2=Math.round(X(s.wt.f)),ty=Math.round(kY(s.wt.s,h)-14),t=1-s.wh/.22,x0=hand.x,y0=hand.y,n=Math.max(8,Math.round(Math.hypot(tx2-x0,ty-y0))),reach=Math.min(1,t*2.4);
    for(let i=0;i<=n*reach;i++){const q=i/n,xx=Math.round(x0+(tx2-x0)*q),yy=Math.round(y0+(ty-y0)*q-Math.sin(q*Math.PI)*8*(1-t));g.fillStyle='#2a2238';g.fillRect(xx,yy+1,1,1);g.fillStyle='#e8d8b0';g.fillRect(xx,yy,1,1)}if(reach>=1){g.fillStyle='#ffffff';g.fillRect(tx2-1,ty,3,1);g.fillRect(tx2,ty-1,1,3)}}}
  /* sparks */for(const p of s.fx){if(p.ring||p.lite)continue;const a=1-p.t/p.d,x=Math.round(p.x*w),y=Math.round(p.y*h),z=Math.max(1,Math.round(p.z*(1-a*.7)*.35));g.fillStyle=a<.3?'#fff8dc':p.c;g.fillRect(x,y,z,z)}}
 KP.draw=function(c,s,W,H){const kc=DK();if(!s.dr){c.fillStyle='#1a1233';c.fillRect(0,0,W,H);return}
  const r=c.getTransform().a||1,q=Math.max(1,Math.round(H/300*r)/r),w=Math.ceil(W/q),h=Math.ceil(H/q);if(!KPB||KPB.width!==w||KPB.height!==h)KPB=mkc(w,h);const g=KPB.getContext('2d');g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.globalAlpha=1;
- kPaint(g,s,w,h);const j=s.shake>0&&!calm?Math.round(Math.sin(s.k*90)*s.shake*4):0;c.imageSmoothingEnabled=false;c.drawImage(KPB,j*q,0,w*q,h*q);for(const p of s.pop||[]){const a=1-p.t/p.d;c.globalAlpha=Math.min(1,p.t*3);tx(c,p.s,p.x*W,(p.y-a*.09)*H,p.z,p.c);c.globalAlpha=1}
+ kPaint(g,s,w,h,q,r);const j=s.shake>0&&!calm?Math.round(Math.sin(s.k*90)*s.shake*4):0;c.imageSmoothingEnabled=false;c.drawImage(KPB,j*q,0,w*q,h*q);huShow(c,s,q,j);for(const p of s.pop||[]){const a=1-p.t/p.d;c.globalAlpha=Math.min(1,p.t*3);tx(c,p.s,p.x*W,(p.y-a*.09)*H,p.z,p.c);c.globalAlpha=1}
  const pf=W/s.vw,X=f=>(f-s.cam)*pf,lz=Math.max(10,Math.min(15,pf*.28));
  for(const k of s.kc||[]){const l=dLab(k.a);if(l!=='')tx(c,l,k.x*q,k.y*q+lz*.95,lz,'#fffaf0','center','#120c26')}
  for(let f=Math.max(0,Math.floor(s.cam));f<s.cam+s.vw;f++)tx(c,String(f),X(f),H-14,12,'#9a8fc8','center',null);

@@ -2,7 +2,7 @@
 const fs=require('fs'),os=require('os'),path=require('path'),{execFileSync}=require('child_process');
 const PICK='That was a new pick',CASES=[ // recording, frets on the B string, technique, what the game should say
  ['pull_soft',[3,0],'1','legato'],['pull_loud',[3,0],'1','legato'],['repick_low',[3,0],'1',PICK],
- ['hammer',[3,5],'2','legato'],['repick_high',[3,5],'2',PICK],['repick_gap',[3,5],'2',PICK],['trill',[3,5,3,5,3],'3','legato'],['died',[3,0],'1','died']];
+ ['hammer',[3,5],'5','legato'],['hammer',[3,5],'2','legato'],['repick_high',[3,5],'2',PICK],['repick_gap',[3,5],'2',PICK],['trill',[3,5,3,5,3],'3','legato'],['died',[3,0],'1','died']];
 module.exports=async(L,url)=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'gawav-'));try{execFileSync('python3',[path.join(__dirname,'wavs.py'),dir]);
  {const b=await L.browser(path.join(dir,'strings.wav'));try{const p=await L.open(b,url+'arcade/');const got=await p.evaluate(async()=>{const seen=[],o=listen;listen=function(n){o(n);if(inp.note!=null&&seen[seen.length-1]!=inp.note)seen.push(inp.note)};$('#pick').hidden=true;await start(GAMES.findIndex(g=>g.id=='lamp'));S.lives=99;await new Promise(r=>setTimeout(r,21000));return seen});
    const want=[40,45,50,55,59,64],n={};want.forEach(m=>n[m]=got.filter(x=>x==m).length);const extra=got.filter(x=>!want.includes(x));
