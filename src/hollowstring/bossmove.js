@@ -14,7 +14,7 @@ const BMV={
  Bmask:{n:'The Unfinished Dance',h:'tam',t:'The band stops one chord too soon, twice.',d:'Finish each dance: play the chord that brings it home.',go:f=>lastDance(f)},
  Bstar:{n:'Light Them Again',h:'pell',t:'Everything goes dark.',d:'Light the stars one by one: play the major scale in time, one note a beat.',pat:'major-1',go:()=>timed()},
  Bglass:{n:'Three Voices',h:'pell',t:'Each face holds one note of a chord, and none will say which.',d:'Find all three: the root, the third and the fifth, anywhere on the neck.',go:f=>voices(f)}};
-const mvLand=id=>REG.find(L=>L.rooms.some(r=>r.b&&r.f[0]==id)),mvOf=()=>{const b=B.foes[0];if(b.id!='Btacet')return BMV[b.id]&&{...BMV[b.id],id:b.id};if(!B.bor){const k=Object.keys(BMV).filter(k=>k!=B.borL);B.bor=B.borL=rnd(k)}const M=BMV[B.bor];return{...M,id:B.bor,t:`Tacet hums the song he took from ${FOE[B.bor].n.replace(/^The /,'the ')}.`}},
+const mvLand=id=>REG.find(L=>L.rooms.some(r=>r.b&&r.f[0]==id)),mvOf=()=>{const b=B.foes[0];if(b.id!='Btacet')return BMV[b.id]&&{...BMV[b.id],id:b.id};if(!B.bor){const k=Object.keys(BMV).filter(k=>k!=B.borL);B.bor=B.borL=rnd(k)}const M=BMV[B.bor];return{...M,id:B.bor,t:`Tacet hums four notes, and stops. The wire knots itself into the shape of ${FOE[B.bor].n.replace(/^The /,'the ')}.`}},
  mvDue=()=>B&&B.foes[0].boss&&!(FP&&FP.only)&&B.round%3==2&&B.foes[0].hp>0&&!B.foes[0].out&&!!mvOf(),
  mvWarn=()=>mvDue()?` <b class="wnd">It is winding up: ${mvOf().n}.</b>`:'',
  mvFam=M=>{const L=mvLand(M.id),all=fams().filter(f=>V.deg[f].length==7),f=L.hall?rnd(all.length?all:fams()):L.f;return all.includes(f)?f:all.includes(B.fam)?B.fam:all[0]!=null?all[0]:B.fam};
