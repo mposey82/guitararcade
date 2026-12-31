@@ -22,3 +22,4 @@ A **known limit** is a weakness we have written on a card. It does not fail the 
 
 - `bosses` (K-081, K-082): every Hollowstring boss has its own drawing; its move is answered rightly, wrongly and not at all by a tapping bot. About 6 minutes.
 - `bossmic` (K-082): the moves answered by the simulated guitar, with and without speaker leak. About 3 minutes.
+- `story` (K-087): every line of the Hollowstring story and both endings, at two phone sizes; the scarf and the ending agree.
