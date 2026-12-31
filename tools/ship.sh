@@ -10,7 +10,6 @@ stop(){ echo "STOPPED, nothing merged: $1"; exit 1; }
 [ "$branch" != main ] || stop "you are on main"
 [ $# -gt 0 ] || stop "name the test suites to run"
 python3 tools/build_all.py >/dev/null || stop "the build failed"
-python3 kanban/kanban.py board >/dev/null; python3 kanban/kanban.py page >/dev/null
 python3 kanban/kanban.py check || stop "kanban.py check"
 [ -z "$(git status --porcelain)" ] || stop "uncommitted changes, or built pages that do not match a fresh build: $(git status --porcelain | head -5)"
 git fetch -q; git merge-base --is-ancestor origin/main HEAD || stop "merge origin/main in first"
