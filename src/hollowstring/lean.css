@@ -29,3 +29,4 @@ dl{margin:10px 0 0}dl>div{display:grid;grid-template-columns:6.2em 1fr;gap:8px;p
 .ct b.late{background:#ff5a4a}
 .say.near{min-height:0}
 #ccs{grid-column:1/-1}#ccs[hidden]{display:none}
+.wnd{color:#ff9a8a}.sayc{display:inline-block;width:auto;min-width:3em;margin-right:8px;font-size:22px}
