@@ -37,6 +37,8 @@ KP.draw=function(c,s,W,H){const kc=DK();if(!s.dr){c.fillStyle='#1a1233';c.fillRe
  kPaint(g,s,w,h,q,r);const j=s.shake>0&&!calm?Math.round(Math.sin(s.k*90)*s.shake*4):0;c.imageSmoothingEnabled=false;c.drawImage(KPB,j*q,0,w*q,h*q);huShow(c,s,q,j);for(const p of s.pop||[]){const a=1-p.t/p.d;c.globalAlpha=Math.min(1,p.t*3);tx(c,p.s,p.x*W,(p.y-a*.09)*H,p.z,p.c);c.globalAlpha=1}
  const pf=W/s.vw,X=f=>(f-s.cam)*pf,lz=Math.max(10,Math.min(15,pf*.28));
  for(const k of s.kc||[]){const l=dLab(k.a);if(l!=='')tx(c,l,k.x*q,k.y*q+lz*.95,lz,'#fffaf0','center','#120c26')}
+ /* K-086 (owner 2026-12-31: "Sure"): each floor's string, on a small plate at the left edge; it stays put while the view moves. The string of the next note is in the key colour */
+ for(let st=0;st<6;st++){const y=kY(st,h)*q-H*.045,on=s.nx&&s.nx.s==st;c.fillStyle='#120c26d9';c.fillRect(0,y-10,19,20);tx(c,'EADGBE'[st],9.5,y,14,on?kc:'#d8d0f4','center',null)}
  for(let f=Math.max(0,Math.floor(s.cam));f<s.cam+s.vw;f++)tx(c,String(f),X(f),H-14,12,'#9a8fc8','center',null);
  const y=H*.05,b=Math.floor(s.tb)%4;c.save();bdots(c,y,b,kc);
  const e=s.chordAt&&s.chordAt(s.tb);tx(c,dPair()+(e&&s.tb>=s.firstB?`   ${cname(e.R,e.q)}`:''),W-12,y,14,kc,'right');tcap(c,`${DSC[O.dsc].n}, ${posName(s.box)}`,W,y+20,13,'#cdbff0');
